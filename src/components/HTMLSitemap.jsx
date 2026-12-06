@@ -3,35 +3,35 @@ import SEO from './SEO'
 import {
   Link2, Globe, Server, FileText, Layout, Layers, ShieldCheck, Mail,
   Users, Scale, Calculator, Briefcase, BookOpen, Bot, Sparkles, Code2,
-  ExternalLink, BarChart2, Smartphone, Palette, Search
+  ExternalLink, BarChart2, Smartphone, Palette, Search, ArrowLeft
 } from 'lucide-react'
+import './HTMLSitemap.css'
 
 export default function HTMLSitemap({ onNavigate }) {
   const getContextualIcon = (path, name) => {
     const lowerPath = path.toLowerCase()
     const lowerName = name.toLowerCase()
 
-    if (lowerPath === '/') return <Globe size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-    if (lowerPath.includes('about')) return <Users size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-    if (lowerPath.includes('founder')) return <Users size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
+    if (lowerPath === '/') return <Globe size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+    if (lowerPath.includes('about') || lowerPath.includes('founder')) return <Users size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
     if (lowerPath.includes('services')) {
-      if (lowerName.includes('web')) return <Code2 size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-      if (lowerName.includes('mobile')) return <Smartphone size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-      if (lowerName.includes('ai')) return <Bot size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-      if (lowerName.includes('design')) return <Palette size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-      if (lowerName.includes('seo')) return <Search size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-      return <Layers size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
+      if (lowerName.includes('web')) return <Code2 size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+      if (lowerName.includes('mobile')) return <Smartphone size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+      if (lowerName.includes('ai')) return <Bot size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+      if (lowerName.includes('design')) return <Palette size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+      if (lowerName.includes('seo')) return <Search size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+      return <Layers size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
     }
-    if (lowerPath.includes('case-studies')) return <Sparkles size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-    if (lowerPath.includes('pricing')) return <Calculator size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-    if (lowerPath.includes('careers')) return <Briefcase size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-    if (lowerPath.includes('blog')) return <BookOpen size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-    if (lowerPath.includes('contact')) return <Mail size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-    if (lowerPath.includes('seo-dashboard')) return <BarChart2 size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-    if (lowerPath.includes('privacy') || lowerPath.includes('terms')) return <Scale size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-    if (lowerPath.includes('client-portal')) return <ShieldCheck size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-    if (lowerPath.includes('.xml') || lowerPath.includes('.txt')) return <FileText size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
-    return <Link2 size={14} style={{ flexShrink: 0, color: '#0067f4' }} />
+    if (lowerPath.includes('case-studies')) return <Sparkles size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+    if (lowerPath.includes('pricing')) return <Calculator size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+    if (lowerPath.includes('careers')) return <Briefcase size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+    if (lowerPath.includes('blog')) return <BookOpen size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+    if (lowerPath.includes('contact')) return <Mail size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+    if (lowerPath.includes('seo-dashboard')) return <BarChart2 size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+    if (lowerPath.includes('privacy') || lowerPath.includes('terms')) return <Scale size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+    if (lowerPath.includes('client-portal')) return <ShieldCheck size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+    if (lowerPath.includes('.xml') || lowerPath.includes('.txt')) return <FileText size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
+    return <Link2 size={14} style={{ flexShrink: 0, color: '#0052cc' }} aria-hidden="true" />
   }
 
   const categories = [
@@ -67,14 +67,14 @@ export default function HTMLSitemap({ onNavigate }) {
       links: [
         { name: 'Client Portal & Milestone Tracker', path: '/client-portal' },
         { name: 'Technical Engineering Blog', path: '/blog' },
-        { name: 'Contact Us', path: '/contact' },
+        { name: 'Contact Us', path: '/#contact' },
         { name: 'SEO Audit Dashboard', path: '/seo-dashboard' },
         { name: 'Request a Discovery Call', path: '/#contact' },
         { name: 'Engineering Direct Support', path: '/client-portal' }
       ]
     },
     {
-      title: 'Legal & Search Machine Index Files',
+      title: 'Legal & Search Index Files',
       icon: Server,
       links: [
         { name: 'Privacy Policy', path: '/privacy' },
@@ -98,49 +98,53 @@ export default function HTMLSitemap({ onNavigate }) {
   }
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '110px 24px 100px', color: 'var(--color-text-primary, #1e293b)' }}>
+    <div className="html-sitemap-page">
       <SEO pathname="/sitemap" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'HTML Sitemap', url: '/sitemap' }]} />
 
-      <div style={{ textAlign: 'center', marginBottom: '50px' }}>
-        <h1 style={{ fontSize: '2.8rem', fontWeight: '800', marginBottom: '12px', color: 'var(--color-text-heading, #0f172a)', letterSpacing: '-0.02em' }}>
-          HTML Sitemap &amp; Directory
-        </h1>
-        <p style={{ color: 'var(--color-text-secondary, #475569)', fontSize: '1.1rem' }}>
-          Comprehensive URL hierarchy and navigation map of SriVoraTech
+      <a
+        href="/"
+        onClick={(e) => handleLink(e, { path: '/' })}
+        className="sitemap-back-btn"
+      >
+        <ArrowLeft size={16} aria-hidden="true" /> Back to Home
+      </a>
+
+      <div className="sitemap-header">
+        <h1 className="sitemap-title">HTML Sitemap &amp; Directory</h1>
+        <p className="sitemap-subtitle">
+          Complete URL hierarchy and navigation map for SriVoraTech pages, services, and resources.
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '24px', alignItems: 'stretch' }}>
+      <div className="sitemap-grid">
         {categories.map((cat, idx) => {
           const Icon = cat.icon
           return (
-            <div key={idx} style={{ background: '#ffffff', border: '1px solid var(--color-gray-200, #e2e8f0)', borderRadius: '16px', padding: '24px', boxShadow: '0 4px 20px rgba(15, 23, 42, 0.05)', display: 'flex', flexDirection: 'column', height: '100%' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', minHeight: '44px' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(0, 103, 244, 0.1)', color: '#0067f4', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <Icon size={18} />
+            <section key={idx} className="sitemap-card">
+              <div className="sitemap-card-head">
+                <div className="sitemap-card-icon">
+                  <Icon size={18} aria-hidden="true" />
                 </div>
-                <h2 style={{ fontSize: '1.15rem', fontWeight: '700', margin: 0, color: 'var(--color-text-heading, #0f172a)' }}>{cat.title}</h2>
+                <h2 className="sitemap-card-title">{cat.title}</h2>
               </div>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <ul className="sitemap-link-list">
                 {cat.links.map((link, lIdx) => (
                   <li key={lIdx}>
                     <a
                       href={link.path}
                       onClick={(e) => handleLink(e, link)}
-                      target={link.external ? '_blank' : '_self'}
-                      rel={link.external ? 'noopener noreferrer' : ''}
-                      style={{ color: 'var(--color-text-secondary, #475569)', textDecoration: 'none', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px', transition: 'color 150ms ease', fontWeight: '500' }}
-                      onMouseEnter={(e) => e.currentTarget.style.color = '#0067f4'}
-                      onMouseLeave={(e) => e.currentTarget.style.color = 'var(--color-text-secondary, #475569)'}
+                      target={link.external ? '_blank' : undefined}
+                      rel={link.external ? 'noopener noreferrer' : undefined}
+                      className="sitemap-nav-link"
                     >
                       {getContextualIcon(link.path, link.name)}
                       <span>{link.name}</span>
-                      {link.external && <ExternalLink size={12} style={{ opacity: 0.6, marginLeft: 'auto' }} />}
+                      {link.external && <ExternalLink size={12} style={{ marginLeft: 'auto', flexShrink: 0 }} aria-hidden="true" />}
                     </a>
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           )
         })}
       </div>

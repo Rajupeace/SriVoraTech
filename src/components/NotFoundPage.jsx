@@ -1,9 +1,15 @@
 import SEO from './SEO'
-import { ArrowLeft, Home, Layers, Briefcase, Mail } from 'lucide-react'
+import { Home, Layers, Mail } from 'lucide-react'
 
 export default function NotFoundPage({ onNavigate }) {
+  const handleLink = (e, path) => {
+    e.preventDefault()
+    if (onNavigate) onNavigate(path)
+    else window.location.href = path
+  }
+
   return (
-    <div style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '80px 24px', color: '#f8fafc', textAlign: 'center' }}>
+    <div style={{ minHeight: '72vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '120px 24px 100px', color: 'var(--color-text-primary, #1e293b)', textAlign: 'center' }}>
       <SEO
         pathname="/404"
         title="404 - Page Not Found | SriVoraTech"
@@ -11,44 +17,46 @@ export default function NotFoundPage({ onNavigate }) {
         noindex={true}
       />
 
-      <div style={{ maxWidth: '580px', margin: '0 auto' }}>
-        <div style={{ fontSize: '5rem', fontWeight: '900', letterSpacing: '-0.04em', background: 'linear-gradient(135deg, #0067f4, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', lineHeight: 1 }}>
+      <div style={{ maxWidth: '580px', margin: '0 auto', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '24px', padding: '44px 28px', boxShadow: '0 12px 32px rgba(15, 23, 42, 0.06)' }}>
+        <div style={{ fontSize: '4.5rem', fontWeight: '900', letterSpacing: '-0.04em', background: 'linear-gradient(135deg, #0067f4, #6366f1)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', lineHeight: 1 }}>
           404
         </div>
 
-        <h1 style={{ fontSize: '24px', fontWeight: '700', margin: '16px 0 12px', color: '#fff' }}>
+        <h1 style={{ fontFamily: 'var(--font-heading, sans-serif)', fontSize: '26px', fontWeight: '800', margin: '16px 0 12px', color: '#0f172a' }}>
           Page Not Found
         </h1>
 
-        <p style={{ color: '#94a3b8', fontSize: '15px', lineHeight: 1.6, marginBottom: '32px' }}>
-          The requested URL does not match an active page on SriVoraTech. You can return to our homepage or explore our engineering services below.
+        <p style={{ color: '#475569', fontSize: '15px', lineHeight: 1.65, marginBottom: '28px' }}>
+          The requested URL does not match an active page on SriVoraTech. Return to our homepage or explore our services below.
         </p>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}>
-          <button
-            onClick={() => onNavigate('/')}
+          <a
+            href="/"
+            onClick={(e) => handleLink(e, '/')}
             className="btn-primary"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 20px', fontSize: '14px' }}
+            style={{ padding: '12px 22px', fontSize: '14px', minHeight: '46px' }}
           >
-            <Home size={16} /> Return to Homepage
-          </button>
-          <button
-            onClick={() => onNavigate('/services')}
+            <Home size={16} aria-hidden="true" /> Return to Homepage
+          </a>
+          <a
+            href="/services"
+            onClick={(e) => handleLink(e, '/services')}
             className="btn-secondary-light"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 20px', fontSize: '14px' }}
+            style={{ padding: '12px 20px', fontSize: '14px', minHeight: '46px' }}
           >
-            <Layers size={16} /> Explore Services
-          </button>
-          <button
-            onClick={() => onNavigate('/#contact')}
+            <Layers size={16} aria-hidden="true" /> Explore Services
+          </a>
+          <a
+            href="/#contact"
+            onClick={(e) => handleLink(e, '/#contact')}
             className="btn-secondary-light"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 20px', fontSize: '14px' }}
+            style={{ padding: '12px 20px', fontSize: '14px', minHeight: '46px' }}
           >
-            <Mail size={16} /> Contact Us
-          </button>
+            <Mail size={16} aria-hidden="true" /> Request a Discovery Call
+          </a>
         </div>
       </div>
     </div>
   )
 }
-

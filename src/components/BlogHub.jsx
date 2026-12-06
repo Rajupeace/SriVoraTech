@@ -108,28 +108,29 @@ export default function BlogHub({ onSelectPost, onNavigate }) {
 
         {/* Search & Category Bar */}
         <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', marginTop: '30px', flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', width: '320px' }}>
-            <Search size={18} style={{ position: 'absolute', left: '14px', top: '14px', color: '#64748b' }} />
+          <div style={{ position: 'relative', width: '100%', maxWidth: '320px' }}>
+            <Search size={18} style={{ position: 'absolute', left: '14px', top: '14px', color: '#475569' }} aria-hidden="true" />
             <input
               type="text"
               placeholder="Search articles..."
               aria-label="Search articles by title or topic"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ width: '100%', padding: '12px 14px 12px 42px', background: '#ffffff', border: '1px solid var(--color-gray-200, #e2e8f0)', borderRadius: '8px', color: '#0f172a', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}
+              style={{ width: '100%', padding: '12px 14px 12px 42px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', color: '#0f172a', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}
             />
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
             {categories.map((cat, idx) => (
               <button
                 key={idx}
+                type="button"
                 onClick={() => setActiveCategory(cat)}
                 style={{
                   padding: '10px 18px',
                   borderRadius: '8px',
-                  border: '1px solid ' + (activeCategory === cat ? '#0067f4' : 'var(--color-gray-200, #e2e8f0)'),
+                  border: '1px solid ' + (activeCategory === cat ? '#0067f4' : '#cbd5e1'),
                   background: activeCategory === cat ? '#0067f4' : '#ffffff',
-                  color: activeCategory === cat ? '#ffffff' : '#475569',
+                  color: activeCategory === cat ? '#ffffff' : '#334155',
                   cursor: 'pointer',
                   fontWeight: '600',
                   boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
@@ -143,13 +144,17 @@ export default function BlogHub({ onSelectPost, onNavigate }) {
       </div>
 
       {/* Blog Cards Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '30px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '24px' }}>
         {filteredPosts.map(post => {
           const BannerIcon = post.bannerIcon
           return (
-            <div
+            <a
               key={post.id}
-              onClick={() => onSelectPost(post.slug)}
+              href={`/blog/${post.slug}`}
+              onClick={(e) => {
+                e.preventDefault()
+                onSelectPost(post.slug)
+              }}
               className="spotlight-card"
               style={{
                 background: '#ffffff',
@@ -161,7 +166,9 @@ export default function BlogHub({ onSelectPost, onNavigate }) {
                 justifyContent: 'space-between',
                 boxShadow: '0 4px 20px rgba(15, 23, 42, 0.05)',
                 transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
-                overflow: 'hidden'
+                overflow: 'hidden',
+                textDecoration: 'none',
+                color: 'inherit'
               }}
             >
               {/* Visual Thumbnail Banner */}
@@ -193,11 +200,11 @@ export default function BlogHub({ onSelectPost, onNavigate }) {
                   <img src={post.authorImage} alt={post.author} style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #e2e8f0' }} />
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--color-text-heading, #0f172a)' }}>{post.author}</div>
-                    <div style={{ color: '#64748b', fontSize: '0.78rem' }}>{post.authorRole}</div>
+                    <div style={{ color: '#475569', fontSize: '0.78rem' }}>{post.authorRole}</div>
                   </div>
                 </div>
               </div>
-            </div>
+            </a>
           )
         })}
       </div>
