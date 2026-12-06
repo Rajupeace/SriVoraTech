@@ -69,7 +69,7 @@ export default function HTMLSitemap({ onNavigate }) {
         { name: 'Technical Engineering Blog', path: '/blog' },
         { name: 'Contact Us', path: '/contact' },
         { name: 'SEO Audit Dashboard', path: '/seo-dashboard' },
-        { name: 'Schedule Discovery Call', path: '/#contact' },
+        { name: 'Request a Discovery Call', path: '/#contact' },
         { name: 'Engineering Direct Support', path: '/client-portal' }
       ]
     },

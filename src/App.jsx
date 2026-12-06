@@ -23,6 +23,7 @@ import AIChatWidget from './components/AIChatWidget'
 import WelcomeSplash from './components/WelcomeSplash'
 import SEO from './components/SEO'
 import Analytics from './components/Analytics'
+import { jumpToSection } from './utils/scrollToAnchor'
 
 // Lazy-loaded routes for code-splitting and performance
 const CareersPage = lazy(() => import('./components/CareersPage'))
@@ -42,36 +43,46 @@ const NotFoundPage = lazy(() => import('./components/NotFoundPage'))
 
 export default function App() {
   const glowRef = useRef(null)
+  const dockRef = useRef(null)
   const [currentPath, setCurrentPath] = useState(window.location.pathname)
   const [currentHash, setCurrentHash] = useState(window.location.hash)
-  const [showSplash, setShowSplash] = useState(true)
+  // Homepage must be visible immediately on first visit; intro modal is strictly opt-in
+  const [showSplash, setShowSplash] = useState(false)
   const [selectedPostSlug, setSelectedPostSlug] = useState(null)
+  // Coordinate floating panels so Ask SriVoraAI and Quick Quote never overlap each other
+  const [activeFloatingPanel, setActiveFloatingPanel] = useState(null) // null | 'ai' | 'quick'
+  const [isDockYielded, setIsDockYielded] = useState(false)
 
   const navigate = (path) => {
     if (path.startsWith('/#') || (path.startsWith('#') && currentPath !== '/')) {
       const hash = path.replace('/', '')
+      const targetId = hash.replace('#', '')
       window.history.pushState({}, '', `/${hash}`)
       setCurrentPath('/')
       setCurrentHash(hash)
       setSelectedPostSlug(null)
-      // Land directly at anchor target without flash of homepage top
       requestAnimationFrame(() => {
-        const el = document.getElementById(hash.replace('#', ''))
-        if (el) el.scrollIntoView({ behavior: 'auto' })
+        jumpToSection(targetId, { updateHash: false })
       })
       setTimeout(() => {
-        const el = document.getElementById(hash.replace('#', ''))
-        if (el) el.scrollIntoView({ behavior: 'auto' })
-      }, 40)
+        jumpToSection(targetId, { updateHash: false })
+      }, 60)
       return
     }
 
-    let target = path.startsWith('/') ? path : `/${path}`
+    if (path.startsWith('#')) {
+      const targetId = path.replace('#', '')
+      jumpToSection(targetId)
+      return
+    }
+
+    const target = path.startsWith('/') ? path : `/${path}`
     window.history.pushState({}, '', target)
     setCurrentPath(target)
     setCurrentHash('')
     setSelectedPostSlug(null)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
   }
 
   useEffect(() => {
@@ -88,20 +99,21 @@ export default function App() {
     }
   }, [])
 
-  // Auto-scroll for section anchor aliases (/services -> #services, /contact -> #contact)
+  // Direct links to section routes (/services, /contact) or hash anchors (/#contact, /#services)
   useEffect(() => {
     if (currentPath === '/services') {
-      setTimeout(() => {
-        const el = document.getElementById('services')
-        if (el) el.scrollIntoView({ behavior: 'smooth' })
-      }, 100)
+      requestAnimationFrame(() => jumpToSection('services', { updateHash: false, focusHeading: false }))
     } else if (currentPath === '/contact') {
-      setTimeout(() => {
-        const el = document.getElementById('contact')
-        if (el) el.scrollIntoView({ behavior: 'smooth' })
-      }, 100)
+      requestAnimationFrame(() => jumpToSection('contact', { updateHash: false, focusHeading: false }))
+    } else if ((currentPath === '/' || currentPath === '') && currentHash && currentHash !== '#careers') {
+      const targetId = currentHash.replace('#', '')
+      requestAnimationFrame(() => jumpToSection(targetId, { updateHash: false, focusHeading: false }))
+      const timer = setTimeout(() => {
+        jumpToSection(targetId, { updateHash: false, focusHeading: false })
+      }, 60)
+      return () => clearTimeout(timer)
     }
-  }, [currentPath])
+  }, [currentPath, currentHash])
 
   useEffect(() => {
     const glow = glowRef.current
@@ -161,6 +173,67 @@ export default function App() {
       if (animFrame) cancelAnimationFrame(animFrame)
     }
   }, [])
+
+  // Keep focused controls and active form/CTA buttons clear of the floating dock
+  useEffect(() => {
+    if (activeFloatingPanel) {
+      setIsDockYielded(false)
+      return
+    }
+
+    const rectsOverlap = (a, b, pad = 6) =>
+      a.left < b.right + pad &&
+      a.right > b.left - pad &&
+      a.top < b.bottom + pad &&
+      a.bottom > b.top - pad
+
+    const checkClearance = () => {
+      const dock = dockRef.current
+      if (!dock) return
+      const dockRect = dock.getBoundingClientRect()
+
+      // 1. Check focused control outside dock
+      const active = document.activeElement
+      if (active && active !== document.body && !dock.contains(active)) {
+        const activeRect = active.getBoundingClientRect()
+        if ((activeRect.width > 0 || activeRect.height > 0) && rectsOverlap(activeRect, dockRect, 8)) {
+          const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+          active.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' })
+          requestAnimationFrame(() => {
+            const updatedActive = active.getBoundingClientRect()
+            const updatedDock = dock.getBoundingClientRect()
+            setIsDockYielded(rectsOverlap(updatedActive, updatedDock, 6))
+          })
+          return
+        }
+      }
+
+      // 2. Yield if a form control/button or primary CTA/card action sits directly behind the dock
+      const criticalControls = document.querySelectorAll(
+        '.application-form button, .application-form input, .application-form select, .application-form textarea, .application-form label, .cta-main-btn, .summary-cta, .card-live-btn, .light-quote-btn'
+      )
+      for (const el of criticalControls) {
+        if (dock.contains(el)) continue
+        const r = el.getBoundingClientRect()
+        if ((r.width > 0 || r.height > 0) && rectsOverlap(r, dockRect, 6)) {
+          setIsDockYielded(true)
+          return
+        }
+      }
+
+      setIsDockYielded(false)
+    }
+
+    checkClearance()
+    document.addEventListener('focusin', checkClearance)
+    window.addEventListener('scroll', checkClearance, { passive: true })
+    window.addEventListener('resize', checkClearance)
+    return () => {
+      document.removeEventListener('focusin', checkClearance)
+      window.removeEventListener('scroll', checkClearance)
+      window.removeEventListener('resize', checkClearance)
+    }
+  }, [activeFloatingPanel])
 
   // Render Sub-pages cleanly with explicit 404 fallback
   const renderContent = () => {
@@ -229,7 +302,7 @@ export default function App() {
           <WorkShowcase />
           <TechStack />
           <OnboardingSteps />
-          <ProjectEstimator />
+          <ProjectEstimator onNavigate={navigate} />
           <Challenges />
           <QuoteBlock />
           <Leadership />
@@ -254,18 +327,33 @@ export default function App() {
       {/* Mouse tracker ambient light */}
       <div ref={glowRef} className="cursor-glow" />
 
-      {/* Cinematic Welcome Splash */}
+      {/* Optional Platform Introduction */}
       {showSplash && <WelcomeSplash onComplete={() => setShowSplash(false)} />}
 
-      <Navbar onNavigate={navigate} activePath={currentPath} />
+      <Navbar
+        onNavigate={navigate}
+        activePath={currentPath}
+        onOpenIntro={() => setShowSplash(true)}
+      />
 
       <Suspense fallback={<div className="page-loading-skeleton" />}>
         {renderContent()}
       </Suspense>
 
-      <Footer onNavigate={navigate} />
-      <FloatingActions onNavigate={navigate} />
-      <AIChatWidget onNavigate={navigate} />
+      <Footer onNavigate={navigate} onOpenIntro={() => setShowSplash(true)} />
+
+      <div ref={dockRef} className={`floating-dock-wrapper ${isDockYielded && !activeFloatingPanel ? 'is-yielded' : ''}`}>
+        <AIChatWidget
+          isOpen={activeFloatingPanel === 'ai'}
+          onToggle={(next) => setActiveFloatingPanel(next ? 'ai' : null)}
+          onNavigate={navigate}
+        />
+        <FloatingActions
+          isOpen={activeFloatingPanel === 'quick'}
+          onToggle={(next) => setActiveFloatingPanel(next ? 'quick' : null)}
+          onNavigate={navigate}
+        />
+      </div>
     </div>
   )
 }

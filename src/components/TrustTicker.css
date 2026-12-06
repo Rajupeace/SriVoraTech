@@ -1,10 +1,10 @@
 /* ============================================
-   Proof Points Section — Static 3-Pillar Row
-   Replaces Fragmented Scrolling Ticker
+   Client Deliverables Row — Static 3-Card Row
+   Distinct from Hero Proof Points
    ============================================ */
 
 .proof-points-section {
-  padding: 24px 0 60px;
+  padding: 4px 0 36px;
   background: #ffffff;
   position: relative;
   z-index: 2;
@@ -12,25 +12,26 @@
 
 .proof-points-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .proof-point-card {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--color-gray-200, #e2e8f0);
-  border-radius: var(--radius-lg, 20px);
-  padding: 28px 24px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-  transition: all 250ms ease;
+  border-radius: var(--radius-lg, 24px);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(15, 23, 42, 0.04));
+  transition: transform 250ms var(--ease-out-smooth), border-color 250ms ease, box-shadow 250ms ease;
   display: flex;
   flex-direction: column;
+  height: 100%;
 }
 
 .proof-point-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(0, 103, 244, 0.3);
-  box-shadow: 0 12px 30px rgba(0, 103, 244, 0.08);
+  border-color: rgba(0, 103, 244, 0.28);
+  box-shadow: var(--shadow-md, 0 12px 32px -4px rgba(15, 23, 42, 0.06));
 }
 
 .proof-point-header {
@@ -38,63 +39,88 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .proof-point-icon-box {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-sm, 12px);
   background: rgba(0, 103, 244, 0.08);
   color: var(--color-accent, #0067f4);
   border: 1px solid rgba(0, 103, 244, 0.15);
+  flex-shrink: 0;
 }
 
 .proof-point-badge {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--color-accent, #0067f4);
   background: rgba(0, 103, 244, 0.06);
-  padding: 3px 10px;
+  padding: 4px 10px;
   border-radius: var(--radius-full, 9999px);
+  white-space: nowrap;
 }
 
 .proof-point-title {
   font-family: var(--font-heading, sans-serif);
-  font-size: 18px;
+  font-size: 17.5px;
   font-weight: 800;
   color: #0f172a;
   margin-bottom: 8px;
   letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
 .proof-point-desc {
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.55;
   color: #475569;
   margin: 0;
 }
 
 /* Responsive */
-@media (max-width: 992px) {
+@media (max-width: 900px) {
   .proof-points-grid {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
-  }
-}
-
-@media (max-width: 640px) {
-  .proof-points-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 12px;
   }
 
   .proof-point-card {
-    padding: 20px 18px;
+    padding: 16px;
+  }
+
+  .proof-point-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .proof-points-section {
+    padding: 8px 0 36px;
+  }
+
+  .proof-points-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .proof-point-card {
+    padding: 16px 18px;
+  }
+
+  .proof-point-header {
+    margin-bottom: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proof-point-card:hover {
+    transform: none;
   }
 }

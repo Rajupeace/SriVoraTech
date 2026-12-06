@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
+import { jumpToSection } from '../utils/scrollToAnchor'
 import {
   Code,
   Smartphone,
@@ -443,10 +444,7 @@ export default function Services({ onNavigate }) {
   const [showAllServices, setShowAllServices] = useState(false)
 
   const scrollToContact = (serviceTitle) => {
-    const contactElement = document.getElementById('contact')
-    if (contactElement) {
-      contactElement.scrollIntoView({ behavior: 'smooth' })
-    }
+    jumpToSection('contact')
     // Dispatch event to pre-populate message in contact form
     window.dispatchEvent(new CustomEvent('svt_populate_estimate', {
       detail: {

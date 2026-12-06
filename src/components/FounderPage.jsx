@@ -404,15 +404,15 @@ export default function FounderPage({ onNavigate }) {
               </div>
               <h2>Ready to build your next digital product with <span className="gradient-text">SriVoraTech</span>?</h2>
               <p>
-                Schedule a 30-minute discovery consultation with Founder & CEO Badisa Srikanth and the engineering team to discuss your technical architecture, project scope, or AI automation goals.
+                Submit an enquiry to request a discovery consultation with Founder &amp; CEO Badisa Srikanth and the engineering team—we will contact you to arrange a convenient time.
               </p>
 
               <div className="cta-actions-bar">
                 <a href="mailto:srikanth@srivoratech.in" className="btn-primary">
                   <Mail size={16} /> Email Founder Directly
                 </a>
-                <button type="button" onClick={() => handleNav('/contact')} className="btn-secondary-light">
-                  <PhoneCall size={16} /> Book Discovery Call
+                <button type="button" onClick={() => handleNav('/#contact')} className="btn-secondary-light">
+                  <PhoneCall size={16} /> Request a Discovery Call
                 </button>
               </div>
             </div>

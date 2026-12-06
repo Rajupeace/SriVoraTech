@@ -258,6 +258,24 @@
   width: 100%;
 }
 
+.splash-bottom-bar--centered {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-splash-overlay,
+  .splash-light-orb,
+  .sparkle-gold,
+  .brand-title-text,
+  .splash-light-subheading,
+  .splash-pills-row,
+  .splash-footer-light,
+  .cpu-spin-icon {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 .splash-loading-label {
   font-size: 12px;
   font-weight: 600;

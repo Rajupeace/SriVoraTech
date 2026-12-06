@@ -1,46 +1,90 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { ArrowUp, Calculator, MessageSquare, Mail, PhoneCall, X, Sparkles } from 'lucide-react'
 import { COMPANY } from '../config/company'
+import { jumpToSection } from '../utils/scrollToAnchor'
 import './FloatingActions.css'
 
-export default function FloatingActions() {
+export default function FloatingActions({ isOpen: controlledIsOpen, onToggle, onNavigate }) {
   const [showTopBtn, setShowTopBtn] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
+  const [internalOpen, setInternalOpen] = useState(false)
+  const isControlled = typeof controlledIsOpen === 'boolean'
+  const isOpen = isControlled ? controlledIsOpen : internalOpen
+
+  const triggerRef = useRef(null)
+  const closeBtnRef = useRef(null)
+  const wasOpenRef = useRef(false)
+
+  const setOpen = (next) => {
+    if (onToggle) onToggle(next)
+    if (!isControlled) setInternalOpen(next)
+  }
 
   useEffect(() => {
     const handleScroll = () => {
       setShowTopBtn(window.scrollY > 300)
     }
-    window.addEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  useEffect(() => {
+    if (isOpen) {
+      requestAnimationFrame(() => closeBtnRef.current?.focus())
+    } else if (wasOpenRef.current) {
+      triggerRef.current?.focus()
+    }
+    wasOpenRef.current = isOpen
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen])
+
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
   }
 
-  const scrollToSection = (id) => {
-    const el = document.getElementById(id)
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' })
+  const goToSection = (id) => {
+    setOpen(false)
+    if (window.location.pathname !== '/' && window.location.pathname !== '') {
+      if (onNavigate) onNavigate(`/#${id}`)
+      return
     }
-    setIsOpen(false)
+    jumpToSection(id)
   }
 
   return (
     <div className="floating-actions-container">
       {/* Expanded Quick Drawer */}
       {isOpen && (
-        <div className="floating-drawer animate-pop">
+        <div
+          className="floating-drawer panel-pop-up"
+          role="dialog"
+          aria-label="Quick Quote and Connect"
+        >
           <div className="drawer-header">
             <span>Quick Connect</span>
-            <button className="drawer-close" onClick={() => setIsOpen(false)} aria-label="Close drawer">
+            <button
+              ref={closeBtnRef}
+              type="button"
+              className="drawer-close"
+              onClick={() => setOpen(false)}
+              aria-label="Close Quick Quote panel"
+            >
               <X size={16} />
             </button>
           </div>
 
           <div className="drawer-actions">
-            <button className="drawer-btn" onClick={() => scrollToSection('estimator')}>
+            <button type="button" className="drawer-btn" onClick={() => goToSection('estimator')}>
               <div className="drawer-icon-box bg-blue">
                 <Calculator size={18} />
               </div>
@@ -50,13 +94,13 @@ export default function FloatingActions() {
               </div>
             </button>
 
-            <button className="drawer-btn" onClick={() => scrollToSection('contact')}>
+            <button type="button" className="drawer-btn" onClick={() => goToSection('contact')}>
               <div className="drawer-icon-box bg-purple">
                 <PhoneCall size={18} />
               </div>
               <div className="drawer-btn-text">
-                <strong>Book a 30-Min Call</strong>
-                <span>Direct calendar reservation</span>
+                <strong>Request a Discovery Call</strong>
+                <span>Submit enquiry; we’ll contact you to arrange a time</span>
               </div>
             </button>
 
@@ -103,23 +147,28 @@ export default function FloatingActions() {
       <div className="floating-trigger-group">
         {showTopBtn && (
           <button
+            type="button"
             className="fab-btn top-btn"
             onClick={scrollToTop}
             aria-label="Scroll back to top"
             title="Back to Top"
           >
-            <ArrowUp size={18} />
+            <ArrowUp size={16} />
           </button>
         )}
 
         <button
+          ref={triggerRef}
+          type="button"
           className={`fab-btn main-trigger ${isOpen ? 'active' : ''}`}
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label="Open quick actions"
-          title="Quick Actions"
+          onClick={() => setOpen(!isOpen)}
+          aria-expanded={isOpen}
+          aria-label={isOpen ? 'Close Quick Quote panel' : 'Open Quick Quote panel'}
+          title="Quick Quote & Actions"
         >
-          {isOpen ? <X size={20} /> : <Sparkles size={20} />}
-          <span className="fab-label">Quick Quote</span>
+          {isOpen ? <X size={17} /> : <Sparkles size={17} />}
+          <span className="fab-label-full">Quick Quote</span>
+          <span className="fab-label-compact">Quote</span>
         </button>
       </div>
     </div>

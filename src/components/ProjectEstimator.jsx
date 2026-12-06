@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
 import { Calculator, ArrowRight, CheckCircle, ShieldCheck, Zap, Sparkles, FileText } from 'lucide-react'
+import { jumpToSection } from '../utils/scrollToAnchor'
 import './ProjectEstimator.css'
 
 const projectTypes = [
@@ -25,7 +26,7 @@ const timelines = [
   { id: 'flexible', label: 'Flexible Enterprise', multiplier: 0.95, badge: '🛡️ Structured' },
 ]
 
-export default function ProjectEstimator() {
+export default function ProjectEstimator({ onNavigate }) {
   const [ref, isVisible] = useScrollAnimation()
   const [selectedType, setSelectedType] = useState(projectTypes[0])
   const [selectedFeatures, setSelectedFeatures] = useState(['auth', 'admin-panel'])
@@ -80,31 +81,32 @@ export default function ProjectEstimator() {
 - Estimated Timeline: ${totalWeeks} Weeks
 - Estimated Budget Range: ${formattedCostMin} - ${formattedCostMax}`
 
-    // Map calculated cost to a category in Contact form selection
-    let mappedBudget = "Let's Discuss"
-    if (rawCost < 50000) {
-      mappedBudget = 'Under ₹50,000'
-    } else if (rawCost >= 50000 && rawCost <= 100000) {
-      mappedBudget = '₹50,000 - ₹1,00,000'
-    } else if (rawCost > 100000 && rawCost <= 500000) {
-      mappedBudget = '₹1,00,000 - ₹5,00,000'
-    } else if (rawCost > 500000 && rawCost <= 1000000) {
-      mappedBudget = '₹5,00,000 - ₹10,00,000'
-    } else if (rawCost > 1000000) {
-      mappedBudget = '₹10,00,000+'
+    // Map calculated cost to existing Contact form <select> categories
+    let mappedBudget = '$2,000 - $5,000'
+    if (rawCost < 167000) {
+      mappedBudget = 'Under $2,000'
+    } else if (rawCost <= 417500) {
+      mappedBudget = '$2,000 - $5,000'
+    } else if (rawCost <= 1250000) {
+      mappedBudget = '$5,000 - $15,000'
+    } else {
+      mappedBudget = '$15,000 - $50,000'
     }
 
-    // Scroll to contact section
+    const dispatchPopulate = () => {
+      window.dispatchEvent(new CustomEvent('svt_populate_estimate', {
+        detail: { message, budget: mappedBudget }
+      }))
+    }
+
     const contactSection = document.getElementById('contact')
     if (contactSection) {
-      contactSection.scrollIntoView({ behavior: 'smooth' })
+      jumpToSection('contact')
+      dispatchPopulate()
+    } else if (onNavigate) {
+      onNavigate('/#contact')
+      setTimeout(dispatchPopulate, 120)
     }
-
-    // Dispatch custom event to populate Contact.jsx state cleanly
-    const event = new CustomEvent('svt_populate_estimate', {
-      detail: { message, budget: mappedBudget }
-    })
-    window.dispatchEvent(event)
   }
 
   const handleDownloadPDFEstimate = () => {
@@ -341,13 +343,16 @@ export default function ProjectEstimator() {
                 </p>
 
                 <div className="summary-actions-row">
-                  <button className="btn-accent summary-cta" onClick={handleSendToContact}>
-                    Send Estimate & Book Call
+                  <button type="button" className="btn-accent summary-cta" onClick={handleSendToContact}>
+                    Request a Discovery Call
                     <ArrowRight size={18} />
                   </button>
                   <button type="button" className="btn-secondary-light summary-pdf-btn" onClick={handleDownloadPDFEstimate}>
                     <FileText size={16} /> Download Proposal PDF
                   </button>
+                  <p style={{ fontSize: '11.5px', color: '#94a3b8', textAlign: 'center', margin: '2px 0 0', lineHeight: 1.4 }}>
+                    Opens the enquiry form with your estimate; our team will contact you to arrange a time.
+                  </p>
                 </div>
               </div>
             </div>

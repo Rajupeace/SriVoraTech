@@ -74,6 +74,8 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  scroll-padding-bottom: 108px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scrollbar-width: thin;
@@ -402,6 +404,9 @@ input, textarea, select {
 
 /* ===== ACCESSIBILITY: REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   .animate-on-scroll {
     opacity: 1 !important;
     transform: none !important;
@@ -414,6 +419,13 @@ input, textarea, select {
   .achievement-card:hover,
   .onboarding-step:hover {
     transform: none !important;
+  }
+  .pulse-ring,
+  .pulse-green-dot,
+  .btn-primary::before,
+  .btn-accent::before {
+    animation: none !important;
+    transition: none !important;
   }
   .cursor-glow {
     display: none !important;
@@ -475,6 +487,52 @@ input, textarea, select {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #64748b;
+}
+
+/* Floating controls dock wrapper (compact horizontal bottom-right anchor) */
+.floating-dock-wrapper {
+  position: fixed;
+  bottom: 14px;
+  right: 20px;
+  z-index: 999;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  max-width: calc(100vw - 24px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.floating-dock-wrapper > * {
+  pointer-events: auto;
+}
+
+.floating-dock-wrapper.is-yielded {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.floating-dock-wrapper.is-yielded > * {
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .floating-dock-wrapper {
+    bottom: 10px;
+    right: 12px;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-dock-wrapper {
+    transition: none;
+  }
 }
 
 /* ===== RESPONSIVE HELPERS ===== */

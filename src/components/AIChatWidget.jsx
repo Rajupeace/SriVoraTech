@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect } from 'react'
-import { Bot, X, Send, Sparkles, User, ArrowRight, CornerDownLeft } from 'lucide-react'
+import { Bot, X, Send } from 'lucide-react'
 import './AIChatWidget.css'
 
 const initialMessages = [
   {
     sender: 'ai',
-    text: "Hi there! 👋 I'm SriVoraAI. How can I help you today? Ask me about our 2-week MVP sprints, tech stack, pricing, or IP ownership!",
+    text: "Hi there! 👋 I'm SriVoraAI. Ask me about our agile delivery sprints, tech stack, pricing estimator, or IP ownership!",
   },
 ]
 
@@ -18,29 +18,62 @@ const quickPrompts = [
 
 const aiAnswers = {
   '⚡ What is your turnaround time?':
-    'We build production-grade MVPs in 2–4 weeks! Full web applications take 6–8 weeks, with live staging updates every week.',
+    'We build production-grade MVPs in 2–4 weeks! Full web applications take 6–8 weeks, with live staging previews every week.',
   '💰 How much does a project cost?':
-    'Projects range from ₹50k for specialized MVPs up to ₹5L–10L+ for enterprise ERPs & platforms. Try our 60s Project Estimator tool above for a custom quote!',
+    'Projects range from ₹50k for specialized MVPs up to ₹5L–10L+ for enterprise ERPs & platforms. Try our 60s Project Estimator tool on this page for a custom estimate!',
   '🛡️ Who owns the code & IP?':
     'You retain 100% full copyright ownership of all source code, Figma design systems, credentials, and IP rights upon completion.',
   '🚀 How do we get started?':
-    'Simply click "Book a Call" to reserve a 30-minute discovery session with our technical lead, or send us your scope details via our contact form!',
+    'Click "Request a Discovery Call" to submit your project details in the enquiry form—our team will contact you within 24 hours to arrange a convenient time!',
 }
 
-export default function AIChatWidget() {
-  const [isOpen, setIsOpen] = useState(false)
+export default function AIChatWidget({ isOpen: controlledIsOpen, onToggle }) {
+  const [internalOpen, setInternalOpen] = useState(false)
+  const isControlled = typeof controlledIsOpen === 'boolean'
+  const isOpen = isControlled ? controlledIsOpen : internalOpen
+
+  const setOpen = (next) => {
+    if (onToggle) onToggle(next)
+    if (!isControlled) setInternalOpen(next)
+  }
+
   const [messages, setMessages] = useState(initialMessages)
   const [input, setInput] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const chatEndRef = useRef(null)
+  const triggerRef = useRef(null)
+  const inputRef = useRef(null)
+  const wasOpenRef = useRef(false)
 
   const scrollToBottom = () => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    chatEndRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
   }
 
   useEffect(() => {
+    if (isOpen) {
+      scrollToBottom()
+      requestAnimationFrame(() => inputRef.current?.focus())
+    } else if (wasOpenRef.current) {
+      triggerRef.current?.focus()
+    }
+    wasOpenRef.current = isOpen
+  }, [isOpen])
+
+  useEffect(() => {
     if (isOpen) scrollToBottom()
-  }, [messages, isOpen, isTyping])
+  }, [messages, isTyping, isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen])
 
   const handleSend = (textToSend) => {
     const text = textToSend || input
@@ -53,8 +86,8 @@ export default function AIChatWidget() {
     setIsTyping(true)
 
     setTimeout(() => {
-      let aiText = aiAnswers[text] ||
-        "Thanks for your question! We specialize in high-speed React, Next.js 14, Python AI, and mobile app engineering. Would you like to book a 30-minute discovery call or estimate your project?"
+      const aiText = aiAnswers[text] ||
+        'Thanks for your question! We specialize in React, Next.js, Python AI, and mobile app engineering. Click "Request a Discovery Call" to send your enquiry and our team will contact you to arrange a time.'
 
       setMessages((prev) => [...prev, { sender: 'ai', text: aiText }])
       setIsTyping(false)
@@ -64,7 +97,11 @@ export default function AIChatWidget() {
   return (
     <div className="ai-chat-container">
       {isOpen && (
-        <div className="ai-chat-window animate-pop">
+        <div
+          className="ai-chat-window panel-pop-up"
+          role="dialog"
+          aria-label="SriVoraAI Assistant"
+        >
           <div className="ai-chat-header">
             <div className="ai-header-left">
               <div className="ai-avatar-badge">
@@ -75,7 +112,12 @@ export default function AIChatWidget() {
                 <span className="online-status">● Always Active</span>
               </div>
             </div>
-            <button className="ai-close-btn" onClick={() => setIsOpen(false)} aria-label="Close AI chat">
+            <button
+              type="button"
+              className="ai-close-btn"
+              onClick={() => setOpen(false)}
+              aria-label="Close SriVoraAI chat"
+            >
               <X size={16} />
             </button>
           </div>
@@ -105,6 +147,7 @@ export default function AIChatWidget() {
             {quickPrompts.map((prompt) => (
               <button
                 key={prompt}
+                type="button"
                 className="prompt-chip"
                 onClick={() => handleSend(prompt)}
               >
@@ -121,29 +164,33 @@ export default function AIChatWidget() {
             }}
           >
             <input
+              ref={inputRef}
               type="text"
               placeholder="Ask SriVoraAI a question..."
+              aria-label="Ask SriVoraAI a question"
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
-            <button type="submit" className="ai-send-btn" disabled={!input.trim()}>
+            <button type="submit" className="ai-send-btn" disabled={!input.trim()} aria-label="Send message">
               <Send size={15} />
             </button>
           </form>
         </div>
       )}
 
-      {!isOpen && (
-        <button
-          className="ai-chat-trigger-btn"
-          onClick={() => setIsOpen(true)}
-          title="Ask SriVoraAI Assistant"
-        >
-          <Bot size={20} />
-          <span className="trigger-text">Ask SriVoraAI</span>
-          <span className="trigger-sparkle">✨</span>
-        </button>
-      )}
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`ai-chat-trigger-btn ${isOpen ? 'active' : ''}`}
+        onClick={() => setOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-label={isOpen ? 'Close Ask SriVoraAI Assistant' : 'Open Ask SriVoraAI Assistant'}
+        title="Ask SriVoraAI Assistant"
+      >
+        {isOpen ? <X size={17} /> : <Bot size={17} />}
+        <span className="trigger-text-full">Ask SriVoraAI</span>
+        <span className="trigger-text-compact">AI</span>
+      </button>
     </div>
   )
 }

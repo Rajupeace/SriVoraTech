@@ -19,7 +19,7 @@ const footerLinks = [
   { name: 'HTML Sitemap', href: '/sitemap', isRoute: true },
 ]
 
-export default function Footer({ onNavigate }) {
+export default function Footer({ onNavigate, onOpenIntro }) {
   const [ref, isVisible] = useScrollAnimation()
   const [activeLegal, setActiveLegal] = useState(null)
 
@@ -176,6 +176,14 @@ export default function Footer({ onNavigate }) {
           © {COMPANY_CONFIG.copyrightYear} {COMPANY_CONFIG.legalName}. All rights reserved.
         </div>
         <div className="footer-bottom-links">
+          {onOpenIntro && (
+            <>
+              <button type="button" className="footer-legal-link" onClick={onOpenIntro}>
+                Platform Intro
+              </button>
+              <span className="footer-dot">•</span>
+            </>
+          )}
           <a href="/privacy" onClick={(e) => handleLinkClick(e, { href: '/privacy', isRoute: true })}>Privacy Policy</a>
           <span className="footer-dot">•</span>
           <a href="/terms" onClick={(e) => handleLinkClick(e, { href: '/terms', isRoute: true })}>Terms of Service</a>

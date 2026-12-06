@@ -26,7 +26,7 @@ export default function PricingPage({ onBack, onNavigate }) {
         </p>
       </div>
 
-      <ProjectEstimator />
+      <ProjectEstimator onNavigate={onNavigate} />
 
       <div style={{ marginTop: '80px' }}>
         <FAQ />

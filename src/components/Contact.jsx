@@ -1,12 +1,10 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useScrollAnimation } from '../hooks/useScrollAnimation'
 import { Send, Sparkles, CheckCircle2, AlertCircle, Mail, User, Building2, Phone as PhoneIcon, MessageSquareText, Wallet } from 'lucide-react'
 import { submitToSheet } from '../utils/submitToSheet'
 import { COMPANY } from '../config/company'
 import './Contact.css'
 
 export default function Contact() {
-  const [ref, isVisible] = useScrollAnimation()
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [submittedEnquiryId, setSubmittedEnquiryId] = useState('')
@@ -144,18 +142,18 @@ export default function Contact() {
   }
 
   return (
-    <section className="contact section" id="contact">
+    <section className="contact section" id="contact" aria-labelledby="contact-heading">
       <div className="container">
-        <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`}>
+        <div className="contact-header">
           <div className="contact-badge">
             <Sparkles size={14} />
             Let's Build Something Great
           </div>
-          <h2 className="section-title">
+          <h2 id="contact-heading" tabIndex={-1} className="section-title">
             Get in <span className="gradient-text">Touch</span>
           </h2>
           <p className="section-subtitle">
-            Looking to build a custom web app, mobile product, or AI platform? Book a 30-minute discovery call with our technical leads.
+            Looking to build a custom web app, mobile product, or AI platform? Submit your project details below to request a discovery call—our technical team will contact you within 24 hours to arrange a time.
           </p>
         </div>
 
@@ -165,10 +163,10 @@ export default function Contact() {
               <div className="success-message animate-pop" style={{ padding: '36px 24px', textAlign: 'center' }}>
                 <CheckCircle2 size={40} style={{ color: '#10b981', margin: '0 auto 16px' }} />
                 <h3 style={{ fontSize: '22px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
-                  Enquiry Received Successfully!
+                  Discovery Call Request Received!
                 </h3>
                 <p style={{ color: '#475569', fontSize: '15px', lineHeight: 1.6, maxWidth: '480px', margin: '0 auto 12px' }}>
-                  Our technical engineering team will review your requirements and respond within 24 hours.
+                  Our technical engineering team will review your requirements and contact you within 24 hours to arrange a time for your discovery call.
                 </p>
                 {submittedEnquiryId && (
                   <span style={{ display: 'inline-block', padding: '6px 14px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12.5px', fontFamily: 'monospace', color: '#334155' }}>
@@ -296,8 +294,11 @@ export default function Contact() {
                   style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                 >
                   <Send size={16} />
-                  {submitting ? 'Submitting Enquiry...' : 'Schedule Discovery Sprint'}
+                  {submitting ? 'Submitting Request...' : 'Request a Discovery Call'}
                 </button>
+                <p className="contact-form-note">
+                  No instant calendar lock-in required—after you submit, our team will reach out by email or phone to arrange a time that works for you.
+                </p>
               </form>
             )}
           </div>

@@ -1,5 +1,6 @@
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
 import { ArrowRight, Sparkles, Shield, Rocket, CheckCircle2 } from 'lucide-react'
+import { jumpToSection } from '../utils/scrollToAnchor'
 import './PreFooterCTA.css'
 
 const marqueeItems = [
@@ -30,7 +31,7 @@ export default function PreFooterCTA() {
           <div className="cta-content-inner">
             <div className="cta-status-pill">
               <Sparkles size={14} className="flame-icon" />
-              <span>Now Scheduling Discovery Sprints</span>
+              <span>Accepting New Project Enquiries</span>
             </div>
 
             <h2 className="pre-footer-title">
@@ -38,12 +39,19 @@ export default function PreFooterCTA() {
             </h2>
 
             <p className="pre-footer-subtitle">
-              Book a 30-minute discovery session with our core architects to walk through your technical requirements, architecture design, and sprint roadmap.
+              Submit your project requirements via our enquiry form to request a discovery call—our core architects will contact you within 24 hours to arrange a time.
             </p>
 
             <div className="cta-actions-row">
-              <a href="#contact" className="btn-accent cta-main-btn">
-                Book a 30-Min Call
+              <a
+                href="#contact"
+                className="btn-accent cta-main-btn"
+                onClick={(e) => {
+                  e.preventDefault()
+                  jumpToSection('contact')
+                }}
+              >
+                Request a Discovery Call
                 <ArrowRight size={18} />
               </a>
 

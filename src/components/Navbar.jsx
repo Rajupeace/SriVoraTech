@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Menu, X, ArrowRight, Zap, ChevronDown } from 'lucide-react'
+import { jumpToSection } from '../utils/scrollToAnchor'
 import './Navbar.css'
 
 const primaryNavLinks = [
@@ -22,7 +23,7 @@ const primaryNavLinks = [
   { label: 'Contact', href: '#contact' },
 ]
 
-export default function Navbar({ onNavigate }) {
+export default function Navbar({ onNavigate, onOpenIntro }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [companyDropdownOpen, setCompanyDropdownOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -62,14 +63,8 @@ export default function Navbar({ onNavigate }) {
     } else {
       e.preventDefault()
       const targetId = link.href.replace('#', '')
-      const el = document.getElementById(targetId)
-      if (el) {
-        const headerHeight = 72
-        const y = el.getBoundingClientRect().top + window.pageYOffset - headerHeight - 16
-        window.scrollTo({ top: y, behavior: 'smooth' })
-        window.history.pushState(null, '', link.href)
-        setActiveSection(targetId)
-      }
+      jumpToSection(targetId)
+      setActiveSection(targetId)
       setMobileOpen(false)
       setCompanyDropdownOpen(false)
     }
@@ -125,11 +120,20 @@ export default function Navbar({ onNavigate }) {
       }
     }
 
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setCompanyDropdownOpen(false)
+        setMobileOpen(false)
+      }
+    }
+
     window.addEventListener('scroll', handleScroll)
     document.addEventListener('mousedown', handleClickOutside)
+    window.addEventListener('keydown', handleKeyDown)
     return () => {
       window.removeEventListener('scroll', handleScroll)
       document.removeEventListener('mousedown', handleClickOutside)
+      window.removeEventListener('keydown', handleKeyDown)
     }
   }, [])
 
@@ -185,6 +189,18 @@ export default function Navbar({ onNavigate }) {
                           </a>
                         )
                       })}
+                      {onOpenIntro && (
+                        <button
+                          type="button"
+                          className="dropdown-menu-item dropdown-menu-btn"
+                          onClick={() => {
+                            setCompanyDropdownOpen(false)
+                            onOpenIntro()
+                          }}
+                        >
+                          Platform Intro
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -216,17 +232,12 @@ export default function Navbar({ onNavigate }) {
               if (window.location.pathname !== '/') {
                 onNavigate('/#contact')
               } else {
-                const el = document.getElementById('contact')
-                if (el) {
-                  const y = el.getBoundingClientRect().top + window.pageYOffset - 88
-                  window.scrollTo({ top: y, behavior: 'smooth' })
-                  window.history.pushState(null, '', '#contact')
-                  setActiveSection('contact')
-                }
+                jumpToSection('contact')
+                setActiveSection('contact')
               }
             }}
           >
-            <span className="pulse-green-dot" /> Book a Call
+            <span className="pulse-green-dot" /> Request a Discovery Call
             <span className="btn-icon">
               <ArrowRight size={15} style={{ transform: 'rotate(-45deg)' }} />
             </span>
@@ -268,6 +279,18 @@ export default function Navbar({ onNavigate }) {
           <a className="mobile-drawer-link mobile-sub-link" href="#leadership" onClick={(e) => handleLinkClick(e, { href: '#leadership' })}>
             Leadership Team
           </a>
+          {onOpenIntro && (
+            <button
+              type="button"
+              className="mobile-drawer-link mobile-sub-link mobile-drawer-btn"
+              onClick={() => {
+                setMobileOpen(false)
+                onOpenIntro()
+              }}
+            >
+              Platform Intro
+            </button>
+          )}
           <div className="mobile-section-heading">Platform &amp; Insights</div>
           <a className={`mobile-drawer-link ${currentPath === '/client-portal' ? 'active' : ''}`} href="/client-portal" onClick={(e) => handleLinkClick(e, { href: '/client-portal', isRoute: true })}>
             Client Portal (Preview)
@@ -291,17 +314,12 @@ export default function Navbar({ onNavigate }) {
               if (window.location.pathname !== '/') {
                 onNavigate('/#contact')
               } else {
-                const el = document.getElementById('contact')
-                if (el) {
-                  const y = el.getBoundingClientRect().top + window.pageYOffset - 88
-                  window.scrollTo({ top: y, behavior: 'smooth' })
-                  window.history.pushState(null, '', '#contact')
-                  setActiveSection('contact')
-                }
+                jumpToSection('contact')
+                setActiveSection('contact')
               }
             }}
           >
-            <span className="pulse-green-dot" /> Book a Discovery Call
+            <span className="pulse-green-dot" /> Request a Discovery Call
             <span className="btn-icon">
               <ArrowRight size={15} style={{ transform: 'rotate(-45deg)' }} />
             </span>

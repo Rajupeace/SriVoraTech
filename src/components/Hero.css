@@ -6,8 +6,8 @@
 .hero-section {
   position: relative;
   width: 100%;
-  padding-top: 110px; /* Ample clearance below the 72px sticky header */
-  padding-bottom: 70px;
+  padding-top: 84px; /* Clearance below the 72px sticky header */
+  padding-bottom: 14px;
   overflow: hidden;
   background: #ffffff;
   display: flex;
@@ -47,15 +47,15 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 16px;
+  padding: 5px 14px;
   background: #ffffff;
   border: 1px solid rgba(226, 232, 240, 0.95);
   border-radius: var(--radius-full, 9999px);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #0f172a;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .hero-status-dot {
@@ -68,24 +68,24 @@
 }
 
 .hero-eyebrow-label {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--color-accent, #0067f4);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 18px;
+  margin-bottom: 10px;
 }
 
 /* 2. Main Title */
 .hero-title-container {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 .hero-main-title {
   font-family: var(--font-heading, sans-serif);
-  font-size: clamp(2.3rem, 5.2vw, 4rem);
+  font-size: clamp(2.15rem, 4.4vw, 3.6rem);
   font-weight: 900;
-  line-height: 1.15;
+  line-height: 1.14;
   letter-spacing: -0.03em;
   color: #0f172a;
   max-width: 860px;
@@ -103,21 +103,21 @@
 
 /* 3. Description */
 .hero-description {
-  font-size: clamp(1rem, 1.8vw, 1.15rem);
-  line-height: 1.65;
+  font-size: clamp(0.98rem, 1.6vw, 1.1rem);
+  line-height: 1.55;
   color: #475569;
   max-width: 680px;
-  margin: 0 auto 32px;
+  margin: 0 auto 18px;
 }
 
-/* 4. Action Buttons (Matching Heights) */
+/* 4. Action Buttons (Matching Heights & Consistent Pill Radius) */
 .hero-actions-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 36px;
+  margin-bottom: 12px;
   width: 100%;
 }
 
@@ -127,18 +127,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 14.5px;
   font-weight: 700;
-  border-radius: var(--radius-sm, 10px);
-  box-shadow: 0 4px 16px rgba(0, 103, 244, 0.28);
-  transition: all 250ms ease;
+  border-radius: var(--radius-full, 9999px);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+  transition: transform 250ms ease, box-shadow 250ms ease, background 250ms ease;
   white-space: nowrap;
 }
 
 .hero-btn-filled:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 103, 244, 0.38);
+  box-shadow: 0 8px 24px rgba(0, 103, 244, 0.25);
 }
 
 .hero-btn-outlined {
@@ -152,10 +152,10 @@
   color: #0f172a;
   background: #ffffff;
   border: 1.5px solid #cbd5e1;
-  border-radius: var(--radius-sm, 10px);
+  border-radius: var(--radius-full, 9999px);
   text-decoration: none;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-  transition: all 250ms ease;
+  transition: transform 250ms ease, border-color 250ms ease, background 250ms ease;
   white-space: nowrap;
 }
 
@@ -165,11 +165,20 @@
   transform: translateY(-2px);
 }
 
+.hero-cta-note {
+  font-size: 12.5px;
+  color: #64748b;
+  margin: 0 auto 14px;
+  max-width: 560px;
+}
+
 /* 5. Proof / Verification Row */
 .hero-proof-row {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 10px;
 }
 
 .hero-rating-link {
@@ -235,13 +244,46 @@
 /* ── Mobile Responsiveness ── */
 @media (max-width: 640px) {
   .hero-section {
-    padding-top: 96px;
-    padding-bottom: 50px;
+    min-height: 100svh;
+    align-items: flex-start;
+    padding-top: 86px;
+    padding-bottom: 72px;
+  }
+
+  .hero-centered-container {
+    padding: 0 16px;
+  }
+
+  .hero-status-pill {
+    margin-bottom: 10px;
+    font-size: 12px;
+    padding: 4px 12px;
+  }
+
+  .hero-eyebrow-label {
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+
+  .hero-title-container {
+    margin-bottom: 10px;
+  }
+
+  .hero-main-title {
+    font-size: clamp(1.9rem, 7.8vw, 2.3rem);
+  }
+
+  .hero-description {
+    font-size: 0.93rem;
+    line-height: 1.52;
+    margin-bottom: 16px;
   }
 
   .hero-actions-row {
     flex-direction: column;
+    gap: 10px;
     width: 100%;
+    margin-bottom: 8px;
   }
 
   .hero-btn-filled,
@@ -249,13 +291,23 @@
     width: 100%;
   }
 
+  .hero-cta-note {
+    font-size: 11.5px;
+    line-height: 1.4;
+    margin-bottom: 14px;
+  }
+
   .hero-trust-pills-row {
     flex-direction: column;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 5px;
     border-radius: var(--radius-md, 14px);
     width: 100%;
-    align-items: flex-start;
-    padding: 14px 18px;
+    padding: 10px 14px;
+  }
+
+  .trust-item {
+    font-size: 12px;
   }
 
   .trust-dot {
