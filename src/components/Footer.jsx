@@ -2,15 +2,16 @@ import { useState } from 'react'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
 import { Mail, Phone, MapPin, Send, ArrowRight, Shield, FileText, Scale, ExternalLink, CheckCircle2, Sparkles, Linkedin, Info } from 'lucide-react'
 import { COMPANY_CONFIG } from '../config/company'
+import { jumpToSection } from '../utils/scrollToAnchor'
 import './Footer.css'
 
 const footerLinks = [
   { name: 'About Us', href: '/about', isRoute: true },
   { name: 'Services', href: '/services', isRoute: true },
-  { name: 'Signature Products', href: '#our-works', isRoute: false },
+  { name: 'Signature Products', href: '/#our-works', isRoute: false },
   { name: 'Case Studies', href: '/case-studies', isRoute: true },
-  { name: 'Tech Stack', href: '#tech-stack', isRoute: false },
-  { name: 'Cost Estimator', href: '#estimator', isRoute: false },
+  { name: 'Tech Stack', href: '/#tech-stack', isRoute: false },
+  { name: 'Cost Estimator', href: '/#estimator', isRoute: false },
   { name: 'Client Portal', href: '/client-portal', isRoute: true },
   { name: 'Engineering Careers', href: '/careers', isRoute: true },
   { name: 'Technical Blog', href: '/blog', isRoute: true },
@@ -31,13 +32,17 @@ export default function Footer({ onNavigate, onOpenIntro }) {
       } else {
         window.location.href = link.href
       }
-    } else if (window.location.pathname !== '/') {
+    } else if (window.location.pathname !== '/' && window.location.pathname !== '') {
       e.preventDefault()
+      const targetUrl = link.href.startsWith('/#') ? link.href : `/${link.href.replace(/^\/?/, '')}`
       if (onNavigate) {
-        onNavigate(`/${link.href}`)
+        onNavigate(targetUrl)
       } else {
-        window.location.href = `/${link.href}`
+        window.location.href = targetUrl
       }
+    } else {
+      e.preventDefault()
+      jumpToSection(link.href.replace(/^\/?#/, ''))
     }
   }
 

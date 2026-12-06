@@ -211,7 +211,7 @@ export default function App() {
 
       // 2. Yield if a form control/button or primary CTA/card action sits directly behind the dock
       const criticalControls = document.querySelectorAll(
-        '.application-form button, .application-form input, .application-form select, .application-form textarea, .application-form label, .cta-main-btn, .summary-cta, .card-live-btn, .light-quote-btn'
+        '.application-form button, .application-form input, .application-form select, .application-form textarea, .application-form label, .cta-main-btn, .summary-cta, .card-live-btn, .light-quote-btn, .founder-hero-cta-row a, .founder-hero-cta-row button, .founder-contact-section .btn-primary, .founder-contact-section .btn-secondary-light'
       )
       for (const el of criticalControls) {
         if (dock.contains(el)) continue

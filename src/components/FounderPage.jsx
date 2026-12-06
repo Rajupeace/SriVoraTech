@@ -2,10 +2,10 @@ import { useState } from 'react'
 import SEO from './SEO'
 import StructuredData from './StructuredData'
 import { generateFounderPageSchemas } from '../lib/seo'
+import { jumpToSection } from '../utils/scrollToAnchor'
 import srikanthPhoto from '../assets/badisa_srikanth.jpg'
 import {
   Sparkles,
-  Award,
   ShieldCheck,
   CheckCircle2,
   Linkedin,
@@ -20,14 +20,12 @@ import {
   Zap,
   Target,
   Compass,
-  Users,
   MessageSquare,
   HelpCircle,
   PhoneCall,
   Globe,
   Briefcase,
-  Building2,
-  Check
+  Building2
 } from 'lucide-react'
 import './FounderPage.css'
 
@@ -38,78 +36,75 @@ export default function FounderPage({ onNavigate }) {
   const expertiseList = [
     {
       title: 'Artificial Intelligence',
-      desc: 'Developing LLM-powered agents, custom RAG pipelines, NLP models, and automated intelligent workflows for enterprise growth.',
+      desc: 'Designing LLM assistants, custom RAG pipelines, and workflow automation integrated with enterprise tools.',
       icon: Cpu,
-      color: '#38bdf8'
-    },
-    {
-      title: 'Software Engineering',
-      desc: 'Building high-performance, fault-tolerant enterprise software systems, clean microservices, and high-load database architectures.',
-      icon: Code2,
       color: '#0067f4'
     },
     {
+      title: 'Software Engineering',
+      desc: 'Architecting fault-tolerant web backends, clean microservices, and ACID-compliant database systems.',
+      icon: Code2,
+      color: '#2563eb'
+    },
+    {
       title: 'Web Development',
-      desc: 'Engineering ultra-fast, responsive web applications using React.js, Next.js, Node.js, and modern serverless infrastructure.',
+      desc: 'Building fast, responsive platforms with React.js, Next.js, Node.js, and modern edge infrastructure.',
       icon: Globe,
-      color: '#8b5cf6'
+      color: '#4f46e5'
     },
     {
       title: 'Mobile App Development',
-      desc: 'Designing cross-platform native mobile applications for iOS and Android using React Native, Flutter, and cloud API backends.',
+      desc: 'Delivering cross-platform iOS and Android apps with React Native, Flutter, and secure cloud APIs.',
       icon: Smartphone,
-      color: '#ec4899'
+      color: '#0284c7'
     },
     {
       title: 'Cloud Computing',
-      desc: 'Architecting zero-downtime AWS cloud infrastructure, CI/CD deployment pipelines, containerization, and automated security monitoring.',
+      desc: 'Configuring AWS, Azure, and GCP deployments, CI/CD pipelines, containers, and security monitoring.',
       icon: Cloud,
-      color: '#10b981'
+      color: '#059669'
     },
     {
       title: 'UI/UX Design',
-      desc: 'Crafting user-centric interfaces, interactive wireframes, design systems, and conversion-optimized web and mobile app experiences.',
+      desc: 'Creating accessible component systems, interactive prototypes, and clear customer product flows.',
       icon: Layout,
-      color: '#f59e0b'
+      color: '#0369a1'
     },
     {
       title: 'Business Automation',
-      desc: 'Streamlining complex operational processes, ERP integrations, CRM pipelines, and intelligent automated workflows.',
+      desc: 'Connecting ERP workflows, CRM pipelines, and internal reporting tools to eliminate manual bottlenecks.',
       icon: Zap,
-      color: '#06b6d4'
+      color: '#0067f4'
     },
     {
       title: 'Digital Transformation',
-      desc: 'Guiding startups and enterprises through modern technical roadmaps, legacy modernization, and scalable digital shifts.',
+      desc: 'Guiding startups and established teams from legacy tooling to maintainable modern architecture.',
       icon: Compass,
-      color: '#a855f7'
+      color: '#1d4ed8'
     }
   ]
 
   const faqs = [
     {
-      q: 'Who is Badisa Srikanth (Srikanth Badisa)?',
-      a: 'Badisa Srikanth (also known as Srikanth Badisa) is the Founder and Chief Executive Officer (CEO) of SriVoraTech (srivoratech.in), a next-generation IT services and AI solutions company based in Hyderabad, India.'
+      q: 'What is Badisa Srikanth’s role at SriVoraTech?',
+      a: 'As Founder & CEO, Badisa Srikanth oversees product strategy, system architecture, security standards, and engineering execution across custom software, AI, and cloud engagements.'
     },
     {
-      q: 'What is Badisa Srikanth\'s role at SriVoraTech?',
-      a: 'As Founder & CEO, Badisa Srikanth leads the company\'s vision, product strategy, technical architecture, and global business growth. He ensures high-quality delivery across custom software, AI solutions, web apps, and mobile platforms.'
+      q: 'What areas of engineering does he focus on?',
+      a: 'His primary focus spans full-stack TypeScript/React/Node.js systems, applied AI workflows (LLMs and RAG), cloud deployment automation, and maintainable API design.'
     },
     {
-      q: 'What are Badisa Srikanth\'s core areas of technical expertise?',
-      a: 'His expertise includes Artificial Intelligence, Software Engineering, Web Development (React.js, Next.js, Node.js), Mobile App Development, Cloud Computing (AWS), UI/UX Design, Business Automation, and Digital Transformation.'
+      q: 'What is SriVoraTech’s delivery model for client projects?',
+      a: 'Clients receive fixed-scope milestone roadmaps, weekly staging previews, automated test coverage, security hardening, and 100% source code ownership upon completion.'
     },
     {
-      q: 'What is Badisa Srikanth\'s vision for SriVoraTech?',
-      a: 'His vision is to build SriVoraTech into a globally trusted technology company delivering innovative, scalable, and high-performance digital solutions for startups and enterprises worldwide.'
-    },
-    {
-      q: 'How can businesses contact Badisa Srikanth and SriVoraTech for projects?',
-      a: 'Businesses can connect with Badisa Srikanth via his official LinkedIn profile (linkedin.com/in/srikanthbadisa), email him at srikanth@srivoratech.in, or schedule a consultation call directly at srivoratech.in/#contact.'
+      q: 'How can businesses contact Badisa Srikanth directly?',
+      a: 'You can message him via LinkedIn, email srikanth@srivoratech.in, or request a discovery call through the consultation form to arrange a time.'
     }
   ]
 
-  const handleNav = (path) => {
+  const handleNav = (e, path) => {
+    if (e) e.preventDefault()
     if (onNavigate) {
       onNavigate(path)
     } else {
@@ -117,9 +112,13 @@ export default function FounderPage({ onNavigate }) {
     }
   }
 
+  const handleConnectClick = (e) => {
+    e.preventDefault()
+    jumpToSection('founder-contact')
+  }
+
   return (
     <div className="founder-page-container">
-      {/* Dynamic SEO Tags & Schema */}
       <SEO pathname="/founder" />
       {schemas.map((s, idx) => (
         <StructuredData key={idx} data={s} />
@@ -128,30 +127,29 @@ export default function FounderPage({ onNavigate }) {
       {/* Hero Header Section */}
       <section className="founder-hero-section">
         <div className="container">
-          {/* Breadcrumbs Navigation */}
           <nav className="founder-breadcrumb" aria-label="Breadcrumb">
-            <button type="button" onClick={() => handleNav('/')} className="breadcrumb-link">Home</button>
-            <ChevronRight size={14} className="breadcrumb-sep" />
-            <button type="button" onClick={() => handleNav('/about')} className="breadcrumb-link">About Us</button>
-            <ChevronRight size={14} className="breadcrumb-sep" />
-            <span className="breadcrumb-current">Founder Profile</span>
+            <a href="/" onClick={(e) => handleNav(e, '/')} className="breadcrumb-link">Home</a>
+            <ChevronRight size={14} className="breadcrumb-sep" aria-hidden="true" />
+            <a href="/about" onClick={(e) => handleNav(e, '/about')} className="breadcrumb-link">About Us</a>
+            <ChevronRight size={14} className="breadcrumb-sep" aria-hidden="true" />
+            <span className="breadcrumb-current" aria-current="page">Founder Profile</span>
           </nav>
 
           <div className="founder-hero-grid">
-            {/* Left Image Column */}
+            {/* Left Portrait Column */}
             <div className="founder-image-col">
-              <div className="founder-image-card glass-card">
+              <div className="founder-image-card">
                 <div className="founder-image-wrapper">
                   <img
                     src={srikanthPhoto}
-                    alt="Badisa Srikanth (Srikanth Badisa) - Founder & CEO of SriVoraTech"
+                    alt="Badisa Srikanth - Founder & CEO of SriVoraTech"
                     title="Badisa Srikanth - Founder & CEO of SriVoraTech"
                     className="founder-main-photo"
                     itemProp="image"
                   />
                   <div className="image-overlay-gradient" />
                   <div className="verified-badge-tag">
-                    <ShieldCheck size={16} className="verified-icon" /> Verified Executive
+                    <ShieldCheck size={15} className="verified-icon" aria-hidden="true" /> Founder &amp; CEO
                   </div>
                 </div>
 
@@ -161,9 +159,9 @@ export default function FounderPage({ onNavigate }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="founder-social-btn linkedin"
-                    title="LinkedIn Profile"
+                    aria-label="LinkedIn Profile"
                   >
-                    <Linkedin size={18} />
+                    <Linkedin size={16} aria-hidden="true" />
                     <span>LinkedIn</span>
                   </a>
                   <a
@@ -171,17 +169,17 @@ export default function FounderPage({ onNavigate }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="founder-social-btn github"
-                    title="GitHub Profile"
+                    aria-label="GitHub Profile"
                   >
-                    <Code2 size={18} />
+                    <Code2 size={16} aria-hidden="true" />
                     <span>GitHub</span>
                   </a>
                   <a
                     href="mailto:srikanth@srivoratech.in"
                     className="founder-social-btn email"
-                    title="Send Email"
+                    aria-label="Email Founder"
                   >
-                    <Mail size={18} />
+                    <Mail size={16} aria-hidden="true" />
                     <span>Email</span>
                   </a>
                 </div>
@@ -191,7 +189,7 @@ export default function FounderPage({ onNavigate }) {
             {/* Right Details Column */}
             <div className="founder-details-col">
               <div className="founder-chip-tag">
-                <Sparkles size={14} /> Executive Leadership
+                <Sparkles size={14} aria-hidden="true" /> Executive Leadership
               </div>
 
               <h1 className="founder-name-title">
@@ -199,11 +197,11 @@ export default function FounderPage({ onNavigate }) {
               </h1>
 
               <div className="founder-role-subtitle">
-                Founder & Chief Executive Officer (CEO) at <span className="gradient-text">SriVoraTech</span>
+                Founder &amp; Chief Executive Officer (CEO) at <span className="gradient-text">SriVoraTech</span>
               </div>
 
               <p className="founder-intro-text">
-                Badisa Srikanth is the Founder and CEO of SriVoraTech. He founded the company to help startups, businesses, and enterprises build modern digital products through AI, custom software, cloud technologies, web applications, and mobile applications. His focus is on innovation, scalable technology, and delivering high-quality software solutions.
+                Badisa Srikanth founded SriVoraTech in 2024 to help startups and business leaders ship custom software, AI automation, and scalable cloud systems with full source ownership.
               </p>
 
               <div className="founder-stats-bar">
@@ -222,30 +220,16 @@ export default function FounderPage({ onNavigate }) {
               </div>
 
               <div className="founder-hero-cta-row">
-                <a href="#founder-contact" className="btn-primary">
-                  Connect with Founder <ArrowRight size={16} />
+                <a href="#founder-contact" onClick={handleConnectClick} className="btn-primary">
+                  Connect with Founder
+                  <span className="btn-icon">
+                    <ArrowRight size={15} style={{ transform: 'rotate(-45deg)' }} aria-hidden="true" />
+                  </span>
                 </a>
-                <button type="button" onClick={() => handleNav('/services')} className="btn-secondary-light">
+                <a href="/services" onClick={(e) => handleNav(e, '/services')} className="btn-secondary-light">
                   Explore SriVoraTech Services
-                </button>
+                </a>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Internal Navigation Bar */}
-      <section className="internal-nav-strip">
-        <div className="container">
-          <div className="nav-strip-inner">
-            <span className="strip-title">Explore SriVoraTech Pages:</span>
-            <div className="strip-links">
-              <button type="button" onClick={() => handleNav('/')} className="strip-btn">Home</button>
-              <button type="button" onClick={() => handleNav('/about')} className="strip-btn">About</button>
-              <button type="button" onClick={() => handleNav('/founder')} className="strip-btn active">Founder</button>
-              <button type="button" onClick={() => handleNav('/services')} className="strip-btn">Services</button>
-              <button type="button" onClick={() => handleNav('/careers')} className="strip-btn">Careers</button>
-              <button type="button" onClick={() => handleNav('/contact')} className="strip-btn">Contact</button>
             </div>
           </div>
         </div>
@@ -256,42 +240,51 @@ export default function FounderPage({ onNavigate }) {
         <div className="container">
           <div className="section-header center">
             <div className="section-badge">
-              <Briefcase size={14} /> Executive Biography
+              <Briefcase size={14} aria-hidden="true" /> Executive Biography
             </div>
             <h2 className="section-title">
-              Leadership & <span className="gradient-text">Background</span>
+              Leadership &amp; <span className="gradient-text">Engineering Standards</span>
             </h2>
             <p className="section-subtitle">
-              Driving digital transformation through technological excellence and customer-centric software engineering.
+              Practical technical direction built around maintainable codebases, security verification, and predictable sprint delivery.
             </p>
           </div>
 
           <div className="bio-grid">
             <div className="bio-card glass-card">
               <div className="card-icon-header">
-                <Building2 size={24} style={{ color: '#0067f4' }} />
-                <h3>About SriVoraTech Founder</h3>
+                <Building2 size={22} style={{ color: '#0067f4' }} aria-hidden="true" />
+                <h3>Engineering Direction</h3>
               </div>
               <p>
-                As Founder and Chief Executive Officer of SriVoraTech, <strong>Badisa Srikanth</strong> leads the company's overall vision, strategic direction, and technology execution. Under his leadership, SriVoraTech has established itself as an enterprise-grade digital services platform delivering cutting-edge software engineering, custom AI solutions, and cloud architectures.
+                Based in Hyderabad, India, <strong>Badisa Srikanth</strong> directs product architecture and delivery across SriVoraTech’s Software Development, AI &amp; Automation, and Cloud &amp; DevOps practices.
               </p>
               <p>
-                He emphasizes agile development methodologies, sub-second application performance, clean code standards, and strict zero-downtime infrastructure for global clients across India, North America, Europe, and the Middle East.
+                Every project emphasizes clean API boundaries, OWASP-aligned security hardening, automated testing, and reliable production deployments for teams across India, North America, Europe, and the Middle East.
               </p>
             </div>
 
             <div className="bio-card glass-card">
               <div className="card-icon-header">
-                <Target size={24} style={{ color: '#10b981' }} />
-                <h3>Leadership Philosophy</h3>
+                <Target size={22} style={{ color: '#059669' }} aria-hidden="true" />
+                <h3>Leadership Principles</h3>
               </div>
               <p>
-                Badisa Srikanth believes in empowering businesses with transparent, high-value software solutions. His leadership approach focuses on:
+                Three core commitments guide every engagement with clients and startup founders:
               </p>
               <ul className="philosophy-list">
-                <li><CheckCircle2 size={16} style={{ color: '#10b981' }} /> <strong>Innovation First:</strong> Leveraging artificial intelligence and modern frameworks to solve complex business challenges.</li>
-                <li><CheckCircle2 size={16} style={{ color: '#10b981' }} /> <strong>100% IP Transparency:</strong> Guaranteeing full source code ownership and security for every client.</li>
-                <li><CheckCircle2 size={16} style={{ color: '#10b981' }} /> <strong>Execution Speed:</strong> Delivering production-ready MVPs in 2-4 week sprint cycles.</li>
+                <li>
+                  <CheckCircle2 size={16} style={{ color: '#059669', flexShrink: 0, marginTop: '3px' }} aria-hidden="true" />
+                  <span><strong>Plain-English Scope:</strong> Written milestone blueprints and clear technical trade-offs before writing code.</span>
+                </li>
+                <li>
+                  <CheckCircle2 size={16} style={{ color: '#059669', flexShrink: 0, marginTop: '3px' }} aria-hidden="true" />
+                  <span><strong>100% IP Ownership:</strong> Full transfer of source repositories, schemas, and cloud configuration upon completion.</span>
+                </li>
+                <li>
+                  <CheckCircle2 size={16} style={{ color: '#059669', flexShrink: 0, marginTop: '3px' }} aria-hidden="true" />
+                  <span><strong>Iterative Releases:</strong> Weekly staging previews enabling fast validation and measurable progress.</span>
+                </li>
               </ul>
             </div>
           </div>
@@ -303,22 +296,22 @@ export default function FounderPage({ onNavigate }) {
         <div className="container">
           <div className="vision-mission-grid">
             <div className="vision-card glass-card">
-              <div className="vision-icon-box" style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8' }}>
-                <Compass size={28} />
+              <div className="vision-icon-box vision-icon-blue">
+                <Compass size={26} aria-hidden="true" />
               </div>
-              <h3>Founder's Vision</h3>
+              <h3>Founder’s Vision</h3>
               <p>
-                "To build SriVoraTech into a globally trusted technology company delivering innovative digital solutions for businesses worldwide."
+                “To build SriVoraTech into a globally trusted engineering partner delivering durable software and AI systems for ambitious businesses.”
               </p>
             </div>
 
             <div className="mission-card glass-card">
-              <div className="vision-icon-box" style={{ background: 'rgba(139, 92, 246, 0.15)', color: '#8b5cf6' }}>
-                <Target size={28} />
+              <div className="vision-icon-box vision-icon-indigo">
+                <Target size={26} aria-hidden="true" />
               </div>
               <h3>Company Mission</h3>
               <p>
-                To accelerate digital product development for startups and enterprise leaders by delivering world-class AI engineering, scalable software architectures, and reliable cloud solutions with high operational availability and resilience.
+                To accelerate product delivery through modern full-stack engineering, responsible AI workflows, and resilient cloud operations.
               </p>
             </div>
           </div>
@@ -330,13 +323,13 @@ export default function FounderPage({ onNavigate }) {
         <div className="container">
           <div className="section-header center">
             <div className="section-badge">
-              <Cpu size={14} /> Core Competencies
+              <Cpu size={14} aria-hidden="true" /> Core Competencies
             </div>
             <h2 className="section-title">
               Areas of <span className="gradient-text">Expertise</span>
             </h2>
             <p className="section-subtitle">
-              Comprehensive domain knowledge spanning modern full-stack development, AI engineering, and enterprise cloud systems.
+              Hands-on technical leadership across web platforms, AI workflows, and cloud infrastructure.
             </p>
           </div>
 
@@ -345,8 +338,8 @@ export default function FounderPage({ onNavigate }) {
               const IconComp = item.icon
               return (
                 <div key={idx} className="expertise-card glass-card" style={{ '--card-accent': item.color }}>
-                  <div className="exp-icon-wrapper" style={{ background: `${item.color}15`, color: item.color }}>
-                    <IconComp size={24} />
+                  <div className="exp-icon-wrapper" style={{ background: `${item.color}14`, color: item.color }}>
+                    <IconComp size={22} aria-hidden="true" />
                   </div>
                   <h3 className="exp-title">{item.title}</h3>
                   <p className="exp-desc">{item.desc}</p>
@@ -362,10 +355,10 @@ export default function FounderPage({ onNavigate }) {
         <div className="container">
           <div className="section-header center">
             <div className="section-badge">
-              <HelpCircle size={14} /> Frequently Asked Questions
+              <HelpCircle size={14} aria-hidden="true" /> Frequently Asked Questions
             </div>
             <h2 className="section-title">
-              Founder & Leadership <span className="gradient-text">FAQs</span>
+              Founder &amp; Leadership <span className="gradient-text">FAQs</span>
             </h2>
           </div>
 
@@ -373,15 +366,16 @@ export default function FounderPage({ onNavigate }) {
             {faqs.map((faq, idx) => {
               const isOpen = openFaq === idx
               return (
-                <div
-                  key={idx}
-                  className={`faq-item-card glass-card ${isOpen ? 'active' : ''}`}
-                  onClick={() => setOpenFaq(isOpen ? null : idx)}
-                >
-                  <div className="faq-question-header">
-                    <h4>{faq.q}</h4>
-                    <span className="faq-toggle-icon">{isOpen ? '-' : '+'}</span>
-                  </div>
+                <div key={idx} className={`faq-item-card glass-card ${isOpen ? 'active' : ''}`}>
+                  <button
+                    type="button"
+                    className="faq-question-header"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  >
+                    <span>{faq.q}</span>
+                    <span className="faq-toggle-icon" aria-hidden="true">{isOpen ? '−' : '+'}</span>
+                  </button>
                   {isOpen && (
                     <div className="faq-answer-body">
                       <p>{faq.a}</p>
@@ -400,20 +394,22 @@ export default function FounderPage({ onNavigate }) {
           <div className="contact-cta-card glass-card">
             <div className="cta-content">
               <div className="section-badge">
-                <MessageSquare size={14} /> Get in Touch
+                <MessageSquare size={14} aria-hidden="true" /> Direct Consultation
               </div>
-              <h2>Ready to build your next digital product with <span className="gradient-text">SriVoraTech</span>?</h2>
+              <h2>
+                Ready to discuss your next project with <span className="gradient-text">SriVoraTech</span>?
+              </h2>
               <p>
-                Submit an enquiry to request a discovery consultation with Founder &amp; CEO Badisa Srikanth and the engineering team—we will contact you to arrange a convenient time.
+                Send an enquiry to request a discovery consultation with Founder &amp; CEO Badisa Srikanth and our engineering team—we will contact you to arrange a time.
               </p>
 
               <div className="cta-actions-bar">
                 <a href="mailto:srikanth@srivoratech.in" className="btn-primary">
-                  <Mail size={16} /> Email Founder Directly
+                  <Mail size={16} aria-hidden="true" /> Email Founder Directly
                 </a>
-                <button type="button" onClick={() => handleNav('/#contact')} className="btn-secondary-light">
-                  <PhoneCall size={16} /> Request a Discovery Call
-                </button>
+                <a href="/#contact" onClick={(e) => handleNav(e, '/#contact')} className="btn-secondary-light">
+                  <PhoneCall size={16} aria-hidden="true" /> Request a Discovery Call
+                </a>
               </div>
             </div>
           </div>

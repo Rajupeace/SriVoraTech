@@ -4,23 +4,23 @@ import { jumpToSection } from '../utils/scrollToAnchor'
 import './Navbar.css'
 
 const primaryNavLinks = [
-  { label: 'Services', href: '#services' },
-  { label: 'Our Work', href: '#our-works' },
-  { label: 'Tech Stack', href: '#tech-stack' },
-  { label: 'Estimator', href: '#estimator' },
+  { label: 'Services', href: '/#services' },
+  { label: 'Our Work', href: '/#our-works' },
+  { label: 'Tech Stack', href: '/#tech-stack' },
+  { label: 'Estimator', href: '/#estimator' },
   {
     label: 'Company',
     isDropdown: true,
     children: [
       { label: 'About Us', href: '/about', isRoute: true },
       { label: 'Founder Profile', href: '/founder', isRoute: true },
-      { label: 'Leadership', href: '#leadership' },
+      { label: 'Leadership', href: '/#leadership' },
     ]
   },
   { label: 'Portal', href: '/client-portal', isRoute: true },
   { label: 'Blog', href: '/blog', isRoute: true },
   { label: 'Careers', href: '/careers', isRoute: true },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Contact', href: '/#contact' },
 ]
 
 export default function Navbar({ onNavigate, onOpenIntro }) {
@@ -38,7 +38,7 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
       return currentPath === link.href
     }
     if (currentPath !== '/' && currentPath !== '') return false
-    return activeSection === link.href.substring(1)
+    return activeSection === link.href.replace(/^\/?#/, '')
   }
 
   const handleLinkClick = (e, link) => {
@@ -51,18 +51,19 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
       }
       setMobileOpen(false)
       setCompanyDropdownOpen(false)
-    } else if (window.location.pathname !== '/') {
+    } else if (window.location.pathname !== '/' && window.location.pathname !== '') {
       e.preventDefault()
+      const targetUrl = link.href.startsWith('/#') ? link.href : `/${link.href.replace(/^\/?/, '')}`
       if (onNavigate) {
-        onNavigate(`/${link.href}`)
+        onNavigate(targetUrl)
       } else {
-        window.location.href = `/${link.href}`
+        window.location.href = targetUrl
       }
       setMobileOpen(false)
       setCompanyDropdownOpen(false)
     } else {
       e.preventDefault()
-      const targetId = link.href.replace('#', '')
+      const targetId = link.href.replace(/^\/?#/, '')
       jumpToSection(targetId)
       setActiveSection(targetId)
       setMobileOpen(false)
@@ -225,7 +226,7 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
         {/* 3. Primary Action & Mobile Menu Toggle (Right) */}
         <div className="header-actions">
           <a
-            href="#contact"
+            href="/#contact"
             className="btn-primary header-cta-btn"
             onClick={(e) => {
               e.preventDefault()
@@ -257,16 +258,16 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
       {/* Responsive Mobile Drawer */}
       {mobileOpen && (
         <div className="header-mobile-drawer animate-pop">
-          <a className="mobile-drawer-link" href="#services" onClick={(e) => handleLinkClick(e, { href: '#services' })}>
+          <a className="mobile-drawer-link" href="/#services" onClick={(e) => handleLinkClick(e, { href: '/#services' })}>
             Services
           </a>
-          <a className="mobile-drawer-link" href="#our-works" onClick={(e) => handleLinkClick(e, { href: '#our-works' })}>
+          <a className="mobile-drawer-link" href="/#our-works" onClick={(e) => handleLinkClick(e, { href: '/#our-works' })}>
             Our Work
           </a>
-          <a className="mobile-drawer-link" href="#tech-stack" onClick={(e) => handleLinkClick(e, { href: '#tech-stack' })}>
+          <a className="mobile-drawer-link" href="/#tech-stack" onClick={(e) => handleLinkClick(e, { href: '/#tech-stack' })}>
             Tech Stack
           </a>
-          <a className="mobile-drawer-link" href="#estimator" onClick={(e) => handleLinkClick(e, { href: '#estimator' })}>
+          <a className="mobile-drawer-link" href="/#estimator" onClick={(e) => handleLinkClick(e, { href: '/#estimator' })}>
             Estimator
           </a>
           <div className="mobile-section-heading">Company</div>
@@ -276,7 +277,7 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
           <a className="mobile-drawer-link mobile-sub-link" href="/founder" onClick={(e) => handleLinkClick(e, { href: '/founder', isRoute: true })}>
             Founder Profile
           </a>
-          <a className="mobile-drawer-link mobile-sub-link" href="#leadership" onClick={(e) => handleLinkClick(e, { href: '#leadership' })}>
+          <a className="mobile-drawer-link mobile-sub-link" href="/#leadership" onClick={(e) => handleLinkClick(e, { href: '/#leadership' })}>
             Leadership Team
           </a>
           {onOpenIntro && (
@@ -301,12 +302,12 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
           <a className={`mobile-drawer-link ${currentPath === '/careers' ? 'active' : ''}`} href="/careers" onClick={(e) => handleLinkClick(e, { href: '/careers', isRoute: true })}>
             Careers &amp; Open Roles
           </a>
-          <a className="mobile-drawer-link" href="#contact" onClick={(e) => handleLinkClick(e, { href: '#contact' })}>
+          <a className="mobile-drawer-link" href="/#contact" onClick={(e) => handleLinkClick(e, { href: '/#contact' })}>
             Contact Us
           </a>
 
           <a
-            href="#contact"
+            href="/#contact"
             className="btn-primary mobile-cta-btn"
             onClick={(e) => {
               e.preventDefault()
