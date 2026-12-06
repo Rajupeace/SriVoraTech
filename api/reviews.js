@@ -1,48 +1,35 @@
 import fs from 'fs'
 import path from 'path'
 import { connectToDatabase } from './mongodb.js'
+import { checkRateLimit } from './ratelimit.js'
+import {
+  applyCors,
+  applySecurityHeaders,
+  clearSessionCookies,
+  createSessionCookies,
+  readSession,
+  requireRole,
+  sanitizeText,
+  validateEmail,
+  verifyAdminCredentials
+} from './security.js'
 
-const ADMIN_TOKEN = process.env.ADMIN_SECRET_KEY || 'srivoratech_admin_secure_session_token_2026'
-const ADMIN_USER = process.env.ADMIN_USER || 'admin'
-const ADMIN_PASS = process.env.ADMIN_PASSWORD || 'srivoratech2026'
-
-// Empty initial reviews — no fake or founder self-reviews in customer feedback
 const DEFAULT_REVIEWS = []
-
-// Simple in-memory IP rate limiter for review submissions
-const rateLimitMap = new Map()
-function isRateLimited(ip) {
-  if (!ip) return false
-  const now = Date.now()
-  const windowMs = 60 * 1000 // 1 minute
-  const maxReqs = 5
-
-  const record = rateLimitMap.get(ip) || { count: 0, resetTime: now + windowMs }
-  if (now > record.resetTime) {
-    record.count = 1
-    record.resetTime = now + windowMs
-    rateLimitMap.set(ip, record)
-    return false
-  }
-  record.count++
-  rateLimitMap.set(ip, record)
-  return record.count > maxReqs
-}
 
 function getWritableStoragePath() {
   const tmpPath = path.join('/tmp', 'reviews.json')
-  const uploadsDir = path.join(process.cwd(), 'uploads')
-  const uploadsPath = path.join(uploadsDir, 'reviews.json')
+  const dataDir = path.join(process.cwd(), 'private_data')
+  const dataPath = path.join(dataDir, 'reviews.json')
 
   try {
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true })
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true })
     }
-    const testFile = path.join(uploadsDir, '.write_test')
+    const testFile = path.join(dataDir, '.write_test')
     fs.writeFileSync(testFile, 'test')
     fs.unlinkSync(testFile)
-    return uploadsPath
-  } catch (e) {
+    return dataPath
+  } catch {
     return tmpPath
   }
 }
@@ -58,7 +45,7 @@ function getLocalReviews() {
         return parsed
       }
     }
-  } catch (err) {}
+  } catch {}
 
   if (!global._svt_in_memory_reviews) {
     global._svt_in_memory_reviews = [...DEFAULT_REVIEWS]
@@ -75,7 +62,7 @@ function saveLocalReviews(reviews) {
       fs.mkdirSync(dir, { recursive: true })
     }
     fs.writeFileSync(targetPath, JSON.stringify(reviews, null, 2))
-  } catch (err) {}
+  } catch {}
 }
 
 async function getReviewsFromDb() {
@@ -89,7 +76,7 @@ async function getReviewsFromDb() {
       }
     }
   } catch (e) {
-    console.warn('MongoDB read failed, using local store:', e.message)
+    console.warn('[Reviews API] MongoDB read fallback:', e.message)
   }
   return localList
 }
@@ -105,7 +92,7 @@ async function saveReviewToDb(review) {
       )
     }
   } catch (e) {
-    console.warn('MongoDB write failed:', e.message)
+    console.warn('[Reviews API] MongoDB write failed:', e.message)
   }
 }
 
@@ -118,77 +105,140 @@ async function deleteReviewFromDb(id) {
       })
     }
   } catch (e) {
-    console.warn('MongoDB delete failed:', e.message)
+    console.warn('[Reviews API] MongoDB delete failed:', e.message)
   }
 }
 
-function checkAdminAuth(req) {
-  const token = req.headers['x-admin-token'] || req.headers['authorization']?.replace('Bearer ', '')
-  return Boolean(token && token === ADMIN_TOKEN)
+function sanitizePublicReview(r) {
+  return {
+    id: r.id,
+    name: r.name,
+    company: r.company || '',
+    star: r.star,
+    comment: r.comment,
+    adminReply: r.adminReply || '',
+    helpfulCount: Number(r.helpfulCount || 0),
+    date: r.date,
+    timestamp: r.timestamp,
+    verified: Boolean(r.verified),
+    profileImage: typeof r.profileImage === 'string' && r.profileImage.startsWith('data:image/')
+      ? r.profileImage
+      : null
+  }
+}
+
+function validateProfileImage(img) {
+  if (!img || typeof img !== 'string') return ''
+  const trimmed = img.trim()
+  if (trimmed.length > 350 * 1024) return ''
+  if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+    return trimmed
+  }
+  return ''
 }
 
 export default async function handler(req, res) {
-  // CORS & Security Headers
-  const origin = req.headers.origin || ''
-  const allowedOrigins = ['https://www.srivoratech.in', 'https://srivoratech.in', 'http://localhost:3000', 'http://localhost:5173', 'http://localhost:3001']
-  if (allowedOrigins.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin)
-  } else {
-    res.setHeader('Access-Control-Allow-Origin', 'https://www.srivoratech.in')
-  }
-
-  res.setHeader('Access-Control-Allow-Credentials', 'true')
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT')
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Content-Type, x-admin-token, Authorization'
-  )
+  applySecurityHeaders(req, res)
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate')
-  res.setHeader('X-Content-Type-Options', 'nosniff')
-
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end()
-  }
 
   const url = req.url || ''
-  const clientIp = req.headers['x-forwarded-for']?.split(',')[0] || req.socket?.remoteAddress || 'unknown'
+  const urlObj = new URL(url, 'http://localhost')
+  const action = (urlObj.searchParams.get('action') || '').toLowerCase()
 
-  // ── 1. Admin Login Endpoint ──
-  const isLoginReq = url.includes('action=login') || url.includes('/login')
-  if (isLoginReq && req.method === 'POST') {
-    let body = req.body || {}
-    if (typeof body === 'string') {
-      try { body = JSON.parse(body) } catch (e) { body = {} }
-    }
+  const isPrivateAction = ['login', 'logout', 'session', 'admin_list', 'approve', 'reject', 'edit', 'delete'].includes(action) ||
+    url.includes('/login')
 
-    const { username, password } = body
-    if (username === ADMIN_USER && password === ADMIN_PASS) {
-      return res.status(200).json({ success: true, token: ADMIN_TOKEN })
-    }
-    return res.status(401).json({ success: false, message: 'Invalid administrator credentials.' })
+  if (!applyCors(req, res, {
+    isPrivate: isPrivateAction,
+    allowPublicGet: !isPrivateAction,
+    methods: 'GET,POST,PUT,DELETE,OPTIONS'
+  })) {
+    return
   }
 
-  // ── 2. Admin Operations (Strict Authorization Required) ──
-  const isAdminList = url.includes('action=admin_list')
-  const isApprove = url.includes('action=approve')
-  const isReject = url.includes('action=reject')
-  const isEdit = url.includes('action=edit')
-  const isDelete = url.includes('action=delete')
+  const clientIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown'
 
-  if (isAdminList || isApprove || isReject || isEdit || isDelete) {
-    if (!checkAdminAuth(req)) {
-      return res.status(403).json({ success: false, message: 'Forbidden: Valid administrator authentication required.' })
+  // ── 1. Admin Login (Cookie + CSRF, Rate Limited, Env-Only Credentials) ──
+  if ((action === 'login' || url.includes('/login')) && req.method === 'POST') {
+    const rate = await checkRateLimit(`admin_login:${clientIp}`, { maxRequests: 5, windowSeconds: 900 })
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', rate.ttl || 900)
+      return res.status(429).json({ success: false, message: 'Too many login attempts. Please try again later.' })
     }
+
+    let body = req.body || {}
+    if (typeof body === 'string') {
+      try { body = JSON.parse(body) } catch { body = {} }
+    }
+
+    const { configured, valid } = verifyAdminCredentials(body.username, body.password)
+    if (!configured) {
+      return res.status(503).json({ success: false, message: 'Administrator authentication is not configured on this server.' })
+    }
+    if (!valid) {
+      return res.status(401).json({ success: false, message: 'Invalid administrator credentials.' })
+    }
+
+    try {
+      const { csrf } = createSessionCookies(req, res, {
+        sub: String(body.username).trim(),
+        role: 'admin',
+        name: 'Administrator',
+        ttlSeconds: 7200
+      })
+      return res.status(200).json({
+        success: true,
+        user: { username: String(body.username).trim(), role: 'admin' },
+        csrfToken: csrf
+      })
+    } catch {
+      return res.status(503).json({ success: false, message: 'Session secret is not configured.' })
+    }
+  }
+
+  // ── 2. Admin Logout & Session Check ──
+  if (action === 'logout' && req.method === 'POST') {
+    clearSessionCookies(req, res)
+    return res.status(200).json({ success: true })
+  }
+
+  if (action === 'session' && req.method === 'GET') {
+    const session = readSession(req)
+    if (!session || session.role !== 'admin') {
+      return res.status(200).json({ authenticated: false })
+    }
+    return res.status(200).json({
+      authenticated: true,
+      user: { username: session.sub, role: 'admin' },
+      csrfToken: session.csrf
+    })
+  }
+
+  // ── 3. Admin Moderation Operations (Cookie Session + CSRF Required) ──
+  if (['admin_list', 'approve', 'reject', 'edit', 'delete'].includes(action)) {
+    const session = requireRole(req, res, ['admin'])
+    if (!session) return
 
     const reviews = await getReviewsFromDb()
-    const urlObj = new URL(url, 'http://localhost')
     const id = urlObj.searchParams.get('id')
 
-    if (isAdminList && req.method === 'GET') {
-      return res.status(200).json({ success: true, reviews })
+    if (action === 'admin_list' && req.method === 'GET') {
+      const searchQ = (urlObj.searchParams.get('search') || '').trim().toLowerCase()
+      const ratingQ = urlObj.searchParams.get('rating') || ''
+      const statusQ = (urlObj.searchParams.get('status') || '').trim().toLowerCase()
+      const filtered = reviews.filter(r => {
+        if (ratingQ && Number(r.star) !== Number(ratingQ)) return false
+        if (statusQ && String(r.status || '').toLowerCase() !== statusQ) return false
+        if (searchQ) {
+          const match = [r.name, r.company, r.comment].some(v => String(v || '').toLowerCase().includes(searchQ))
+          if (!match) return false
+        }
+        return true
+      })
+      return res.status(200).json({ success: true, reviews: filtered })
     }
 
-    if (isApprove) {
+    if (action === 'approve' && (req.method === 'POST' || req.method === 'PATCH')) {
       const match = reviews.find(r => String(r.id) === String(id))
       if (!match) return res.status(404).json({ success: false, message: 'Review not found.' })
       match.status = 'Approved'
@@ -197,7 +247,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, review: match })
     }
 
-    if (isReject) {
+    if (action === 'reject' && (req.method === 'POST' || req.method === 'PATCH')) {
       const match = reviews.find(r => String(r.id) === String(id))
       if (!match) return res.status(404).json({ success: false, message: 'Review not found.' })
       match.status = 'Rejected'
@@ -206,22 +256,63 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, review: match })
     }
 
-    if (isDelete) {
+    if (action === 'edit' && req.method === 'PUT') {
+      let body = req.body || {}
+      if (typeof body === 'string') {
+        try { body = JSON.parse(body) } catch { body = {} }
+      }
+      const match = reviews.find(r => String(r.id) === String(id))
+      if (!match) return res.status(404).json({ success: false, message: 'Review not found.' })
+
+      if (body.name !== undefined) match.name = sanitizeText(body.name, 100) || match.name
+      if (body.comment !== undefined) match.comment = sanitizeText(body.comment, 2000) || match.comment
+      if (body.company !== undefined) match.company = sanitizeText(body.company, 120)
+      if (body.adminReply !== undefined) match.adminReply = sanitizeText(body.adminReply, 1000)
+      if (body.star !== undefined) {
+        const sVal = parseInt(body.star, 10)
+        if (!isNaN(sVal) && sVal >= 1 && sVal <= 5) match.star = sVal
+      }
+
+      saveLocalReviews(reviews)
+      await saveReviewToDb(match)
+      return res.status(200).json({ success: true, review: match })
+    }
+
+    if (action === 'delete' && req.method === 'DELETE') {
       const filtered = reviews.filter(r => String(r.id) !== String(id))
       saveLocalReviews(filtered)
       await deleteReviewFromDb(id)
       return res.status(200).json({ success: true, message: 'Review deleted.' })
     }
+
+    return res.status(405).json({ success: false, message: 'Method Not Allowed' })
   }
 
-  // ── 3. Public GET /api/reviews ──
-  // Returns ONLY administrator-approved customer reviews. No self-reviews.
+  // ── 4. Helpful Vote ──
+  if (action === 'helpful' && req.method === 'POST') {
+    const rate = await checkRateLimit(`reviews_helpful:${clientIp}`, { maxRequests: 20, windowSeconds: 600 })
+    if (!rate.allowed) {
+      return res.status(429).json({ success: false, message: 'Too many requests.' })
+    }
+    const id = urlObj.searchParams.get('id')
+    const reviews = await getReviewsFromDb()
+    const match = reviews.find(r => String(r.id) === String(id) && String(r.status || '').toLowerCase() === 'approved')
+    if (!match) {
+      return res.status(404).json({ success: false, message: 'Review not found.' })
+    }
+    match.helpfulCount = (Number(match.helpfulCount) || 0) + 1
+    saveLocalReviews(reviews)
+    await saveReviewToDb(match)
+    return res.status(200).json({ success: true, helpfulCount: match.helpfulCount })
+  }
+
+  // ── 5. Public GET /api/reviews (Sanitized: Never Expose Email or IP) ──
   if (req.method === 'GET') {
     const allReviews = await getReviewsFromDb()
     const approved = allReviews.filter(r => {
       if (!r) return false
       const s = String(r.status || '').toLowerCase()
-      const isInternal = Boolean(r.isFounder) || 
+      const isInternal = Boolean(r.isFounder) ||
         (r.name && (r.name.toLowerCase().includes('founder') || r.name.toLowerCase().includes('ceo') || r.name.toLowerCase().includes('cto')))
       return s === 'approved' && !isInternal
     })
@@ -240,9 +331,7 @@ export default async function handler(req, res) {
 
       approved.forEach(r => {
         const s = parseInt(r.star, 10)
-        if (s >= 1 && s <= 5 && counts[s] !== undefined) {
-          counts[s]++
-        }
+        if (s >= 1 && s <= 5 && counts[s] !== undefined) counts[s]++
       })
 
       Object.keys(counts).forEach(s => {
@@ -255,7 +344,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
-      reviews: approved,
+      reviews: approved.map(sanitizePublicReview),
       totalCount: totalApproved,
       averageRating,
       distribution,
@@ -264,33 +353,35 @@ export default async function handler(req, res) {
     })
   }
 
-  // ── 4. Public POST /api/reviews (New Customer Review Submission) ──
+  // ── 6. Public POST /api/reviews (New Customer Review Submission) ──
   if (req.method === 'POST') {
-    if (isRateLimited(clientIp)) {
+    const rate = await checkRateLimit(`reviews_submit:${clientIp}`, { maxRequests: 5, windowSeconds: 600 })
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', rate.ttl || 600)
       return res.status(429).json({ success: false, message: 'Too many submissions. Please try again later.' })
     }
 
     let body = req.body || {}
     if (typeof body === 'string') {
-      try { body = JSON.parse(body) } catch (e) { body = {} }
+      try { body = JSON.parse(body) } catch { body = {} }
     }
 
-    const name = (body.name || '').trim()
-    const email = (body.email || '').trim().toLowerCase()
+    const name = sanitizeText(body.name || '', 100)
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
     const star = parseInt(body.star, 10)
-    const comment = (body.comment || '').trim()
-    const company = (body.company || '').trim()
+    const comment = sanitizeText(body.comment || '', 2000)
+    const company = sanitizeText(body.company || '', 120)
+    const profileImage = validateProfileImage(body.profileImage)
 
-    if (!name || !email || !star || !comment) {
-      return res.status(400).json({ success: false, message: 'Name, valid email, star rating, and review comment are required.' })
+    if (name.length < 2 || !validateEmail(email) || isNaN(star) || comment.length < 10) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name (min 2 chars), valid email, star rating (1-5), and review comment (min 10 chars) are required.'
+      })
     }
 
     if (star < 1 || star > 5) {
       return res.status(400).json({ success: false, message: 'Star rating must be between 1 and 5.' })
-    }
-
-    if (comment.length < 10) {
-      return res.status(400).json({ success: false, message: 'Review comment must be at least 10 characters.' })
     }
 
     const newReview = {
@@ -300,11 +391,12 @@ export default async function handler(req, res) {
       company,
       star,
       comment,
-      status: 'Pending', // Enforce Pending status — never auto-approved
+      profileImage,
+      helpfulCount: 0,
+      status: 'Pending',
       isFounder: false,
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      timestamp: Date.now(),
-      ip: clientIp
+      timestamp: Date.now()
     }
 
     const reviews = await getReviewsFromDb()

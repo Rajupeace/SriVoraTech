@@ -14,8 +14,9 @@
 import crypto from 'crypto'
 import { connectToDatabase, verifyDatabaseWrite } from './mongodb.js'
 import { checkRateLimit, hashClientIp } from './ratelimit.js'
+import { applyCors, applySecurityHeaders, redactRef, sanitizeText } from './security.js'
 
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzzB8S5E3JqKFYuj-2RX7oHWXkv0taRPv0aQBAjIr2TQkVp0K0grPCIcZWVrbbXQlSo/exec'
+const GOOGLE_SCRIPT_URL = (process.env.GOOGLE_SCRIPT_URL || '').trim()
 
 /**
  * Strict email validator
@@ -76,28 +77,11 @@ export function validateEmail(email) {
 }
 
 export default async function handler(req, res) {
-  // CORS & Security Headers
-  const origin = req.headers.origin || ''
-  const allowedOrigins = [
-    'https://www.srivoratech.in',
-    'https://srivoratech.in',
-    'http://localhost:3000',
-    'http://localhost:5173',
-    'http://localhost:3001'
-  ]
-  if (allowedOrigins.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin)
-  } else {
-    res.setHeader('Access-Control-Allow-Origin', 'https://www.srivoratech.in')
-  }
+  applySecurityHeaders(req, res)
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate')
 
-  res.setHeader('Access-Control-Allow-Credentials', 'true')
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Requested-With')
-  res.setHeader('X-Content-Type-Options', 'nosniff')
-
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end()
+  if (!applyCors(req, res, { isPrivate: false, allowPublicGet: false, methods: 'POST,OPTIONS' })) {
+    return
   }
 
   if (req.method !== 'POST') {
@@ -158,12 +142,12 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, message: 'Enquiry received.' })
     }
 
-    const rawName = String(body.name || body.fullName || '').trim()
+    const rawName = sanitizeText(String(body.name || body.fullName || ''), 100)
     const rawEmail = body.email
-    const rawPhone = String(body.phone || '').trim()
-    const rawCompany = String(body.company || '').trim()
-    const rawBudget = String(body.budget || '').trim()
-    const rawMessage = String(body.message || body.whySriVoraTech || '').trim()
+    const rawPhone = sanitizeText(String(body.phone || ''), 30)
+    const rawCompany = sanitizeText(String(body.company || ''), 100)
+    const rawBudget = sanitizeText(String(body.budget || ''), 50)
+    const rawMessage = sanitizeText(String(body.message || body.whySriVoraTech || ''), 5000)
     const isTest = Boolean(body.isTest)
 
     // 4. Field Validations & Length Bounds
@@ -340,7 +324,7 @@ export default async function handler(req, res) {
           message: 'Our primary database service is temporarily unavailable. Please email contact@srivoratech.in directly.'
         })
       }
-      console.log(`[ENQUIRY_FALLBACK_STORED] ${JSON.stringify({ enquiryId, name: rawName, email: normalizedEmail, phone: rawPhone, company: rawCompany, budget: rawBudget, message: rawMessage, submittedAt: enquiry.submittedAt })}`)
+      console.warn(`[ENQUIRY_FALLBACK_STORED] ref=${redactRef(enquiryId)} at=${enquiry.submittedAt}`)
       persisted = true
       storageMethod = 'runtime_log'
     }

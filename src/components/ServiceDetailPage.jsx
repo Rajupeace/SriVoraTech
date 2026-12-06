@@ -4,6 +4,7 @@ import StructuredData from './StructuredData'
 import { CheckCircle2, ArrowRight, ShieldCheck, Zap, Code2, Cpu, Globe, Smartphone, Layers } from 'lucide-react'
 import { COMPANY } from '../config/company'
 import './Services.css'
+import './ServiceDetailPage.css'
 
 const SERVICE_DATA = {
   'web-development': {
@@ -157,12 +158,15 @@ export default function ServiceDetailPage({ serviceSlug = 'web-development', onN
 
           <div className="service-cta-row">
             <button className="btn-primary" onClick={() => onNavigate('contact')}>
-              Get Started <ArrowRight size={16} />
+              Request a Discovery Call <ArrowRight size={16} />
             </button>
             <button className="btn-secondary" onClick={() => onNavigate('pricing')}>
               View Pricing &amp; Estimator
             </button>
           </div>
+          <p className="service-cta-note">
+            Tell us about your project requirements and our engineering team will contact you to arrange a discovery call time.
+          </p>
         </div>
       </section>
 

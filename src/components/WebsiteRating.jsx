@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Star, Send, Sparkles, CheckCircle2, Award, Eye, Users, MessageSquare, Shield, ShieldCheck, X, Edit, Trash, Lock, Search, Filter, RefreshCw, Upload, FileImage, ShieldAlert, ChevronLeft, ChevronRight, Download, ThumbsUp, BadgeCheck, LayoutGrid, Layers } from 'lucide-react'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
-import { subscribeToRatings, submitRating, adminLogin, adminGetReviews, adminApproveReview, adminRejectReview, adminEditReview, adminDeleteReview, markReviewHelpful, getAdminToken, removeAdminToken } from '../services/ratingsService'
+import { subscribeToRatings, submitRating, adminLogin, adminGetReviews, adminApproveReview, adminRejectReview, adminEditReview, adminDeleteReview, markReviewHelpful, checkAdminSession, adminLogout } from '../services/ratingsService'
 import srikanthPhoto from '../assets/badisa_srikanth.jpg'
 import vamsiPhoto from '../assets/vamsi_krishna.jpg'
 import saiPhoto from '../assets/sai_manindra.jpg'
@@ -134,11 +134,12 @@ export default function WebsiteRating() {
   }
 
   useEffect(() => {
-    // Check if admin is already logged in (has token)
-    const token = getAdminToken()
-    if (token) {
-      setIsAdminLoggedIn(true)
-    }
+    // Check server-side HttpOnly session status
+    checkAdminSession().then((session) => {
+      if (session?.authenticated) {
+        setIsAdminLoggedIn(true)
+      }
+    })
 
     // Secret keyboard shortcut to toggle admin portal: Ctrl+Alt+A or Cmd+Alt+A
     const handleKeyDown = (e) => {
@@ -282,8 +283,8 @@ export default function WebsiteRating() {
     }
   }
 
-  const handleAdminLogout = () => {
-    removeAdminToken()
+  const handleAdminLogout = async () => {
+    await adminLogout()
     setIsAdminLoggedIn(false)
     setShowAdminPortal(false)
   }

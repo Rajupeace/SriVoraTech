@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
+import CoreServicesSummary from './components/CoreServicesSummary'
 import ProjectCards from './components/ProjectCards'
 import QuoteBlock from './components/QuoteBlock'
 import Challenges from './components/Challenges'
@@ -295,11 +296,12 @@ export default function App() {
       return (
         <main>
           <Hero />
+          <CoreServicesSummary onNavigate={navigate} />
+          <WorkShowcase />
+          <ProjectCards />
           <TrustTicker />
           <Services onNavigate={navigate} />
           <WhyChoose />
-          <ProjectCards />
-          <WorkShowcase />
           <TechStack />
           <OnboardingSteps />
           <ProjectEstimator onNavigate={navigate} />

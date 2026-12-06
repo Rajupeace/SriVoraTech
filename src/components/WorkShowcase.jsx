@@ -294,8 +294,8 @@ export const works = [
     headline: 'AI Virtual Assistant & Visual Workflow Automation Engine',
     category: 'AI Platform • Workflow',
     catGroup: 'ai',
-    status: 'Live',
-    statusTag: 'Live AI Studio & Agentic Engine',
+    status: 'Demo',
+    statusTag: 'Interactive AI Studio Demo',
     liveUrl: 'https://srivoratech-ai-virtual-assistant-workflow-automat.ai.studio/',
     showcaseImg: '/smartai-dashboard-overview.png',
     adminImg: '/smartai-workflow-canvas.png',
@@ -493,8 +493,8 @@ export const works = [
     headline: 'Cloud-Native Learning Management & Academic Analytics System',
     category: 'Education • LMS',
     catGroup: 'education',
-    status: 'Live',
-    statusTag: 'Live LMS Platform',
+    status: 'Demo',
+    statusTag: 'Interactive LMS Demo',
     liveUrl: 'https://srivoratech-lms-learningmanagement.ai.studio/',
     showcaseImg: '/srivoratech-lms-dashboard.png',
     adminImg: '/srivoratech-lms-student-dashboard.png',
@@ -733,14 +733,16 @@ const categories = [
 export function getStatusBadge(status) {
   switch (status) {
     case 'Live':
-      return { label: '● Live Platform', color: '#10b981' }
+      return { label: 'Live Product', color: '#059669' }
+    case 'Demo':
+      return { label: 'Interactive Demo', color: '#0067f4' }
     case 'Prototype':
-      return { label: '⚡ Functional Prototype', color: '#8b5cf6' }
+      return { label: 'Prototype', color: '#6d28d9' }
     case 'In Development':
-      return { label: '🛠️ In Development', color: '#0067f4' }
+      return { label: 'In Development', color: '#0369a1' }
     case 'Planned':
     default:
-      return { label: '📋 Planned Architecture', color: '#f59e0b' }
+      return { label: 'Planned Prototype', color: '#b45309' }
   }
 }
 
@@ -796,11 +798,17 @@ function WorkCard({ work, idx, onSelect }) {
             href={work.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ fontSize: '11.5px', color: '#0067f4', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            style={{ fontSize: '11.5px', color: '#0052cc', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
             onClick={(e) => e.stopPropagation()}
-            title={work.status === 'Prototype' || (work.statusTag && work.statusTag.toLowerCase().includes('prototype')) ? "Open Interactive Prototype" : "Open Live Application"}
+            title={
+              work.status === 'Prototype'
+                ? 'Open Interactive Prototype'
+                : work.status === 'Demo'
+                  ? 'Open Interactive Demo'
+                  : 'Open Live Product'
+            }
           >
-            <Globe size={12} /> {work.status === 'Prototype' || (work.statusTag && work.statusTag.toLowerCase().includes('prototype')) ? 'Prototype ↗' : 'Live Site ↗'}
+            <Globe size={12} /> {work.status === 'Prototype' ? 'Prototype ↗' : work.status === 'Demo' ? 'Demo ↗' : 'Live Product ↗'}
           </a>
         )}
       </div>
@@ -810,19 +818,19 @@ function WorkCard({ work, idx, onSelect }) {
         <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0f172a', margin: '4px 0 6px', lineHeight: '1.3' }}>
           {work.title}
         </h3>
-        <p style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.5', margin: '0 0 14px', flex: 1 }}>
+        <p style={{ fontSize: '13px', color: '#475569', lineHeight: '1.5', margin: '0 0 14px', flex: 1 }}>
           {work.about}
         </p>
 
         {/* Tech Chips */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
           {work.technologies.slice(0, 4).map((tech) => (
-            <span key={tech} style={{ fontSize: '11px', padding: '3px 8px', background: '#f1f5f9', color: '#475569', borderRadius: '6px', fontWeight: '600' }}>
+            <span key={tech} style={{ fontSize: '11px', padding: '3px 8px', background: '#f1f5f9', color: '#334155', borderRadius: '6px', fontWeight: '600' }}>
               {tech}
             </span>
           ))}
           {work.technologies.length > 4 && (
-            <span style={{ fontSize: '11px', padding: '3px 6px', background: '#e2e8f0', color: '#64748b', borderRadius: '6px', fontWeight: '600' }}>
+            <span style={{ fontSize: '11px', padding: '3px 6px', background: '#e2e8f0', color: '#334155', borderRadius: '6px', fontWeight: '600' }}>
               +{work.technologies.length - 4}
             </span>
           )}
@@ -830,10 +838,10 @@ function WorkCard({ work, idx, onSelect }) {
 
         {/* Footer Row */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid #f1f5f9', marginTop: 'auto' }}>
-          <span style={{ fontSize: '11.5px', color: '#94a3b8', fontWeight: '600' }}>
+          <span style={{ fontSize: '11.5px', color: '#475569', fontWeight: '600' }}>
             {work.industry}
           </span>
-          <span style={{ fontSize: '12px', color: '#0067f4', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <span style={{ fontSize: '12px', color: '#0052cc', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
             Case Study <ArrowUpRight size={13} />
           </span>
         </div>
@@ -1301,7 +1309,7 @@ export default function WorkShowcase() {
           </div>
           <h2 className="section-title">Our Solutions &amp; Structured Case Studies</h2>
           <p className="section-subtitle">
-            Explore SriVoraTech's live products, architectural prototypes, and engineering case studies with full technical transparency.
+            Real projects clearly organized as live products, interactive demos, and architectural prototypes with full engineering transparency.
           </p>
         </div>
 

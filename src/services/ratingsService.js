@@ -1,36 +1,72 @@
 /**
  * Real-time Ratings & Review Service
  * SriVoraTech Genuine Client Feedback Engine
- * 
- * Rules:
- * 1. Founder/Executive statements are NOT customer reviews (kept strictly in Leadership/About).
- * 2. No fabricated fallbacks (no 5.0 defaults when empty).
- * 3. No artificial visitor counts.
- * 4. Strictly require admin approval for public display.
- * 5. No plaintext credentials in client code.
+ *
+ * Security model:
+ * - Admin authentication uses HttpOnly expiring cookies + double-submit CSRF headers.
+ * - No credentials or long-lived tokens are stored in localStorage.
  */
 
-// Client helper to get the saved admin token
-export function getAdminToken() {
-  return localStorage.getItem('svt_admin_token') || ''
+let cachedCsrfToken = ''
+
+export function getCsrfToken() {
+  if (typeof document !== 'undefined') {
+    const match = document.cookie
+      .split(';')
+      .map(c => c.trim())
+      .find(c => c.startsWith('svt_csrf='))
+    if (match) {
+      return decodeURIComponent(match.slice('svt_csrf='.length))
+    }
+  }
+  return cachedCsrfToken || ''
 }
 
-export function saveAdminToken(token) {
-  if (token) {
-    localStorage.setItem('svt_admin_token', token)
+export function clearLegacyAdminToken() {
+  try {
+    localStorage.removeItem('svt_admin_token')
+  } catch {}
+}
+
+export async function checkAdminSession() {
+  clearLegacyAdminToken()
+  try {
+    const res = await fetch('/api/reviews?action=session', {
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store'
+    })
+    if (!res.ok) return { authenticated: false }
+    const data = await res.json()
+    if (data?.csrfToken) cachedCsrfToken = data.csrfToken
+    return {
+      authenticated: Boolean(data?.authenticated),
+      user: data?.user || null
+    }
+  } catch {
+    return { authenticated: false }
   }
 }
 
-export function removeAdminToken() {
-  localStorage.removeItem('svt_admin_token')
+export async function adminLogout() {
+  cachedCsrfToken = ''
+  clearLegacyAdminToken()
+  try {
+    await fetch('/api/reviews?action=logout', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'X-CSRF-Token': getCsrfToken()
+      }
+    })
+  } catch {}
 }
 
-// Calculate metrics strictly from approved customer reviews (excluding internal team)
 function calculateMetrics(reviewsList = []) {
   const approved = reviewsList.filter(r => {
     if (!r) return false
     const s = String(r.status || '').trim().toLowerCase()
-    const isInternal = Boolean(r.isFounder) || 
+    const isInternal = Boolean(r.isFounder) ||
       (r.name && (r.name.toLowerCase().includes('founder') || r.name.toLowerCase().includes('ceo') || r.name.toLowerCase().includes('cto')))
     return s === 'approved' && !isInternal
   })
@@ -39,7 +75,7 @@ function calculateMetrics(reviewsList = []) {
 
   const totalCount = approved.length
   const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }
-  
+
   approved.forEach(r => {
     const s = parseInt(r.star, 10)
     if (s >= 1 && s <= 5 && counts[s] !== undefined) {
@@ -54,7 +90,7 @@ function calculateMetrics(reviewsList = []) {
   if (totalCount > 0) {
     const sum = approved.reduce((acc, curr) => acc + (parseInt(curr.star, 10) || 0), 0)
     averageRating = parseFloat((sum / totalCount).toFixed(1))
-    
+
     Object.keys(counts).forEach(star => {
       distribution[star] = Math.round((counts[star] / totalCount) * 100)
     })
@@ -74,7 +110,6 @@ function calculateMetrics(reviewsList = []) {
   }
 }
 
-// Memory store for loaded reviews in the current session
 let sessionReviews = []
 let subscribers = []
 
@@ -85,13 +120,10 @@ function notifySubscribers() {
   })
 }
 
-/**
- * Fetch verified reviews from backend API
- */
 export async function fetchLiveReviews() {
   try {
     const res = await fetch('/api/reviews', {
-      headers: { 'Accept': 'application/json' },
+      headers: { Accept: 'application/json' },
       cache: 'no-store'
     })
     if (res.ok) {
@@ -102,23 +134,15 @@ export async function fetchLiveReviews() {
         return calculateMetrics(sessionReviews)
       }
     }
-  } catch (err) {
-    // Non-fatal network fallback
-  }
+  } catch {}
   return calculateMetrics(sessionReviews)
 }
 
-/**
- * Subscribe to rating metrics updates
- */
 export function subscribeToRatings(callback) {
   subscribers.push(callback)
-  // Immediate invocation with current metrics
   callback(calculateMetrics(sessionReviews))
-  // Trigger initial fetch
   fetchLiveReviews()
 
-  // Periodic refresh (every 30s, not 2.5s spam)
   const interval = setInterval(fetchLiveReviews, 30000)
 
   return () => {
@@ -127,12 +151,8 @@ export function subscribeToRatings(callback) {
   }
 }
 
-/**
- * Submit a customer rating
- * Submissions enter the moderation queue as 'Pending'
- */
 export async function submitRating(reviewData) {
-  const { name, email, star, comment, company, profileImage } = reviewData
+  const { name, email, star, comment, company, profileImagePreview, profileImage } = reviewData
 
   if (!name || !email || !star || !comment) {
     throw new Error('Name, email, star rating, and review comment are required.')
@@ -144,13 +164,9 @@ export async function submitRating(reviewData) {
     company: (company || '').trim(),
     star: parseInt(star, 10),
     comment: comment.trim(),
-    profileImage: profileImage || '',
-    status: 'Pending', // Strictly pending until admin review
-    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-    timestamp: Date.now()
+    profileImage: profileImage || profileImagePreview || ''
   }
 
-  // 1. Submit to server API
   const res = await fetch('/api/reviews', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -162,20 +178,15 @@ export async function submitRating(reviewData) {
     throw new Error(errorBody.message || `Server error (${res.status}) while submitting review.`)
   }
 
-  const result = await res.json()
   return {
     success: true,
     message: 'Thank you! Your review has been submitted for moderation and will appear after verification.'
   }
 }
 
-/**
- * Secure Admin Login
- * Authenticates against the backend API — no plaintext credentials in client code.
- */
 export async function adminLogin(username, password) {
   const u = (username || '').trim()
-  const p = (password || '').trim()
+  const p = password || ''
 
   if (!u || !p) {
     throw new Error('Username and password are required.')
@@ -183,6 +194,7 @@ export async function adminLogin(username, password) {
 
   const response = await fetch('/api/reviews?action=login', {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username: u, password: p })
   })
@@ -193,29 +205,23 @@ export async function adminLogin(username, password) {
   }
 
   const result = await response.json()
-  if (result.token) {
-    saveAdminToken(result.token)
-    return { success: true, token: result.token }
+  if (result.csrfToken) cachedCsrfToken = result.csrfToken
+  if (result.success) {
+    return { success: true, user: result.user }
   }
 
-  throw new Error('Authentication failed: no session token returned.')
+  throw new Error('Authentication failed.')
 }
 
-/**
- * Admin: Get all reviews (including Pending and Rejected)
- */
 export async function adminGetReviews({ search = '', rating = '', status = '' } = {}) {
-  const token = getAdminToken()
   const params = new URLSearchParams()
   if (search) params.append('search', search)
   if (rating) params.append('rating', rating)
   if (status) params.append('status', status)
 
   const res = await fetch(`/api/reviews?action=admin_list&${params.toString()}`, {
-    headers: {
-      'x-admin-token': token,
-      'Accept': 'application/json'
-    }
+    credentials: 'include',
+    headers: { Accept: 'application/json' }
   })
 
   if (!res.ok) {
@@ -226,15 +232,12 @@ export async function adminGetReviews({ search = '', rating = '', status = '' } 
   return data.reviews || []
 }
 
-/**
- * Admin: Approve a review
- */
 export async function adminApproveReview(id) {
-  const token = getAdminToken()
-  const res = await fetch(`/api/reviews?action=approve&id=${id}`, {
-    method: 'PATCH',
+  const res = await fetch(`/api/reviews?action=approve&id=${encodeURIComponent(id)}`, {
+    method: 'POST',
+    credentials: 'include',
     headers: {
-      'x-admin-token': token,
+      'X-CSRF-Token': getCsrfToken(),
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({ status: 'Approved' })
@@ -247,15 +250,12 @@ export async function adminApproveReview(id) {
   return res.json()
 }
 
-/**
- * Admin: Reject a review
- */
 export async function adminRejectReview(id) {
-  const token = getAdminToken()
-  const res = await fetch(`/api/reviews?action=reject&id=${id}`, {
-    method: 'PATCH',
+  const res = await fetch(`/api/reviews?action=reject&id=${encodeURIComponent(id)}`, {
+    method: 'POST',
+    credentials: 'include',
     headers: {
-      'x-admin-token': token,
+      'X-CSRF-Token': getCsrfToken(),
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({ status: 'Rejected' })
@@ -268,15 +268,12 @@ export async function adminRejectReview(id) {
   return res.json()
 }
 
-/**
- * Admin: Edit a review
- */
 export async function adminEditReview(id, updates) {
-  const token = getAdminToken()
-  const res = await fetch(`/api/reviews?action=edit&id=${id}`, {
+  const res = await fetch(`/api/reviews?action=edit&id=${encodeURIComponent(id)}`, {
     method: 'PUT',
+    credentials: 'include',
     headers: {
-      'x-admin-token': token,
+      'X-CSRF-Token': getCsrfToken(),
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(updates)
@@ -289,15 +286,12 @@ export async function adminEditReview(id, updates) {
   return res.json()
 }
 
-/**
- * Admin: Delete a review
- */
 export async function adminDeleteReview(id) {
-  const token = getAdminToken()
-  const res = await fetch(`/api/reviews?action=delete&id=${id}`, {
+  const res = await fetch(`/api/reviews?action=delete&id=${encodeURIComponent(id)}`, {
     method: 'DELETE',
+    credentials: 'include',
     headers: {
-      'x-admin-token': token
+      'X-CSRF-Token': getCsrfToken()
     }
   })
 
@@ -308,20 +302,12 @@ export async function adminDeleteReview(id) {
   return res.json()
 }
 
-/**
- * Public: Mark review as helpful
- */
 export async function markReviewHelpful(id) {
   try {
-    await fetch(`/api/reviews?action=helpful&id=${id}`, { method: 'POST' })
-  } catch (e) {
-    // Non-fatal
-  }
+    await fetch(`/api/reviews?action=helpful&id=${encodeURIComponent(id)}`, { method: 'POST' })
+  } catch {}
 }
 
-/**
- * Backward compatibility: Safe stub for view count
- */
 export async function incrementViewCount() {
   return 0
 }

@@ -9,8 +9,9 @@ package-lock.json
 # Google Sheets credentials
 credentials.json
 
-# Uploads
+# Uploads & Private Runtime Storage
 uploads/
+private_data/
 
 # Build output
 dist/

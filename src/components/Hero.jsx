@@ -41,19 +41,19 @@ export default function Hero() {
         </div>
 
         <div className="hero-eyebrow-label">
-          NEXT-GEN SOFTWARE ENGINEERING &amp; APPLIED AI
+          SOFTWARE ENGINEERING • APPLIED AI • CLOUD SYSTEMS
         </div>
 
-        {/* Hero Title: Sentence Case with Clean Blue Accent */}
+        {/* Hero Title: Plain-English Statement with Clean Blue Accent */}
         <div className="hero-title-container">
           <h1 className="hero-main-title">
-            Architecting <span className="hero-highlight">intelligent systems</span> that scale globally.
+            Custom <span className="hero-highlight">software, AI &amp; cloud</span> engineered to scale.
           </h1>
         </div>
 
-        {/* Clean subtitle */}
+        {/* Clean plain-English subtitle */}
         <p className="hero-description">
-          SriVoraTech empowers startups and business leaders with custom software engineering, scalable cloud architecture, intelligent AI automation, and mobile platforms built with clean code and high performance.
+          SriVoraTech builds custom web and mobile applications, AI automation workflows, and reliable cloud platforms for startups and growing enterprises.
         </p>
 
         {/* CTA Buttons: Matching Heights, Primary Filled & Secondary Outlined */}
@@ -70,12 +70,12 @@ export default function Hero() {
           </a>
 
           <a href="#our-works" className="hero-btn-outlined">
-            Explore Signature Products
+            See Our Work
           </a>
         </div>
 
         <p className="hero-cta-note">
-          Submit a quick enquiry and our engineering team will contact you to arrange a discovery call time.
+          Submit a quick enquiry and our engineering team will contact you by email or phone to arrange a discovery call time.
         </p>
 
         {/* Static Proof Row (always preserved) */}

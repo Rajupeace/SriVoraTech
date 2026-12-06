@@ -8,6 +8,7 @@ const projects = [
     id: 1,
     name: 'SriERP Pro',
     category: 'Enterprise Software (ERP)',
+    releaseType: 'Live Product',
     desc: 'A comprehensive Enterprise Resource Planning (ERP) platform managing HR, payroll, inventory, finance, attendance, customer management, and project workflows from one centralized dashboard.',
     techs: ['React.js', 'NestJS', 'PostgreSQL', 'Docker', 'AWS'],
     color: '#0067f4',
@@ -21,6 +22,7 @@ const projects = [
     id: 2,
     name: 'SmartAI Assistant',
     category: 'Artificial Intelligence',
+    releaseType: 'Interactive Demo',
     desc: 'An AI-powered virtual assistant that answers customer queries, automates business workflows, summarizes documents, and integrates with websites, CRM, and ERP platforms to improve productivity.',
     techs: ['Python', 'FastAPI', 'OpenAI / Gemini', 'LangChain', 'Vector Database'],
     color: '#8b5cf6',
@@ -34,6 +36,7 @@ const projects = [
     id: 3,
     name: 'ShopSphere Commerce',
     category: 'E-Commerce Platform',
+    releaseType: 'Live Product',
     desc: 'A modern e-commerce platform featuring secure payments, inventory management, order tracking, analytics, customer accounts, discount management, and an intuitive admin dashboard.',
     techs: ['Next.js', 'Node.js', 'MongoDB', 'Stripe / Razorpay', 'Cloudinary'],
     color: '#10b981',
@@ -47,6 +50,7 @@ const projects = [
     id: 4,
     name: 'HealthConnect Healthcare',
     category: 'Healthcare Platform',
+    releaseType: 'Prototype',
     desc: 'A digital healthcare solution enabling online appointment booking, electronic medical records, teleconsultation, prescription management, and patient-doctor communication in a secure environment.',
     techs: ['React.js', 'Node.js', 'MySQL', 'WebRTC', 'Firebase'],
     color: '#ec4899',
@@ -60,6 +64,7 @@ const projects = [
     id: 5,
     name: 'EduVerse LMS',
     category: 'Education Platform',
+    releaseType: 'Interactive Demo',
     desc: 'A cloud-native Learning Management System (LMS) for higher education, featuring structured course hierarchies, automated quiz engines, assignment grading, student progress analytics, and role-based JWT authentication.',
     techs: ['React.js', 'Node.js', 'MySQL', 'AWS S3', 'JWT Auth'],
     color: '#f59e0b',
@@ -73,6 +78,7 @@ const projects = [
     id: 6,
     name: 'ProjectFlow CRM',
     category: 'Business CRM & Project Management',
+    releaseType: 'Prototype',
     desc: 'A customer relationship and project management platform with lead tracking, client communication, task assignment, milestone tracking, invoicing, team collaboration, and real-time reporting.',
     techs: ['React.js', 'Express.js', 'MongoDB', 'Socket.IO', 'Docker'],
     color: '#06b6d4',
@@ -85,6 +91,7 @@ const projects = [
     id: 7,
     name: 'SriVora AI Autonomous Agents',
     category: 'Enterprise AI • Autonomous Agents',
+    releaseType: 'Prototype Roadmap',
     desc: 'An upcoming autonomous multi-agent platform designed to orchestrate complex enterprise tasks, execute data pipelines, run automated software testing, and manage AI customer interactions.',
     techs: ['Python', 'LangGraph', 'FastAPI', 'DeepSeek-V3', 'Pinecone'],
     color: '#8b5cf6',
@@ -99,6 +106,7 @@ const projects = [
     id: 8,
     name: 'OmniChannel ERP Cloud',
     category: 'Enterprise Software • Cloud ERP',
+    releaseType: 'Prototype Roadmap',
     desc: 'An upcoming cloud-native ERP platform built specifically for retail chains, franchise networks, and multi-location warehouses to unify point-of-sale (POS), inventory, and automated replenishment.',
     techs: ['Golang', 'React.js', 'Apache Kafka', 'PostgreSQL', 'Kubernetes'],
     color: '#0067f4',
@@ -113,6 +121,7 @@ const projects = [
     id: 9,
     name: 'FinTech PayShield Gateway v2',
     category: 'Fintech • Payments & Security',
+    releaseType: 'Prototype Roadmap',
     desc: 'An upcoming payment gateway and fraud prevention platform with AI transaction risk scoring, multi-currency payouts, instant settlements, and chargeback protection.',
     techs: ['Next.js', 'Node.js', 'ClickHouse', 'Redis', 'Stripe Connect'],
     color: '#10b981',
@@ -258,7 +267,7 @@ export default function ProjectCards() {
             {/* Left Product Display */}
             <div className="project-card-left" style={{ background: `linear-gradient(135deg, ${project.color}10, ${project.color}25)` }}>
               <div className="project-tag-pill" style={{ background: project.color }}>
-                {project.category}
+                {project.releaseType} • {project.category}
               </div>
 
               <ProjectMockup project={project} />
@@ -303,7 +312,7 @@ export default function ProjectCards() {
                     rel="noopener noreferrer"
                     className="card-live-btn"
                   >
-                    <Globe size={15} /> Launch Live Demo <ExternalLink size={15} />
+                    <Globe size={15} /> {project.releaseType === 'Live Product' ? 'Open Live Product' : project.releaseType === 'Prototype' ? 'Open Prototype' : 'Launch Interactive Demo'} <ExternalLink size={15} />
                   </a>
                 )}
               </div>
