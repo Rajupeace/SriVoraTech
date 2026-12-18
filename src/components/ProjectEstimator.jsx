@@ -203,7 +203,7 @@ export default function ProjectEstimator({ onNavigate }) {
   return (
     <section className="estimator-section section" id="estimator">
       <div className="container">
-        <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`} style={{ textAlign: 'center' }}>
+        <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <div className="estimator-badge">
             <Calculator size={14} />
             Instant Project Calculator
@@ -345,7 +345,7 @@ export default function ProjectEstimator({ onNavigate }) {
                 <div className="summary-actions-row">
                   <button type="button" className="btn-accent summary-cta" onClick={handleSendToContact}>
                     Request a Discovery Call
-                    <ArrowRight size={18} />
+                    <ArrowRight size={16} aria-hidden="true" />
                   </button>
                   <button type="button" className="btn-secondary-light summary-pdf-btn" onClick={handleDownloadPDFEstimate}>
                     <FileText size={16} /> Download Proposal PDF

@@ -58,6 +58,7 @@ export default function WebsiteRating() {
   const [submitSuccessMsg, setSubmitSuccessMsg] = useState('')
   const [submitErrorMsg, setSubmitErrorMsg] = useState('')
   const [submitAnim, setSubmitAnim] = useState(false)
+  const [showReviewModal, setShowReviewModal] = useState(false)
   
   // Pagination
   const [visibleCount, setVisibleCount] = useState(12)
@@ -674,177 +675,55 @@ export default function WebsiteRating() {
                   </div>
                 </div>
               ) : (
-                <div className="rating-welcome-invitation" style={{ textAlign: 'center', padding: '32px 20px 20px' }}>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', background: 'rgba(0, 103, 244, 0.08)', borderRadius: '999px', color: '#0067f4', fontSize: '13px', fontWeight: '700', marginBottom: '14px', border: '1px solid rgba(0, 103, 244, 0.2)' }}>
+                <div className="rating-welcome-invitation" style={{ textAlign: 'center', padding: '24px 20px' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', background: 'rgba(0, 103, 244, 0.08)', borderRadius: '999px', color: '#0067f4', fontSize: '13px', fontWeight: '700', marginBottom: '12px', border: '1px solid rgba(0, 103, 244, 0.2)' }}>
                     <Sparkles size={15} />
                     <span>Client &amp; Community Transparency</span>
                   </div>
                   <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0f172a', margin: '0 0 10px', letterSpacing: '-0.02em' }}>
                     Authentic Verified Ratings
                   </h3>
-                  <p style={{ color: '#64748b', fontSize: '15px', maxWidth: '600px', margin: '0 auto 12px', lineHeight: '1.6' }}>
-                    We never seed artificial ratings or manufactured testimonials. Have you worked with SriVoraTech on a project or evaluated our prototypes? Submit your genuine rating and feedback below.
+                  <p style={{ color: '#475569', fontSize: '14.5px', maxWidth: '580px', margin: '0 auto 18px', lineHeight: '1.6' }}>
+                    We publish only verified client reviews approved after real sprint delivery—never seeded ratings or self-reviews. Have you worked with SriVoraTech or evaluated our platforms?
                   </p>
+                  <button
+                    type="button"
+                    className="btn-accent"
+                    onClick={() => setShowReviewModal(true)}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '11px 22px', borderRadius: '9999px', fontSize: '14px', fontWeight: 700 }}
+                  >
+                    <MessageSquare size={16} aria-hidden="true" />
+                    Write a Review
+                  </button>
                 </div>
               )}
 
-              <div className="rating-divider" />
-
-              {/* Submit Form */}
-              <div className="rating-form-container">
-                {userHasRated ? (
-                  <div className="user-submitted-box animate-pop">
-                    <CheckCircle2 size={44} className="submitted-check-icon" />
-                    <h3>Review Submitted Successfully!</h3>
-                    <p className="submitted-info">{submitSuccessMsg}</p>
+              {totalCount > 0 && (
+                <>
+                  <div className="rating-divider" />
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', padding: '0 4px 16px' }}>
+                    <span style={{ fontSize: '14px', fontWeight: 600, color: '#475569' }}>
+                      Worked with our engineering team on a sprint or production launch?
+                    </span>
                     <button
-                      className="btn-secondary-light change-rating-btn"
-                      onClick={() => setUserHasRated(false)}
+                      type="button"
+                      className="btn-accent"
+                      onClick={() => setShowReviewModal(true)}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '9px 18px', borderRadius: '9999px', fontSize: '13.5px', fontWeight: 700 }}
                     >
-                      Submit Another Rating / Review
+                      <MessageSquare size={15} aria-hidden="true" />
+                      Write a Review
                     </button>
                   </div>
-                ) : (
-                  <form onSubmit={handleReviewSubmit} className="interactive-rating-form">
-                    <h3 className="form-heading">Leave a Customer Rating & Review</h3>
-                    <p className="form-sub-heading">Share your experience! Ratings are saved and show live to all visitors in real-time.</p>
+                </>
+              )}
 
-                    <div className="star-selector-wrapper">
-                      <label className="picker-label">Click to Select Your Rating *</label>
-                      <div className="stars-picker-row">
-                        {[1, 2, 3, 4, 5].map((star) => {
-                          const activeStar = hoverStar || selectedStar
-                          const isFilled = star <= activeStar
-                          return (
-                            <button
-                              key={star}
-                              type="button"
-                              className={`star-pick-btn ${isFilled ? 'filled' : ''}`}
-                              onMouseEnter={() => setHoverStar(star)}
-                              onMouseLeave={() => setHoverStar(0)}
-                              onTouchStart={() => setHoverStar(star)}
-                              onClick={() => {
-                                setSelectedStar(star)
-                                setHoverStar(0)
-                              }}
-                              title={`Rate ${star} Star${star > 1 ? 's' : ''}`}
-                              aria-label={`Rate ${star} out of 5 stars`}
-                            >
-                              <Star
-                                size={36}
-                                fill={isFilled ? '#f59e0b' : 'none'}
-                                color={isFilled ? '#f59e0b' : '#cbd5e1'}
-                              />
-                            </button>
-                          )
-                        })}
-                      </div>
-                      <span className="star-rating-hint">
-                        {(hoverStar || selectedStar) === 5 && '⭐ 5 Stars — Outstanding Platform!'}
-                        {(hoverStar || selectedStar) === 4 && '👍 4 Stars — Very Good Experience'}
-                        {(hoverStar || selectedStar) === 3 && '👌 3 Stars — Average'}
-                        {(hoverStar || selectedStar) === 2 && '🔧 2 Stars — Needs Work'}
-                        {(hoverStar || selectedStar) === 1 && '⚠️ 1 Star — Poor'}
-                      </span>
-                    </div>
-
-                    <div className="form-inputs-grid-review">
-                      <div className="form-field">
-                        <label>Full Name *</label>
-                        <input
-                          type="text"
-                          placeholder="Enter your full name"
-                          value={userName}
-                          onChange={(e) => setUserName(e.target.value)}
-                          className="rating-field-input"
-                          required
-                        />
-                      </div>
-                      <div className="form-field">
-                        <label>Email Address (optional)</label>
-                        <input
-                          type="email"
-                          placeholder="name@example.com"
-                          value={userEmail}
-                          onChange={(e) => setUserEmail(e.target.value)}
-                          className="rating-field-input"
-                        />
-                      </div>
-                      <div className="form-field">
-                        <label>Company Name (optional)</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Acme Corp"
-                          value={userCompany}
-                          onChange={(e) => setUserCompany(e.target.value)}
-                          className="rating-field-input"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Profile Photo Upload */}
-                    <div className="form-field file-upload-field">
-                      <label>Profile Image (optional)</label>
-                      <div className="profile-upload-row">
-                        <button 
-                          type="button" 
-                          onClick={() => fileInputRef.current?.click()} 
-                          className="btn-secondary-light file-select-trigger"
-                        >
-                          <Upload size={14} /> Select Photo
-                        </button>
-                        <input 
-                          type="file" 
-                          ref={fileInputRef} 
-                          onChange={handleFileChange} 
-                          accept="image/*" 
-                          className="hidden-file-input"
-                          style={{ display: 'none' }}
-                        />
-                        {profileImagePreview ? (
-                          <div className="profile-photo-preview-box">
-                            <img src={profileImagePreview} alt="Preview" className="preview-round-avatar" />
-                            <button type="button" onClick={() => {setProfileImageFile(null); setProfileImagePreview('')}} className="remove-preview-btn">
-                              <X size={10} />
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="upload-file-status-label">No image selected (Max 2MB)</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="form-field text-area-field">
-                      <label>Review Message *</label>
-                      <textarea
-                        placeholder="Share details of your experience working with SriVoraTech..."
-                        value={userComment}
-                        onChange={(e) => setUserComment(e.target.value)}
-                        rows={3}
-                        className="rating-field-textarea"
-                        required
-                      />
-                    </div>
-
-                    {submitErrorMsg && <div className="form-error-banner"><ShieldAlert size={14} /> {submitErrorMsg}</div>}
-
-                    <button 
-                      type="submit" 
-                      className="btn-accent submit-review-btn"
-                      disabled={submittingReview}
-                    >
-                      <Send size={16} />
-                      {submittingReview ? 'Submitting Review...' : `Submit Client Rating`}
-                    </button>
-                  </form>
-                )}
-              </div>
-
-              {/* Public Reviews Stream */}
+              {/* Public Reviews Stream (shown cleanly once reviews exist, or compact verified note) */}
+              {reviewsList.length > 0 && (
               <div className="recent-reviews-stream" ref={recentStreamRef}>
                 <div className="stream-header">
                   <h4 className="stream-title">
-                    <MessageSquare size={16} /> Client Feedback & Sprints Reviews ({filteredPublicReviews.length})
+                    <MessageSquare size={16} /> Client Feedback &amp; Sprint Reviews ({filteredPublicReviews.length})
                   </h4>
                   {reviewsList.length > 0 && (
                     <div className="stream-nav-controls">
@@ -1133,11 +1012,191 @@ export default function WebsiteRating() {
                   </div>
                 )}
               </div>
+              )}
             </div>
           </>
         )}
 
       </div>
+
+      {/* Write a Review Modal */}
+      {showReviewModal && (
+        <div
+          className="edit-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Submit a Client Review"
+          onClick={() => setShowReviewModal(false)}
+        >
+          <div
+            className="edit-modal-content glass-card animate-pop"
+            style={{ maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h4>Leave a Customer Rating &amp; Review</h4>
+              <button type="button" onClick={() => setShowReviewModal(false)} className="close-btn" aria-label="Close review modal">
+                <X size={16} />
+              </button>
+            </div>
+
+            {userHasRated ? (
+              <div className="user-submitted-box animate-pop">
+                <CheckCircle2 size={44} className="submitted-check-icon" />
+                <h3>Review Submitted Successfully!</h3>
+                <p className="submitted-info">{submitSuccessMsg}</p>
+                <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn-secondary-light change-rating-btn"
+                    onClick={() => setUserHasRated(false)}
+                  >
+                    Submit Another Review
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-accent"
+                    onClick={() => setShowReviewModal(false)}
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleReviewSubmit} className="interactive-rating-form">
+                <p className="form-sub-heading">Share your experience! Submitted reviews undergo moderation and publish live.</p>
+
+                <div className="star-selector-wrapper">
+                  <label className="picker-label">Click to Select Your Rating *</label>
+                  <div className="stars-picker-row">
+                    {[1, 2, 3, 4, 5].map((star) => {
+                      const activeStar = hoverStar || selectedStar
+                      const isFilled = star <= activeStar
+                      return (
+                        <button
+                          key={star}
+                          type="button"
+                          className={`star-pick-btn ${isFilled ? 'filled' : ''}`}
+                          onMouseEnter={() => setHoverStar(star)}
+                          onMouseLeave={() => setHoverStar(0)}
+                          onTouchStart={() => setHoverStar(star)}
+                          onClick={() => {
+                            setSelectedStar(star)
+                            setHoverStar(0)
+                          }}
+                          title={`Rate ${star} Star${star > 1 ? 's' : ''}`}
+                          aria-label={`Rate ${star} out of 5 stars`}
+                        >
+                          <Star
+                            size={34}
+                            fill={isFilled ? '#f59e0b' : 'none'}
+                            color={isFilled ? '#f59e0b' : '#cbd5e1'}
+                          />
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <span className="star-rating-hint">
+                    {(hoverStar || selectedStar) === 5 && '5 Stars — Outstanding Platform'}
+                    {(hoverStar || selectedStar) === 4 && '4 Stars — Very Good Experience'}
+                    {(hoverStar || selectedStar) === 3 && '3 Stars — Average'}
+                    {(hoverStar || selectedStar) === 2 && '2 Stars — Needs Work'}
+                    {(hoverStar || selectedStar) === 1 && '1 Star — Poor'}
+                  </span>
+                </div>
+
+                <div className="form-inputs-grid-review">
+                  <div className="form-field">
+                    <label>Full Name *</label>
+                    <input
+                      type="text"
+                      placeholder="Enter your full name"
+                      value={userName}
+                      onChange={(e) => setUserName(e.target.value)}
+                      className="rating-field-input"
+                      required
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label>Email Address (optional)</label>
+                    <input
+                      type="email"
+                      placeholder="name@example.com"
+                      value={userEmail}
+                      onChange={(e) => setUserEmail(e.target.value)}
+                      className="rating-field-input"
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label>Company Name (optional)</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Acme Corp"
+                      value={userCompany}
+                      onChange={(e) => setUserCompany(e.target.value)}
+                      className="rating-field-input"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-field file-upload-field">
+                  <label>Profile Image (optional)</label>
+                  <div className="profile-upload-row">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="btn-secondary-light file-select-trigger"
+                    >
+                      <Upload size={14} /> Select Photo
+                    </button>
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleFileChange}
+                      accept="image/*"
+                      className="hidden-file-input"
+                      style={{ display: 'none' }}
+                    />
+                    {profileImagePreview ? (
+                      <div className="profile-photo-preview-box">
+                        <img src={profileImagePreview} alt="Preview" className="preview-round-avatar" />
+                        <button type="button" onClick={() => { setProfileImageFile(null); setProfileImagePreview('') }} className="remove-preview-btn" aria-label="Remove profile photo">
+                          <X size={10} />
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="upload-file-status-label">No image selected (Max 2MB)</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="form-field text-area-field">
+                  <label>Review Message *</label>
+                  <textarea
+                    placeholder="Share details of your experience working with SriVoraTech..."
+                    value={userComment}
+                    onChange={(e) => setUserComment(e.target.value)}
+                    rows={3}
+                    className="rating-field-textarea"
+                    required
+                  />
+                </div>
+
+                {submitErrorMsg && <div className="form-error-banner"><ShieldAlert size={14} /> {submitErrorMsg}</div>}
+
+                <button
+                  type="submit"
+                  className="btn-accent submit-review-btn"
+                  disabled={submittingReview}
+                >
+                  <Send size={16} />
+                  {submittingReview ? 'Submitting Review...' : 'Submit Client Rating'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Editing modal for admin */}
       {editingReview && (

@@ -65,7 +65,7 @@ export default function Hero() {
           >
             Request a Discovery Call
             <span className="btn-icon">
-              <ArrowRight size={17} style={{ transform: 'rotate(-45deg)' }} />
+              <ArrowRight size={16} aria-hidden="true" />
             </span>
           </a>
 

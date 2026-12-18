@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import SEO from './SEO'
 import {
   Layers, CheckCircle2, Clock, FileText, ArrowLeft, ShieldCheck,
-  MessageSquare, Info, Lock, Palette, FileCode, Globe, Database, Code2, LogOut, Send, KeyRound
+  MessageSquare, Info, Lock, Palette, FileCode, Globe, Database, Code2, LogOut, Send, KeyRound, Eye, EyeOff
 } from 'lucide-react'
 import { getCsrfToken } from '../services/ratingsService'
 
@@ -73,6 +73,7 @@ export default function ClientPortalPage({ onBack }) {
   const [csrfToken, setCsrfToken] = useState('')
   const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [authError, setAuthError] = useState('')
   const [authLoading, setAuthLoading] = useState(false)
   const [noteInput, setNoteInput] = useState('')
@@ -268,15 +269,25 @@ export default function ClientPortalPage({ onBack }) {
                   aria-label="Client email"
                   style={{ flex: '1 1 140px', padding: '9px 12px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', minWidth: 0 }}
                 />
-                <input
-                  type="password"
-                  required
-                  value={loginPassword}
-                  onChange={e => setLoginPassword(e.target.value)}
-                  placeholder="Access password"
-                  aria-label="Client access password"
-                  style={{ flex: '1 1 140px', padding: '9px 12px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', minWidth: 0 }}
-                />
+                <div style={{ position: 'relative', flex: '1 1 150px', minWidth: 0, display: 'flex', alignItems: 'center' }}>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={loginPassword}
+                    onChange={e => setLoginPassword(e.target.value)}
+                    placeholder="Access password"
+                    aria-label="Client access password"
+                    style={{ width: '100%', padding: '9px 36px 9px 12px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', minWidth: 0 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(prev => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    style={{ position: 'absolute', right: '8px', background: 'transparent', border: 'none', color: '#475569', display: 'inline-flex', alignItems: 'center', cursor: 'pointer', padding: '4px' }}
+                  >
+                    {showPassword ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                  </button>
+                </div>
                 <button
                   type="submit"
                   disabled={authLoading}
@@ -284,6 +295,27 @@ export default function ClientPortalPage({ onBack }) {
                 >
                   {authLoading ? 'Signing in...' : 'Sign In'}
                 </button>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginTop: '10px', fontSize: '12px' }}>
+                <a
+                  href="mailto:contact@srivoratech.in?subject=Client%20Portal%20Password%20Reset"
+                  style={{ color: '#0052cc', fontWeight: '600', textDecoration: 'underline' }}
+                >
+                  Forgot password?
+                </a>
+                <span style={{ color: '#475569' }}>
+                  Need credentials?{' '}
+                  <a
+                    href="/#contact"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      if (onNavigate) onNavigate('/#contact')
+                    }}
+                    style={{ color: '#0052cc', fontWeight: '700' }}
+                  >
+                    Contact us
+                  </a>
+                </span>
               </div>
               {authError && (
                 <p role="alert" style={{ margin: '8px 0 0', fontSize: '12.5px', color: '#b91c1c', fontWeight: '600' }}>

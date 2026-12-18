@@ -1,5 +1,5 @@
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
-import { ArrowRight, Sparkles, Shield, Rocket, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, Shield, Rocket, CheckCircle2 } from 'lucide-react'
 import { jumpToSection } from '../utils/scrollToAnchor'
 import './PreFooterCTA.css'
 
@@ -30,7 +30,7 @@ export default function PreFooterCTA() {
 
           <div className="cta-content-inner">
             <div className="cta-status-pill">
-              <Sparkles size={14} className="flame-icon" />
+              <span className="cta-status-dot" aria-hidden="true" />
               <span>Accepting New Project Enquiries</span>
             </div>
 
@@ -52,7 +52,7 @@ export default function PreFooterCTA() {
                 }}
               >
                 Request a Discovery Call
-                <ArrowRight size={18} />
+                <ArrowRight size={16} aria-hidden="true" />
               </a>
 
               <a href="#estimator" className="btn-secondary-dark">

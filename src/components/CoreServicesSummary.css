@@ -1,5 +1,5 @@
 .core-services-summary {
-  padding: 20px 0 48px;
+  padding: 16px 0 34px;
   background: #ffffff;
   position: relative;
   z-index: 2;
@@ -133,19 +133,23 @@
 }
 
 .core-service-cta {
-  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
   font-weight: 700;
-  color: #0f172a;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
+  color: #ffffff;
+  background: #0f172a;
+  border: 1px solid #0f172a;
   border-radius: 9999px;
-  padding: 6px 12px;
-  transition: background 180ms ease, border-color 180ms ease;
+  padding: 7px 14px;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
 .core-service-cta:hover {
-  background: #e2e8f0;
-  border-color: #94a3b8;
+  background: #0067f4;
+  border-color: #0067f4;
+  transform: translateY(-1px);
 }
 
 @media (max-width: 960px) {

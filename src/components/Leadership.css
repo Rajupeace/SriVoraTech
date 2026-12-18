@@ -98,40 +98,29 @@
 /* ── Horizontal Moving Scroll Track ── */
 .leadership-carousel-wrapper {
   width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  padding: 16px 4px 24px;
+  overflow-x: visible;
+  padding: 16px 0 24px;
   margin: 0 auto;
-  max-width: 1240px;
-  scrollbar-width: none; /* Removed redundant native horizontal scrollbar */
-  -ms-overflow-style: none;
-}
-
-.leadership-carousel-wrapper::-webkit-scrollbar {
-  display: none;
+  max-width: 1200px;
 }
 
 .leadership-carousel-track {
-  display: flex;
-  gap: 32px;
-  width: max-content;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
 }
 
-/* Leader Card: Left Photo & Right Details Layout */
+/* Leader Card: Balanced 3-Column Desktop Layout (zero right-edge clipping) */
 .leader-card {
-  width: 540px;
-  min-width: 500px;
-  max-width: 580px;
-  flex-shrink: 0;
-  scroll-snap-align: start;
-  padding: 32px 28px;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: 26px 22px;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
-  gap: 28px;
+  gap: 18px;
   background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
   border-radius: var(--radius-xl);
   border: 1px solid rgba(226, 232, 240, 0.9);
@@ -140,6 +129,20 @@
   overflow: hidden;
   transition: all 400ms var(--ease-out-smooth);
   outline: none;
+}
+
+@media (min-width: 1024px) {
+  .leadership-scroll-nav,
+  .leadership-dots-bar {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .leadership-carousel-track {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
 }
 
 .card-top-accent-line {
@@ -389,8 +392,8 @@
 
 @media (max-width: 768px) {
   .leader-card {
-    width: 320px;
-    min-width: 300px;
+    width: 100%;
+    min-width: 0;
     flex-direction: column;
     align-items: center;
     padding: 24px 18px;

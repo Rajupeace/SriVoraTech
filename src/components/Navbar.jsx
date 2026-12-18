@@ -26,11 +26,11 @@ const primaryNavLinks = [
       { label: 'About Us', href: '/about', isRoute: true },
       { label: 'Founder Profile', href: '/founder', isRoute: true },
       { label: 'Leadership', href: '/#leadership' },
+      { label: 'Client Portal', href: '/client-portal', isRoute: true },
+      { label: 'Blog', href: '/blog', isRoute: true },
+      { label: 'Careers', href: '/careers', isRoute: true },
     ]
   },
-  { label: 'Portal', href: '/client-portal', isRoute: true },
-  { label: 'Blog', href: '/blog', isRoute: true },
-  { label: 'Careers', href: '/careers', isRoute: true },
   { label: 'Contact', href: '/#contact' },
 ]
 
@@ -107,18 +107,34 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
         return
       }
 
-      // Single active section scroll spy with non-overlapping range
-      const sections = ['services', 'our-works', 'tech-stack', 'estimator', 'leadership', 'contact']
+      // Mapped scroll spy so adjacent sections (#why-choose, #process, etc.) highlight cleanly
+      const sectionGroupMap = [
+        { id: 'core-capabilities', navTarget: 'services' },
+        { id: 'our-works', navTarget: 'our-works' },
+        { id: 'our-products', navTarget: 'our-works' },
+        { id: 'services', navTarget: 'services' },
+        { id: 'why-choose', navTarget: 'services' },
+        { id: 'tech-stack', navTarget: 'tech-stack' },
+        { id: 'process', navTarget: 'tech-stack' },
+        { id: 'estimator', navTarget: 'estimator' },
+        { id: 'challenges', navTarget: 'estimator' },
+        { id: 'leadership', navTarget: 'leadership' },
+        { id: 'achievements', navTarget: 'leadership' },
+        { id: 'website-rating', navTarget: 'leadership' },
+        { id: 'faq', navTarget: 'leadership' },
+        { id: 'cta-section', navTarget: 'contact' },
+        { id: 'contact', navTarget: 'contact' }
+      ]
       const scrollPos = window.scrollY + 120
       let current = ''
 
-      for (const sectionId of sections) {
-        const element = document.getElementById(sectionId)
+      for (const entry of sectionGroupMap) {
+        const element = document.getElementById(entry.id)
         if (element) {
           const top = element.offsetTop
           const height = element.offsetHeight
           if (scrollPos >= top && scrollPos < top + height) {
-            current = sectionId
+            current = entry.navTarget
             break
           }
         }
@@ -251,7 +267,7 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
           >
             <span className="pulse-green-dot" /> Request a Discovery Call
             <span className="btn-icon">
-              <ArrowRight size={15} style={{ transform: 'rotate(-45deg)' }} />
+              <ArrowRight size={16} aria-hidden="true" />
             </span>
           </a>
 
@@ -336,7 +352,7 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
           >
             <span className="pulse-green-dot" /> Request a Discovery Call
             <span className="btn-icon">
-              <ArrowRight size={15} style={{ transform: 'rotate(-45deg)' }} />
+              <ArrowRight size={16} aria-hidden="true" />
             </span>
           </a>
         </div>

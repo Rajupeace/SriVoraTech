@@ -1,6 +1,6 @@
 .pre-footer-cta {
   position: relative;
-  padding: 80px 0 40px;
+  padding: 56px 0 28px;
   background: var(--color-white);
   overflow: hidden;
 }
@@ -9,7 +9,7 @@
   position: relative;
   background: linear-gradient(145deg, #090d16 0%, #131b2e 100%);
   border-radius: var(--radius-xl);
-  padding: 64px 32px;
+  padding: 52px 32px;
   color: #ffffff;
   box-shadow: 0 30px 60px -10px rgba(9, 13, 22, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -63,24 +63,24 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 16px;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  border-radius: var(--radius-full);
-  color: #f59e0b;
-  font-size: 13px;
+  padding: 5px 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-full, 9999px);
+  color: #f8fafc;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
-.flame-icon {
-  color: #ef4444;
-  animation: flamePulse 1.5s ease-in-out infinite alternate;
-}
-
-@keyframes flamePulse {
-  0% { transform: scale(1); }
-  100% { transform: scale(1.2); }
+.cta-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .cta-badge-pill {

@@ -89,7 +89,7 @@
 .header-nav-link {
   display: inline-flex;
   align-items: center;
-  padding: 7px 10px;
+  padding: 8px 12px 12px;
   font-size: 13px;
   font-weight: 700;
   color: #334155;
@@ -113,7 +113,7 @@
 
 .nav-active-dot {
   position: absolute;
-  bottom: 2px;
+  bottom: 3px;
   left: 50%;
   transform: translateX(-50%);
   width: 4px;
@@ -334,7 +334,7 @@
   }
 
   .header-nav-link {
-    padding: 8px 13px;
+    padding: 8px 14px 12px;
     font-size: 13.5px;
   }
 }

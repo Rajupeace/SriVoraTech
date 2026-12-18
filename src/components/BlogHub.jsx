@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import SEO from './SEO'
-import { Clock, User, Tag, ArrowRight, BookOpen, Search, CheckCircle, Globe, Cpu, Server, Sparkles, Layers } from 'lucide-react'
+import { Clock, Calendar, ArrowRight, Search, Globe, Cpu, Server } from 'lucide-react'
 import srikanthPhoto from '../assets/badisa_srikanth.jpg'
 import saiPhoto from '../assets/sai_manindra.jpg'
 import vamsiPhoto from '../assets/vamsi_krishna.jpg'
@@ -18,7 +18,7 @@ export const BLOG_POSTS = [
     bannerIcon: Globe,
     bannerAccent: '#38bdf8',
     author: 'Badisa Srikanth',
-    authorRole: 'Founder & CEO, SriVoraTech',
+    authorRole: 'Founder & CEO • SriVoraTech',
     authorImage: srikanthPhoto,
     readTime: '6 min read',
     date: 'July 28, 2026',
@@ -47,7 +47,7 @@ export const BLOG_POSTS = [
     bannerIcon: Cpu,
     bannerAccent: '#ec4899',
     author: 'Garapati Sai Manindra',
-    authorRole: 'Chief Technology Officer (CTO)',
+    authorRole: 'CTO • SriVoraTech',
     authorImage: saiPhoto,
     readTime: '8 min read',
     date: 'July 20, 2026',
@@ -70,7 +70,7 @@ export const BLOG_POSTS = [
     bannerIcon: Server,
     bannerAccent: '#06b6d4',
     author: 'Badisa Vamsi Krishna',
-    authorRole: 'Co-Founder & COO',
+    authorRole: 'Co-Founder & COO • SriVoraTech',
     authorImage: vamsiPhoto,
     readTime: '5 min read',
     date: 'July 15, 2026',
@@ -90,7 +90,7 @@ export const BLOG_POSTS = [
     bannerIcon: Server,
     bannerAccent: '#34d399',
     author: 'Garapati Sai Manindra',
-    authorRole: 'Chief Technology Officer (CTO)',
+    authorRole: 'CTO • SriVoraTech',
     authorImage: saiPhoto,
     readTime: '7 min read',
     date: 'August 12, 2026',
@@ -116,7 +116,7 @@ export const BLOG_POSTS = [
     bannerIcon: Globe,
     bannerAccent: '#60a5fa',
     author: 'Badisa Srikanth',
-    authorRole: 'Founder & CEO, SriVoraTech',
+    authorRole: 'Founder & CEO • SriVoraTech',
     authorImage: srikanthPhoto,
     readTime: '6 min read',
     date: 'August 18, 2026',
@@ -226,8 +226,13 @@ export default function BlogHub({ onSelectPost, onNavigate }) {
                   <span style={{ fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.08em', color: post.bannerAccent, background: 'rgba(255, 255, 255, 0.1)', padding: '4px 10px', borderRadius: '999px', display: 'inline-block', marginBottom: '8px' }}>
                     {post.category}
                   </span>
-                  <div style={{ color: '#ffffff', fontSize: '12px', opacity: 0.85, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <Clock size={12} /> {post.readTime}
+                  <div style={{ color: '#ffffff', fontSize: '12px', opacity: 0.88, display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Calendar size={12} aria-hidden="true" /> {post.date}
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Clock size={12} aria-hidden="true" /> {post.readTime}
+                    </span>
                   </div>
                 </div>
                 <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(255, 255, 255, 0.1)', border: `1px solid ${post.bannerAccent}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: post.bannerAccent }}>
@@ -245,12 +250,17 @@ export default function BlogHub({ onSelectPost, onNavigate }) {
                   </p>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', paddingTop: '16px', borderTop: '1px solid var(--color-gray-200, #e2e8f0)' }}>
-                  <img src={post.authorImage} alt={post.author} style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #e2e8f0' }} />
-                  <div>
-                    <div style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--color-text-heading, #0f172a)' }}>{post.author}</div>
-                    <div style={{ color: '#475569', fontSize: '0.78rem' }}>{post.authorRole}</div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', paddingTop: '16px', borderTop: '1px solid var(--color-gray-200, #e2e8f0)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                    <img src={post.authorImage} alt={post.author} style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #e2e8f0', flexShrink: 0 }} />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: '700', fontSize: '0.88rem', color: 'var(--color-text-heading, #0f172a)' }}>{post.author}</div>
+                      <div style={{ color: '#475569', fontSize: '0.76rem' }}>{post.authorRole}</div>
+                    </div>
                   </div>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#0067f4', fontSize: '0.82rem', fontWeight: '700', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                    Read Article <ArrowRight size={14} aria-hidden="true" />
+                  </span>
                 </div>
               </div>
             </a>

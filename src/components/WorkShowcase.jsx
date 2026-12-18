@@ -802,7 +802,7 @@ export function getStatusBadge(status) {
 }
 
 /* Individual card component */
-function WorkCard({ work, idx, onSelect }) {
+function WorkCard({ work, idx, onSelect, isFeaturedWide = false }) {
   const [cardRef, cardVisible] = useScrollAnimation()
   const [isHovered, setIsHovered] = useState(false)
   const statusBadge = getStatusBadge(work.status)
@@ -810,7 +810,7 @@ function WorkCard({ work, idx, onSelect }) {
   return (
     <div
       ref={cardRef}
-      className={`work-card animate-on-scroll delay-${(idx % 4) + 1} ${cardVisible ? 'visible' : ''}`}
+      className={`work-card animate-on-scroll delay-${(idx % 4) + 1} ${cardVisible ? 'visible' : ''} ${isFeaturedWide ? 'work-card--featured-wide' : ''}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={() => onSelect(work)}
@@ -818,6 +818,7 @@ function WorkCard({ work, idx, onSelect }) {
       tabIndex={0}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(work); } }}
       aria-label={`View case study for ${work.title}`}
+      style={{ display: 'flex', flexDirection: 'column', height: '100%' }}
     >
       {/* Top Banner Image Container */}
       <div className="work-card-image" style={{ background: work.gradient }}>
@@ -843,6 +844,8 @@ function WorkCard({ work, idx, onSelect }) {
         )}
       </div>
 
+      {/* Status Bar + Content Wrap */}
+      <div className="work-card-content-wrap" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
       {/* Status Bar */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 18px 4px' }}>
         <span style={{ fontSize: '11px', fontWeight: '700', color: statusBadge.color, background: `${statusBadge.color}15`, padding: '3px 10px', borderRadius: '999px', border: `1px solid ${statusBadge.color}30` }}>
@@ -863,7 +866,7 @@ function WorkCard({ work, idx, onSelect }) {
                   : 'Open Live Product'
             }
           >
-            <Globe size={12} /> {work.status === 'Prototype' ? 'Prototype ↗' : work.status === 'Demo' ? 'Demo ↗' : 'Live Product ↗'}
+            <Globe size={12} /> {work.status === 'Prototype' ? 'Preview ↗' : work.status === 'Demo' ? 'Demo ↗' : 'Open App ↗'}
           </a>
         )}
       </div>
@@ -900,6 +903,7 @@ function WorkCard({ work, idx, onSelect }) {
             Case Study <ArrowUpRight size={13} />
           </span>
         </div>
+      </div>
       </div>
 
       <div className={`work-card-overlay ${isHovered ? 'work-card-overlay--visible' : ''}`}>
@@ -1346,7 +1350,7 @@ export default function WorkShowcase() {
           w.about.toLowerCase().includes(searchQuery.toLowerCase()) ||
           w.technologies.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()))
       }
-      return showRoadmap ? true : (!w.isUpcoming && w.status !== 'Planned')
+      return showRoadmap ? true : (!w.isUpcoming && w.status !== 'Planned' && w.catGroup !== 'upcoming')
     }
     const matchesTab = w.catGroup === activeTab
     const matchesSearch = searchQuery === '' || 
@@ -1402,7 +1406,13 @@ export default function WorkShowcase() {
 
         <div className="work-grid">
           {filteredWorks.map((work, idx) => (
-            <WorkCard key={work.id} work={work} idx={idx} onSelect={setSelectedProject} />
+            <WorkCard
+              key={work.id}
+              work={work}
+              idx={idx}
+              onSelect={setSelectedProject}
+              isFeaturedWide={filteredWorks.length >= 4 && filteredWorks.length % 3 === 1 && idx === filteredWorks.length - 1}
+            />
           ))}
 
           {filteredWorks.length === 0 && (
@@ -1436,7 +1446,7 @@ export default function WorkShowcase() {
               onMouseEnter={(e) => { e.currentTarget.style.background = '#0f172a'; e.currentTarget.style.color = '#ffffff'; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = '#ffffff'; e.currentTarget.style.color = '#0f172a'; }}
             >
-              <span>{showRoadmap ? 'Show Flagship Products (6)' : 'Explore Upcoming Architecture Roadmap (2 Platforms)'}</span>
+              <span>{showRoadmap ? 'Show Core Solutions (7)' : 'Explore Upcoming Architecture Roadmap (2 Platforms)'}</span>
               <ArrowRight size={15} style={{ transform: showRoadmap ? 'rotate(-90deg)' : 'rotate(90deg)', transition: 'transform 200ms ease' }} />
             </button>
           </div>

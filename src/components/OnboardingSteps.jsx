@@ -59,7 +59,7 @@ export default function OnboardingSteps() {
   return (
     <section className="onboarding section" id="process">
       <div className="container">
-        <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`}>
+        <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <div className="onboarding-badge">
             <Sparkles size={14} />
             Proven Development Process
@@ -85,7 +85,6 @@ export default function OnboardingSteps() {
                   <span className="step-num-badge" style={{ background: `${step.color}15`, color: step.color }}>
                     Step {step.num}
                   </span>
-                  <span className="step-phase-label">Phase {idx + 1}</span>
                 </div>
 
                 <div className="step-icon-box" style={{ background: `${step.color}15`, color: step.color }}>

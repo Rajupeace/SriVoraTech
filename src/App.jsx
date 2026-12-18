@@ -305,8 +305,8 @@ export default function App() {
           <Achievements />
           <WebsiteRating />
           <FAQ />
-          <Contact />
           <PreFooterCTA />
+          <Contact />
         </main>
       )
     }
@@ -338,18 +338,20 @@ export default function App() {
 
       <Footer onNavigate={navigate} onOpenIntro={() => setShowSplash(true)} />
 
-      <div ref={dockRef} className={`floating-dock-wrapper ${isDockYielded && !activeFloatingPanel ? 'is-yielded' : ''}`}>
-        <AIChatWidget
-          isOpen={activeFloatingPanel === 'ai'}
-          onToggle={(next) => setActiveFloatingPanel(next ? 'ai' : null)}
-          onNavigate={navigate}
-        />
-        <FloatingActions
-          isOpen={activeFloatingPanel === 'quick'}
-          onToggle={(next) => setActiveFloatingPanel(next ? 'quick' : null)}
-          onNavigate={navigate}
-        />
-      </div>
+      {currentPath !== '/careers' && (
+        <div ref={dockRef} className={`floating-dock-wrapper ${isDockYielded && !activeFloatingPanel ? 'is-yielded' : ''}`}>
+          <AIChatWidget
+            isOpen={activeFloatingPanel === 'ai'}
+            onToggle={(next) => setActiveFloatingPanel(next ? 'ai' : null)}
+            onNavigate={navigate}
+          />
+          <FloatingActions
+            isOpen={activeFloatingPanel === 'quick'}
+            onToggle={(next) => setActiveFloatingPanel(next ? 'quick' : null)}
+            onNavigate={navigate}
+          />
+        </div>
+      )}
     </div>
   )
 }

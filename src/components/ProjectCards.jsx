@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
-import { ChevronLeft, ChevronRight, Sparkles, CheckCircle2, ShieldCheck, Zap, ArrowRight, Layers, Cpu, ShoppingBag, Activity, GraduationCap, Briefcase, ExternalLink, Globe } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Pause, Play, Sparkles, CheckCircle2, ShieldCheck, Layers, Cpu, ShoppingBag, Activity, GraduationCap, Briefcase, ExternalLink, Globe } from 'lucide-react'
 import './ProjectCards.css'
 
 const projects = [
@@ -80,7 +80,7 @@ const projects = [
     category: 'Business CRM & Project Management',
     releaseType: 'Prototype',
     desc: 'A customer relationship and project management platform with lead tracking, client communication, task assignment, milestone tracking, invoicing, team collaboration, and real-time reporting.',
-    techs: ['React.js', 'Express.js', 'MongoDB', 'Socket.IO', 'Docker'],
+    techs: ['React.js', 'Node.js', 'MongoDB', 'CSS3', 'REST APIs'],
     color: '#06b6d4',
     initial: 'P',
     icon: Briefcase,
@@ -160,7 +160,7 @@ function ProjectMockup({ project }) {
               {project.liveUrl.replace('https://', '')} <ExternalLink size={11} />
             </a>
           ) : (
-            <span className="b-url">srivoratech.com/products/{project.name.toLowerCase().replace(/\s+/g, '-')}</span>
+            <span className="b-url">srivoratech.in/products/{project.name.toLowerCase().replace(/\s+/g, '-')}</span>
           )}
           {project.isUpcoming && (
             <span className="b-upcoming-tag">🚀 Upcoming Project</span>
@@ -198,6 +198,7 @@ export default function ProjectCards() {
   const [ref, isVisible] = useScrollAnimation()
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isHovering, setIsHovering] = useState(false)
+  const [isAutoPaused, setIsAutoPaused] = useState(false)
   const [touchStartX, setTouchStartX] = useState(null)
   const [touchEndX, setTouchEndX] = useState(null)
 
@@ -230,29 +231,26 @@ export default function ProjectCards() {
   }
 
   useEffect(() => {
-    if (isHovering) return
+    if (isHovering || isAutoPaused) return
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % projects.length)
     }, 5000)
     return () => clearInterval(timer)
-  }, [isHovering])
+  }, [isHovering, isAutoPaused])
 
   const project = projects[currentIndex]
 
   return (
     <section ref={ref} className={`project-cards-section section animate-on-scroll ${isVisible ? 'visible' : ''}`} id="our-products">
       <div className="container">
-        <div className="project-cards-header">
+        <div className="project-cards-header compact-spotlight-header">
           <div className="section-badge">
             <Sparkles size={14} />
-            Featured Enterprise Products & Platforms
+            Product Spotlight
           </div>
           <h2 className="section-title">
-            Featured <span className="gradient-text">Solutions We Build</span>
+            Interactive <span className="gradient-text">Platform Preview</span>
           </h2>
-          <p className="section-subtitle">
-            From Enterprise ERPs to AI Assistants and Healthcare Platforms, explore our signature products built with security and scalability.
-          </p>
         </div>
 
         <div
@@ -291,7 +289,6 @@ export default function ProjectCards() {
 
                 <div className="chat-bubble chat-reply">
                   <p className="chat-text">{founderQuote.text}</p>
-                  <span className="chat-author">{founderQuote.name} • {founderQuote.role}</span>
                 </div>
               </div>
 
@@ -321,7 +318,7 @@ export default function ProjectCards() {
 
           {/* Navigation Controls */}
           <div className="project-controls-bar">
-            <button className="nav-arrow-btn" onClick={goPrev} aria-label="Previous product">
+            <button type="button" className="nav-arrow-btn" onClick={goPrev} aria-label="Previous product">
               <ChevronLeft size={20} />
             </button>
 
@@ -329,7 +326,18 @@ export default function ProjectCards() {
               <strong>0{currentIndex + 1}</strong> / <span>0{projects.length}</span>
             </div>
 
-            <button className="nav-arrow-btn" onClick={goNext} aria-label="Next product">
+            <button
+              type="button"
+              className="nav-pause-btn"
+              onClick={() => setIsAutoPaused((prev) => !prev)}
+              aria-pressed={isAutoPaused}
+              aria-label={isAutoPaused ? 'Play product spotlight carousel' : 'Pause product spotlight carousel'}
+            >
+              {isAutoPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+              <span>{isAutoPaused ? 'Play' : 'Pause'}</span>
+            </button>
+
+            <button type="button" className="nav-arrow-btn" onClick={goNext} aria-label="Next product">
               <ChevronRight size={20} />
             </button>
           </div>

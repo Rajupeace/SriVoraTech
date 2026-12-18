@@ -15,10 +15,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
   max-width: 1200px;
   margin: 0 auto 36px;
+}
+
+@media (min-width: 1024px) {
+  .work-filter-bar {
+    flex-wrap: nowrap;
+  }
 }
 
 .work-tabs {
@@ -56,11 +62,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 8px 14px;
   background: #ffffff;
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-full);
-  width: 280px;
+  width: 240px;
+  flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   transition: all 250ms var(--ease-out-smooth);
 }
@@ -107,6 +114,21 @@
   gap: 28px;
   max-width: 1200px;
   margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .work-card--featured-wide {
+    grid-column: 1 / -1;
+    display: grid !important;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: stretch;
+  }
+
+  .work-card--featured-wide .work-card-image {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 280px;
+  }
 }
 
 /* ===== CARD ===== */

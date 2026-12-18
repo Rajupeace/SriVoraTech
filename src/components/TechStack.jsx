@@ -80,6 +80,16 @@ const DockerLogo = ({ size = 24 }) => (
   </svg>
 )
 
+const GitHubActionsLogo = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <rect width="32" height="32" rx="8" fill="#0f172a"/>
+    <circle cx="10.5" cy="10.5" r="3" stroke="#38bdf8" strokeWidth="2"/>
+    <circle cx="10.5" cy="21.5" r="3" stroke="#38bdf8" strokeWidth="2"/>
+    <circle cx="22" cy="16" r="3.5" fill="#2088ff"/>
+    <path d="M10.5 13.5V18.5M13.5 10.5H17C19.5 10.5 22 12 22 12.5M13.5 21.5H17C19.5 21.5 22 20 22 19.5" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round"/>
+  </svg>
+)
+
 const KubernetesLogo = ({ size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
     <path d="M16 2L28 8.5V22.5L16 29L4 22.5V8.5L16 2Z" fill="#326CE5"/>
@@ -270,7 +280,7 @@ const technologies = [
     name: 'CI/CD & GitHub Actions',
     category: 'cloud',
     desc: 'Automated test execution, linting, Docker builds, and zero-downtime deployment pipelines.',
-    Logo: DockerLogo,
+    Logo: GitHubActionsLogo,
     color: '#2088ff',
     tier: 'DevOps Automation',
     useCase: 'Continuous Delivery & Automated Testing',
@@ -359,9 +369,21 @@ const technologies = [
   },
 ]
 
+const FEATURED_DEFAULT_TECH_IDS = new Set([
+  'react',
+  'nextjs',
+  'nodejs',
+  'python',
+  'aws',
+  'kubernetes',
+  'terraform',
+  'postgres'
+])
+
 export default function TechStack() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [showAllTech, setShowAllTech] = useState(false)
   const [ref, isVisible] = useScrollAnimation()
 
   const filteredTechnologies = technologies.filter((tech) => {
@@ -372,6 +394,11 @@ export default function TechStack() {
       tech.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()))
     return matchesCategory && matchesSearch
   })
+
+  const canCollapse = activeCategory === 'all' && !searchQuery.trim() && filteredTechnologies.length > 8
+  const displayedTechnologies = (canCollapse && !showAllTech)
+    ? filteredTechnologies.filter((t) => FEATURED_DEFAULT_TECH_IDS.has(t.id)).slice(0, 8)
+    : filteredTechnologies
 
   return (
     <section ref={ref} className="tech-stack section" id="tech-stack">
@@ -428,7 +455,7 @@ export default function TechStack() {
         {/* Live Filter Indicator */}
         <div className="tech-status-summary">
           <span className="tech-count-badge">
-            Showing <strong>{filteredTechnologies.length}</strong> of <strong>{technologies.length}</strong> Technologies
+            Showing <strong>{displayedTechnologies.length}</strong> of <strong>{technologies.length}</strong> Technologies
           </span>
           {searchQuery && (
             <span className="tech-query-badge">
@@ -438,7 +465,7 @@ export default function TechStack() {
         </div>
 
         {/* Tech Grid or Empty State */}
-        {filteredTechnologies.length === 0 ? (
+        {displayedTechnologies.length === 0 ? (
           <div className="tech-empty-state">
             <div className="tech-empty-icon-box">
               <Sparkles size={28} className="empty-sparkle-icon" />
@@ -455,8 +482,9 @@ export default function TechStack() {
             </button>
           </div>
         ) : (
+          <>
           <div className="tech-cards-grid">
-            {filteredTechnologies.map((tech, idx) => {
+            {displayedTechnologies.map((tech, idx) => {
               const Logo = tech.Logo
 
               return (
@@ -511,6 +539,19 @@ export default function TechStack() {
               )
             })}
           </div>
+          {canCollapse && (
+            <div style={{ textAlign: 'center', marginTop: '28px' }}>
+              <button
+                type="button"
+                className="tech-expand-btn"
+                onClick={() => setShowAllTech((prev) => !prev)}
+                aria-expanded={showAllTech}
+              >
+                {showAllTech ? 'Show Top 8 Technologies' : `Show All ${filteredTechnologies.length} Technologies`}
+              </button>
+            </div>
+          )}
+          </>
         )}
       </div>
     </section>

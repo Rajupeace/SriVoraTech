@@ -16,9 +16,8 @@ const footerLinks = [
   { name: 'Client Portal', href: '/client-portal', isRoute: true },
   { name: 'Engineering Careers', href: '/careers', isRoute: true },
   { name: 'Technical Blog', href: '/blog', isRoute: true },
-  { name: 'Privacy Policy', href: '/privacy', isRoute: true },
-  { name: 'Terms of Service', href: '/terms', isRoute: true },
-  { name: 'HTML Sitemap', href: '/sitemap', isRoute: true },
+  { name: 'Founder Profile', href: '/founder', isRoute: true },
+  { name: 'Contact Us', href: '/#contact', isRoute: false },
 ]
 
 export default function Footer({ onNavigate, onOpenIntro }) {
@@ -154,7 +153,7 @@ export default function Footer({ onNavigate, onOpenIntro }) {
           <h4 className="footer-heading">Quick Navigation</h4>
           <div className="footer-nav-grid">
             <div className="footer-nav-col">
-              {footerLinks.slice(0, 7).map((link) => (
+              {footerLinks.slice(0, 6).map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
@@ -166,7 +165,7 @@ export default function Footer({ onNavigate, onOpenIntro }) {
               ))}
             </div>
             <div className="footer-nav-col">
-              {footerLinks.slice(7).map((link) => (
+              {footerLinks.slice(6).map((link) => (
                 <a
                   key={link.name}
                   href={link.href}

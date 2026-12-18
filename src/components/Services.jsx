@@ -31,8 +31,39 @@ export const serviceDivisions = [
   { id: 'all', label: 'All Services', count: 18 },
   { id: 'software-engineering', label: 'Software Engineering', count: 7, icon: Code },
   { id: 'ai-automation', label: 'AI & Automation', count: 6, icon: Bot },
-  { id: 'cloud-engineering', label: 'Cloud & Digital', count: 5, icon: Cloud },
+  { id: 'cloud-engineering', label: 'Cloud & DevOps', count: 5, icon: Cloud },
 ]
+
+const WCAG_BUTTON_BG = {
+  '#0067f4': '#0052cc',
+  '#6366f1': '#4338ca',
+  '#10b981': '#047857',
+  '#8b5cf6': '#6d28d9',
+  '#06b6d4': '#0e7490',
+  '#f59e0b': '#b45309',
+  '#ec4899': '#be185d'
+}
+
+const SHORT_CTA_TITLES = {
+  'fullstack-dev': 'Full-Stack Dev',
+  'webapp-dev': 'Web Apps',
+  'mobile-app-dev': 'Mobile Apps',
+  'saas-platforms': 'SaaS Platforms',
+  'erp-crm': 'ERP & CRM',
+  'custom-software': 'Custom Software',
+  'api-development': 'API Engineering',
+  'generative-ai': 'Generative AI',
+  'ai-agents': 'AI Agents',
+  'rag-systems': 'RAG Systems',
+  'machine-learning': 'Applied ML',
+  'ai-chatbots': 'AI Chatbots',
+  'workflow-automation': 'Workflow Automation',
+  'aws-cloud': 'AWS Cloud',
+  'devops-cicd': 'DevOps & CI/CD',
+  'database-engineering': 'Database Engineering',
+  'cloud-security': 'Cloud Security',
+  'monitoring-maintenance': 'Monitoring & HA'
+}
 
 export const servicesData = [
   // ── DIVISION 1: SOFTWARE ENGINEERING ──
@@ -116,7 +147,7 @@ export const servicesData = [
     color: '#8b5cf6',
     gradient: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
     features: [
-      'Multi-Tenant Tenant Isolation & Row-Level Security',
+      'Multi-Tenant Isolation & Row-Level Security',
       'Automated Stripe / Razorpay Subscription Webhooks',
       'Custom Role-Based Access Control (RBAC)',
       'Self-Service Workspace & Team Invite Engine'
@@ -325,12 +356,12 @@ export const servicesData = [
     benefits: ['Eliminates manual entry errors', 'Real-time alert dispatch', 'Substantial operational time savings']
   },
 
-  // ── DIVISION 3: CLOUD & DIGITAL ENGINEERING ──
+  // ── DIVISION 3: CLOUD & DEVOPS ENGINEERING ──
   {
     id: 'aws-cloud',
     title: 'AWS Cloud & Architecture',
     division: 'cloud-engineering',
-    divisionLabel: 'Cloud & Digital Engineering',
+    divisionLabel: 'Cloud & DevOps Engineering',
     badge: 'High Availability',
     metric: '☁️ Multi-AZ Resilience',
     desc: 'Scalable AWS cloud architecture design utilizing ECS, Lambda serverless, RDS PostgreSQL, S3, and CloudFront.',
@@ -352,7 +383,7 @@ export const servicesData = [
     id: 'devops-cicd',
     title: 'DevOps & CI/CD Pipelines',
     division: 'cloud-engineering',
-    divisionLabel: 'Cloud & Digital Engineering',
+    divisionLabel: 'Cloud & DevOps Engineering',
     badge: 'Automated Release',
     metric: '⚡ Automated CI/CD',
     desc: 'Automated Continuous Integration and Continuous Deployment (CI/CD) pipelines with linting, testing, and blue-green deployments.',
@@ -374,7 +405,7 @@ export const servicesData = [
     id: 'database-engineering',
     title: 'Database Engineering & Optimization',
     division: 'cloud-engineering',
-    divisionLabel: 'Cloud & Digital Engineering',
+    divisionLabel: 'Cloud & DevOps Engineering',
     badge: 'Data Integrity',
     metric: '⚡ Optimized Query Indexing',
     desc: 'Schema modeling, index optimization, read replication, connection pooling, and automated backup strategies.',
@@ -396,7 +427,7 @@ export const servicesData = [
     id: 'cloud-security',
     title: 'Cloud Security & Infrastructure Hardening',
     division: 'cloud-engineering',
-    divisionLabel: 'Cloud & Digital Engineering',
+    divisionLabel: 'Cloud & DevOps Engineering',
     badge: 'OWASP Standards',
     metric: '🔒 Defense-in-Depth',
     desc: 'Hardened cloud infrastructure with SSL/TLS encryption, firewall rules, rate limiting, and vulnerability scanning.',
@@ -418,7 +449,7 @@ export const servicesData = [
     id: 'monitoring-maintenance',
     title: 'Monitoring, Alerting & High-Availability Target',
     division: 'cloud-engineering',
-    divisionLabel: 'Cloud & Digital Engineering',
+    divisionLabel: 'Cloud & DevOps Engineering',
     badge: 'Proactive Health',
     metric: '📊 Real-Time Telemetry',
     desc: 'Continuous application telemetry, server health monitoring, crash reporting, and proactive incident response.',
@@ -578,10 +609,11 @@ export default function Services({ onNavigate }) {
                   <button
                     className="light-quote-btn"
                     onClick={() => scrollToContact(service.title)}
-                    style={{ '--btn-color': service.color }}
+                    aria-label={`Enquire for ${service.title}`}
+                    style={{ '--btn-bg': WCAG_BUTTON_BG[service.color] || '#0052cc' }}
                   >
-                    <span>Enquire for {service.title}</span>
-                    <ArrowRight size={15} className="btn-arrow" />
+                    <span>Enquire for {SHORT_CTA_TITLES[service.id] || service.title}</span>
+                    <ArrowRight size={15} className="btn-arrow" aria-hidden="true" />
                   </button>
                   {service.division === 'cloud-engineering' && onNavigate && (
                     <a

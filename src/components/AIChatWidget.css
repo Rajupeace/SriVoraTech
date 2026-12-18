@@ -9,13 +9,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 40px;
-  padding: 0 14px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
   background: linear-gradient(135deg, #0067f4 0%, #6366f1 100%);
   color: #ffffff;
   border-radius: var(--radius-full);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   box-shadow: 0 6px 18px rgba(0, 103, 244, 0.28);
   cursor: pointer;

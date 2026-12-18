@@ -24,7 +24,7 @@ const challenges = [
   },
   {
     icon: <Users size={22} />,
-    problem: 'Hiring & Retaining Risks',
+    problem: 'Hiring & Retention Risks',
     problemDesc: 'Recruiting full-time engineers incurs long recruitment delays, overhead, and onboarding friction.',
     solution: 'Dedicated Engineering Pods',
     solutionDesc: 'Access experienced full-stack developers, AI engineers, and UI/UX designers with flexible engagements.',

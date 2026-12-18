@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Send, Sparkles, CheckCircle2, AlertCircle, Mail, User, Building2, Phone as PhoneIcon, MessageSquareText, Wallet, Calendar } from 'lucide-react'
+import { ArrowRight, Sparkles, CheckCircle2, AlertCircle, Mail, User, Building2, Phone as PhoneIcon, MessageSquareText, Wallet, Calendar } from 'lucide-react'
 import { submitToSheet } from '../utils/submitToSheet'
 import { COMPANY } from '../config/company'
 import './Contact.css'
@@ -296,8 +296,8 @@ export default function Contact() {
                   className="btn-primary submit-btn"
                   style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                 >
-                  <Send size={16} />
                   {submitting ? 'Submitting Request...' : 'Request a Discovery Call'}
+                  <ArrowRight size={16} aria-hidden="true" />
                 </button>
                 {calBookingUrl && (
                   <a

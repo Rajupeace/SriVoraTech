@@ -39,7 +39,7 @@ export default function Achievements() {
   return (
     <section className="achievements section" id="achievements">
       <div className="container">
-        <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`}>
+        <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <div className="achievements-badge">
             <Star size={14} />
             Engineering Standards

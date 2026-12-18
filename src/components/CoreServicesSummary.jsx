@@ -73,17 +73,17 @@ export default function CoreServicesSummary({ onNavigate }) {
                   <div className="core-service-links">
                     <button
                       type="button"
-                      className="core-service-link"
+                      className="core-service-cta"
                       onClick={() => onNavigate?.(pillar.slug)}
                     >
-                      Scope <ArrowRight size={14} aria-hidden="true" />
+                      Explore Scope <ArrowRight size={14} aria-hidden="true" />
                     </button>
                     <button
                       type="button"
-                      className="core-service-cta"
-                      onClick={() => jumpToSection('contact')}
+                      className="core-service-link"
+                      onClick={() => jumpToSection('services')}
                     >
-                      Request a Discovery Call
+                      All Capabilities
                     </button>
                   </div>
                 </div>
