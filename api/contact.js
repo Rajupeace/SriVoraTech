@@ -10,11 +10,11 @@
  */
 
 import crypto from 'crypto'
-import { connectToDatabase, verifyDatabaseWrite } from './mongodb.js'
-import { checkRateLimit, hashClientIp } from './ratelimit.js'
-import { applyCors, applySecurityHeaders, redactRef, sanitizeText } from './security.js'
-import { contactPayloadSchema } from './schemas.js'
-import { logger } from './logger.js'
+import { connectToDatabase, verifyDatabaseWrite } from './_lib/mongodb.js'
+import { checkRateLimit, hashClientIp } from './_lib/ratelimit.js'
+import { applyCors, applySecurityHeaders, redactRef, sanitizeText } from './_lib/security.js'
+import { contactPayloadSchema } from './_lib/schemas.js'
+import { logger } from './_lib/logger.js'
 
 function getGoogleScriptUrl() {
   return (process.env.GOOGLE_SCRIPT_URL || '').trim()
@@ -238,6 +238,7 @@ export default async function handler(req, res) {
           const sheetsResponse = await fetch(googleScriptUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout(8000),
             body: JSON.stringify(sheetsPayload)
           })
           if (sheetsResponse.ok) {
@@ -249,6 +250,7 @@ export default async function handler(req, res) {
           fetch(googleScriptUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout(8000),
             body: JSON.stringify(sheetsPayload)
           }).catch(err => {
             logger.warn({ msg: 'Secondary Google Sheets sync failed', err: err.message })

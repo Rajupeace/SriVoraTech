@@ -1,7 +1,7 @@
-import { connectToDatabase } from './mongodb.js'
-import { getRedisClient } from './ratelimit.js'
-import { applyCors, applySecurityHeaders } from './security.js'
-import { logger } from './logger.js'
+import { connectToDatabase } from './_lib/mongodb.js'
+import { getRedisClient } from './_lib/ratelimit.js'
+import { applyCors, applySecurityHeaders } from './_lib/security.js'
+import { logger } from './_lib/logger.js'
 
 const PROCESS_STARTED_AT = Date.now()
 
@@ -42,12 +42,15 @@ export default async function handler(req, res) {
   // Probe Redis distributed rate-limit store when configured
   if (redisConfigured) {
     let probeClient = null
+    let timeoutId = null
     try {
       probeClient = getRedisClient(process.env.REDIS_URL || process.env.KV_URL || process.env.UPSTASH_REDIS_URL)
       if (probeClient) {
         const pong = await Promise.race([
           probeClient.ping(),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 1800))
+          new Promise((_, reject) => {
+            timeoutId = setTimeout(() => reject(new Error('timeout')), 1800)
+          })
         ])
         services.redis = pong === 'PONG' ? 'ok' : 'unavailable'
       }
@@ -55,6 +58,7 @@ export default async function handler(req, res) {
       logger.warn({ msg: 'Health check Redis ping failed', err: err.message })
       services.redis = 'unavailable'
     } finally {
+      if (timeoutId) clearTimeout(timeoutId)
       if (probeClient && typeof probeClient.disconnect === 'function') {
         try { probeClient.disconnect() } catch {}
       }

@@ -1,4 +1,4 @@
-import { checkRateLimit } from './ratelimit.js'
+import { checkRateLimit } from './_lib/ratelimit.js'
 import {
   applyCors,
   applySecurityHeaders,
@@ -8,9 +8,9 @@ import {
   requireRole,
   sanitizeText,
   verifyClientCredentials
-} from './security.js'
-import { portalFeedbackSchema, portalLoginSchema } from './schemas.js'
-import { logger } from './logger.js'
+} from './_lib/security.js'
+import { portalFeedbackSchema, portalLoginSchema } from './_lib/schemas.js'
+import { logger } from './_lib/logger.js'
 
 function getSeedProjects() {
   const fromEnv = (process.env.CLIENT_PROJECTS_JSON || '').trim()

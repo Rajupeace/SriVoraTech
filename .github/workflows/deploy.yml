@@ -1,7 +1,9 @@
 name: Deploy to Vercel
 
 on:
-  push:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -11,17 +13,20 @@ permissions:
 jobs:
   deploy:
     name: Production Deploy & Post-Deploy Smoke Test
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     concurrency:
       group: production-vercel-deploy
       cancel-in-progress: false
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout verified commit
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '20'
           cache: 'npm'
@@ -43,12 +48,12 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "Notice: VERCEL_TOKEN/VERCEL_ORG_ID/VERCEL_PROJECT_ID not set; relying on Vercel Git Integration deploy before smoke test."
+            echo "Notice: VERCEL_TOKEN/VERCEL_ORG_ID/VERCEL_PROJECT_ID secrets are not fully configured; skipping CLI deploy and relying on Vercel Git Integration."
           fi
 
-      - name: Install Vercel CLI
+      - name: Install pinned Vercel CLI
         if: steps.vercel_secrets.outputs.configured == 'true'
-        run: npm install --global vercel@latest
+        run: npm install --global vercel@69.5.0
 
       - name: Pull Vercel production environment config
         if: steps.vercel_secrets.outputs.configured == 'true'
@@ -76,7 +81,7 @@ jobs:
 
       - name: Wait for Vercel Git Integration rollout
         if: steps.vercel_secrets.outputs.configured != 'true'
-        run: sleep 25
+        run: sleep 20
 
       - name: Run post-deploy smoke test
         run: npm run verify:live

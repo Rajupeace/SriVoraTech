@@ -11,6 +11,7 @@
 
 import crypto from 'crypto'
 import Redis from 'ioredis'
+import { logger } from './logger.js'
 
 const WINDOW_SECONDS = 600 // 10 minutes
 const MAX_REQUESTS = 5
@@ -144,7 +145,15 @@ export async function checkRateLimit(clientIp, options = {}) {
   try {
     ipToken = hashClientIp(clientIp, { isProduction: isProd })
   } catch (err) {
-    // If IP_HASH_SALT isn't configured, use a basic non-production hash
+    if (isProd) {
+      logger.error({ msg: 'Rate limiter configuration error in production', err: err.message })
+      return {
+        allowed: false,
+        serviceUnavailable: true,
+        provider: 'config',
+        error: err.message
+      }
+    }
     ipToken = hashClientIp(clientIp, { isProduction: false })
   }
 
@@ -208,9 +217,11 @@ export async function checkRateLimit(clientIp, options = {}) {
     }
   }
 
-  // 2. Fallback: In-Memory Rate Limiting (per-instance; acceptable when Redis is not configured)
+  // 2. Fallback: In-Memory Rate Limiting (per-instance; dev/unconfigured fallback with explicit prod alert)
   if (isProd && !process.env.REDIS_URL && !process.env.KV_URL && !process.env.UPSTASH_REDIS_URL) {
-    console.warn('[Rate Limit] No REDIS_URL configured — using in-memory rate limiting. Configure REDIS_URL for distributed rate limiting across serverless instances.')
+    logger.error({
+      msg: 'REDIS_URL is missing in production; falling back to isolated in-memory rate limit bucket.'
+    })
   }
 
   // 3. In-Memory Rate Limiting
@@ -240,5 +251,21 @@ export async function checkRateLimit(clientIp, options = {}) {
     limit,
     ttl,
     provider: 'memory',
+  }
+}
+
+export async function disconnectRateLimitRedis() {
+  if (redisClient) {
+    try {
+      await redisClient.quit()
+    } catch {
+      try {
+        redisClient.disconnect()
+      } catch {}
+    } finally {
+      redisClient = null
+      redisAvailable = false
+      redisInitAttempted = false
+    }
   }
 }

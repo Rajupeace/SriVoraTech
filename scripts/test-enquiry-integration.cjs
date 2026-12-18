@@ -93,8 +93,8 @@ async function runIntegrationTests() {
 
   const contactModule = await import('../api/contact.js');
   const contactHandler = contactModule.default;
-  const mongoModule = await import('../api/mongodb.js');
-  const ratelimitModule = await import('../api/ratelimit.js');
+  const mongoModule = await import('../api/_lib/mongodb.js');
+  const ratelimitModule = await import('../api/_lib/ratelimit.js');
 
   const mockDb = new MockMongoDb();
 

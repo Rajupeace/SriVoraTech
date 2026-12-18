@@ -1,6 +1,6 @@
 import crypto from 'crypto'
 import path from 'path'
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
+import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3'
 import { logger } from './logger.js'
 
 export const MAX_RESUME_BYTES = 5 * 1024 * 1024 // 5MB
@@ -101,5 +101,21 @@ export async function uploadResumeToObjectStorage({ buffer, originalName, mimeTy
     key,
     size: buffer.length,
     mimetype: mimeType
+  }
+}
+
+/**
+ * Retrieve a stored resume object cleanly for authenticated admin downloads.
+ */
+export async function getResumeFromObjectStorage({ key }) {
+  const client = getS3Client()
+  if (!client || !key) return null
+  const bucket = process.env.S3_BUCKET
+  const response = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }))
+  const bytes = await response.Body?.transformToByteArray()
+  if (!bytes) return null
+  return {
+    buffer: Buffer.from(bytes),
+    contentType: response.ContentType || 'application/octet-stream'
   }
 }

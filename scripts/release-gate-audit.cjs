@@ -180,8 +180,8 @@ async function runReleaseGateAudit() {
 
   const contactModule = await import('../api/contact.js');
   const contactHandler = contactModule.default;
-  const ratelimitModule = await import('../api/ratelimit.js');
-  const mongoModule = await import('../api/mongodb.js');
+  const ratelimitModule = await import('../api/_lib/ratelimit.js');
+  const mongoModule = await import('../api/_lib/mongodb.js');
 
   // ────────────────────────────────────────────────────────────────
   // GATE 1: EMAIL VALIDATION THROUGH ACTUAL API HANDLER

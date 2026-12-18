@@ -8,13 +8,11 @@ import reviewsHandler from './api/reviews.js'
 import portalHandler from './api/portal.js'
 import healthHandler from './api/health.js'
 import newsletterHandler from './api/newsletter.js'
-import { logger } from './api/logger.js'
-import {
-  applyCors,
-  applySecurityHeaders,
-  clearSessionCookies,
-  requireRole
-} from './api/security.js'
+import adminHandler from './api/admin.js'
+import { logger } from './api/_lib/logger.js'
+import { disconnectDatabase } from './api/_lib/mongodb.js'
+import { disconnectRateLimitRedis } from './api/_lib/ratelimit.js'
+import { applySecurityHeaders } from './api/_lib/security.js'
 
 dotenv.config()
 
@@ -83,56 +81,13 @@ app.all('/api/apply/experienced', (req, res) => {
   return careersHandler(req, res)
 })
 
-// Admin review aliases backed by cookie session + CSRF
-app.post('/api/admin/login', (req, res) => {
-  req.url = '/api/reviews?action=login'
-  return reviewsHandler(req, res)
-})
-app.post('/api/admin/logout', (req, res) => {
-  clearSessionCookies(req, res)
-  return res.json({ success: true })
-})
-app.get('/api/admin/reviews', (req, res) => {
-  const qs = new URLSearchParams(req.query || {})
-  qs.set('action', 'admin_list')
-  req.url = `/api/reviews?${qs.toString()}`
-  return reviewsHandler(req, res)
-})
-
-// Restricted Admin Applications & Local Stored Resume Download
-app.get('/api/applications', (req, res) => {
-  if (!applyCors(req, res, { isPrivate: true, methods: 'GET,OPTIONS' })) return
-  const session = requireRole(req, res, ['admin'])
-  if (!session) return
-  res.setHeader('Cache-Control', 'no-store')
-  let list = []
-  try {
-    if (fs.existsSync(localDataPath)) {
-      const parsed = JSON.parse(fs.readFileSync(localDataPath, 'utf8'))
-      if (Array.isArray(parsed)) list = parsed
-    }
-  } catch {}
-  return res.json({ success: true, applications: list })
-})
-
-app.get('/api/admin/resumes/:filename', (req, res) => {
-  if (!applyCors(req, res, { isPrivate: true, methods: 'GET,OPTIONS' })) return
-  const session = requireRole(req, res, ['admin'])
-  if (!session) return
-
-  const safeName = path.basename(String(req.params.filename || ''))
-  if (!safeName || safeName !== req.params.filename) {
-    return res.status(400).json({ success: false, error: 'Invalid filename.' })
-  }
-  const target = path.resolve(privateResumesDir, safeName)
-  if (!target.startsWith(path.resolve(privateResumesDir) + path.sep) || !fs.existsSync(target)) {
-    return res.status(404).json({ success: false, error: 'Resume not found.' })
-  }
-
-  res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`)
-  res.setHeader('Cache-Control', 'no-store')
-  return res.sendFile(target)
-})
+// Admin & Applications endpoints delegated cleanly to shared api/admin.js handler
+app.all('/api/admin/login', (req, res) => adminHandler(req, res))
+app.all('/api/admin/logout', (req, res) => adminHandler(req, res))
+app.all('/api/admin/reviews', (req, res) => adminHandler(req, res))
+app.all('/api/applications', (req, res) => adminHandler(req, res))
+app.all('/api/admin/resumes/:filename', (req, res) => adminHandler(req, res))
+app.all('/api/admin*', (req, res) => adminHandler(req, res))
 
 // 6. Static Assets & SEO Endpoints
 const publicDir = path.join(process.cwd(), 'public')
@@ -208,7 +163,7 @@ app.use((error, req, res, next) => {
   })
 })
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   logger.info({
     msg: 'SriVoraTech server listening',
     port: PORT,
@@ -218,3 +173,29 @@ app.listen(PORT, () => {
   // Preserve human-readable readiness line for local test scripts
   console.log(`SriVoraTech server listening on http://localhost:${PORT}`)
 })
+
+let isShuttingDown = false
+async function shutdownGracefully(signal) {
+  if (isShuttingDown) return
+  isShuttingDown = true
+  logger.info({ msg: 'Shutdown signal received; draining connections', signal })
+
+  const forceTimer = setTimeout(() => {
+    logger.warn({ msg: 'Forced exit after shutdown timeout' })
+    process.exit(1)
+  }, 10000)
+  forceTimer.unref()
+
+  server.close(async () => {
+    await Promise.allSettled([
+      disconnectDatabase(),
+      disconnectRateLimitRedis()
+    ])
+    clearTimeout(forceTimer)
+    logger.info({ msg: 'Graceful shutdown complete', signal })
+    process.exit(0)
+  })
+}
+
+process.on('SIGTERM', () => shutdownGracefully('SIGTERM'))
+process.on('SIGINT', () => shutdownGracefully('SIGINT'))

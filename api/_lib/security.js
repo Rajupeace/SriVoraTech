@@ -1,4 +1,5 @@
 import crypto from 'crypto'
+import { logger } from './logger.js'
 
 const IS_PROD = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL_ENV === 'production')
 
@@ -295,6 +296,46 @@ export function requireRole(req, res, allowedRoles = ['admin']) {
   return session
 }
 
+let warnedLegacySha256 = false
+
+export function verifyPassword(password, storedValue, accountLabel = 'account') {
+  if (typeof password !== 'string' || !password || typeof storedValue !== 'string' || !storedValue.trim()) {
+    return false
+  }
+
+  const trimmed = storedValue.trim()
+  if (trimmed.startsWith('scrypt:')) {
+    const parts = trimmed.split(':')
+    if (parts.length !== 3) return false
+    const [, saltHex, hashHex] = parts
+    if (!saltHex || !hashHex) return false
+    try {
+      const saltBuf = Buffer.from(saltHex, 'hex')
+      const expectedBuf = Buffer.from(hashHex, 'hex')
+      if (saltBuf.length === 0 || expectedBuf.length === 0) return false
+      const derived = crypto.scryptSync(password, saltBuf, expectedBuf.length)
+      return derived.length === expectedBuf.length && crypto.timingSafeEqual(derived, expectedBuf)
+    } catch {
+      return false
+    }
+  }
+
+  // Legacy unsalted SHA-256 hex compatibility (temporary fallback)
+  if (/^[a-f0-9]{64}$/i.test(trimmed)) {
+    if (!warnedLegacySha256) {
+      warnedLegacySha256 = true
+      logger.warn({
+        msg: 'Deprecated unsalted SHA-256 password hash detected; migrate to salted scrypt:<saltHex>:<hashHex>.',
+        account: accountLabel
+      })
+    }
+    const candidateHash = crypto.createHash('sha256').update(password).digest('hex')
+    return constantTimeEqual(candidateHash, trimmed.toLowerCase())
+  }
+
+  return false
+}
+
 export function verifyAdminCredentials(username, password) {
   const expectedUser = (process.env.ADMIN_USER || '').trim()
   const expectedPass = (process.env.ADMIN_PASSWORD || '').trim()
@@ -311,8 +352,7 @@ export function verifyAdminCredentials(username, password) {
   const userOk = constantTimeEqual(username.trim(), expectedUser)
   let passOk = false
   if (expectedHash) {
-    const candidateHash = crypto.createHash('sha256').update(password).digest('hex')
-    passOk = constantTimeEqual(candidateHash, expectedHash.toLowerCase())
+    passOk = verifyPassword(password, expectedHash, 'admin')
   } else {
     passOk = constantTimeEqual(password, expectedPass)
   }
@@ -322,7 +362,7 @@ export function verifyAdminCredentials(username, password) {
 
 /**
  * Resolve configured client accounts from CLIENT_ACCOUNTS_JSON (env-only, zero hardcoded passwords).
- * Supports per-account sha256 passwordHash or plaintext password in staging/testing env vars.
+ * Supports scrypt:<saltHex>:<hashHex>, legacy sha256 passwordHash, or plaintext password in staging/testing env vars.
  */
 export function verifyClientCredentials(email, password) {
   const raw = (process.env.CLIENT_ACCOUNTS_JSON || '').trim()
@@ -350,8 +390,7 @@ export function verifyClientCredentials(email, password) {
 
   let passOk = false
   if (match.passwordHash) {
-    const candidate = crypto.createHash('sha256').update(password).digest('hex')
-    passOk = constantTimeEqual(candidate, String(match.passwordHash).toLowerCase())
+    passOk = verifyPassword(password, String(match.passwordHash), String(match.clientId || 'client'))
   } else if (match.password) {
     passOk = constantTimeEqual(password, String(match.password))
   }

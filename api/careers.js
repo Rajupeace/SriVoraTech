@@ -2,8 +2,8 @@ import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
 import multer from 'multer'
-import { connectToDatabase } from './mongodb.js'
-import { checkRateLimit, hashClientIp } from './ratelimit.js'
+import { connectToDatabase } from './_lib/mongodb.js'
+import { checkRateLimit, hashClientIp } from './_lib/ratelimit.js'
 import {
   applyCors,
   applySecurityHeaders,
@@ -11,15 +11,15 @@ import {
   validatePhone,
   validateSafeHttpUrl,
   redactRef
-} from './security.js'
-import { careersPayloadSchema } from './schemas.js'
-import { logger } from './logger.js'
+} from './_lib/security.js'
+import { careersPayloadSchema } from './_lib/schemas.js'
+import { logger } from './_lib/logger.js'
 import {
   MAX_RESUME_BYTES,
   isObjectStorageConfigured,
   uploadResumeToObjectStorage,
   validateResumeFileMeta
-} from './storage.js'
+} from './_lib/storage.js'
 
 const memoryUpload = multer({
   storage: multer.memoryStorage(),
@@ -45,6 +45,18 @@ function parseMultipartIfPresent(req, res) {
   })
 }
 
+function saveLocalResumeFile(filename, fileBuffer) {
+  if (process.env.VERCEL || !filename || !Buffer.isBuffer(fileBuffer)) return false
+  try {
+    const resumesDir = path.join(process.cwd(), 'private_data', 'resumes')
+    if (!fs.existsSync(resumesDir)) fs.mkdirSync(resumesDir, { recursive: true })
+    fs.writeFileSync(path.join(resumesDir, path.basename(filename)), fileBuffer)
+    return true
+  } catch {
+    return false
+  }
+}
+
 function saveLocalApplicationFallback(record) {
   if (process.env.VERCEL) return false
   try {
@@ -58,14 +70,9 @@ function saveLocalApplicationFallback(record) {
         if (Array.isArray(parsed)) existing = parsed
       } catch {}
     }
-    existing.push(record)
+    const { _localResumeBuffer, ...cleanRecord } = record || {}
+    existing.push(cleanRecord)
     fs.writeFileSync(filePath, JSON.stringify(existing, null, 2))
-
-    if (record._localResumeBuffer && record.resumeFile?.filename) {
-      const resumesDir = path.join(privateDir, 'resumes')
-      if (!fs.existsSync(resumesDir)) fs.mkdirSync(resumesDir, { recursive: true })
-      fs.writeFileSync(path.join(resumesDir, record.resumeFile.filename), record._localResumeBuffer)
-    }
     return true
   } catch {
     return false
@@ -234,6 +241,7 @@ export default async function handler(req, res) {
         const resp = await fetch(googleScriptUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(8000),
           body: JSON.stringify({
             ...applicationRecord,
             clientIpToken: undefined
@@ -245,11 +253,12 @@ export default async function handler(req, res) {
       }
     }
 
-    if (!process.env.VERCEL) {
-      const savedLocal = saveLocalApplicationFallback({
-        ...applicationRecord,
-        _localResumeBuffer: resumeMetadata?.storage === 'local_private' ? fileBuffer : null
-      })
+    if (resumeMetadata?.storage === 'local_private' && fileBuffer) {
+      saveLocalResumeFile(resumeMetadata.filename, fileBuffer)
+    }
+
+    if (!persisted && !process.env.VERCEL) {
+      const savedLocal = saveLocalApplicationFallback(applicationRecord)
       if (savedLocal) persisted = true
     }
 

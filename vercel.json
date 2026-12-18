@@ -20,6 +20,30 @@
       "destination": "/api/newsletter"
     },
     {
+      "source": "/api/applications",
+      "destination": "/api/admin?action=applications"
+    },
+    {
+      "source": "/api/admin/login",
+      "destination": "/api/admin?action=login"
+    },
+    {
+      "source": "/api/admin/logout",
+      "destination": "/api/admin?action=logout"
+    },
+    {
+      "source": "/api/admin/reviews",
+      "destination": "/api/admin?action=reviews"
+    },
+    {
+      "source": "/api/admin/resumes/:filename",
+      "destination": "/api/admin?action=resume&filename=:filename"
+    },
+    {
+      "source": "/api/admin/(.*)",
+      "destination": "/api/admin?action=$1"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },

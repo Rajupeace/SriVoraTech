@@ -16,10 +16,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '20'
           cache: 'npm'
@@ -38,3 +38,14 @@ jobs:
 
       - name: Run unit & release-gate audit scripts
         run: npm test && npm run audit:release
+
+  docker-build:
+    name: Docker Image Build Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Build production Docker image
+        run: docker build -t srivoratech-app:ci .

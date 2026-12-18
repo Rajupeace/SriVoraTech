@@ -1,9 +1,9 @@
 import crypto from 'crypto'
-import { connectToDatabase } from './mongodb.js'
-import { checkRateLimit, hashClientIp } from './ratelimit.js'
-import { applyCors, applySecurityHeaders, redactRef } from './security.js'
-import { newsletterSchema } from './schemas.js'
-import { logger } from './logger.js'
+import { connectToDatabase } from './_lib/mongodb.js'
+import { checkRateLimit, hashClientIp } from './_lib/ratelimit.js'
+import { applyCors, applySecurityHeaders, redactRef } from './_lib/security.js'
+import { newsletterSchema } from './_lib/schemas.js'
+import { logger } from './_lib/logger.js'
 
 export default async function handler(req, res) {
   applySecurityHeaders(req, res)

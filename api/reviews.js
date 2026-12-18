@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
-import { connectToDatabase } from './mongodb.js'
-import { checkRateLimit } from './ratelimit.js'
+import { connectToDatabase } from './_lib/mongodb.js'
+import { checkRateLimit } from './_lib/ratelimit.js'
 import {
   applyCors,
   applySecurityHeaders,
@@ -11,9 +11,9 @@ import {
   requireRole,
   sanitizeText,
   verifyAdminCredentials
-} from './security.js'
-import { adminLoginSchema, reviewEditSchema, reviewSubmitSchema } from './schemas.js'
-import { logger } from './logger.js'
+} from './_lib/security.js'
+import { adminLoginSchema, reviewEditSchema, reviewSubmitSchema } from './_lib/schemas.js'
+import { logger } from './_lib/logger.js'
 
 const DEFAULT_REVIEWS = []
 
