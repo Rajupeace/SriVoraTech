@@ -68,7 +68,6 @@ export default function HTMLSitemap({ onNavigate }) {
         { name: 'Client Portal & Milestone Tracker', path: '/client-portal' },
         { name: 'Technical Engineering Blog', path: '/blog' },
         { name: 'Contact Us', path: '/#contact' },
-        { name: 'SEO Audit Dashboard', path: '/seo-dashboard' },
         { name: 'Request a Discovery Call', path: '/#contact' },
         { name: 'Engineering Direct Support', path: '/client-portal' }
       ]
@@ -79,6 +78,7 @@ export default function HTMLSitemap({ onNavigate }) {
       links: [
         { name: 'Privacy Policy', path: '/privacy' },
         { name: 'Terms of Service', path: '/terms' },
+        { name: 'Data Deletion Instructions', path: '/data-deletion' },
         { name: 'XML Sitemap Index (sitemap.xml)', path: '/sitemap.xml', external: true },
         { name: 'Robots.txt Directives', path: '/robots.txt', external: true },
         { name: 'LLMs Summary (llms.txt)', path: '/llms.txt', external: true },

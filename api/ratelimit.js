@@ -30,11 +30,17 @@ const devSessionSalt = crypto.randomBytes(32).toString('hex')
 export function getIpHashSalt(isProd = false) {
   const salt = process.env.IP_HASH_SALT
 
-  if (salt && salt.length >= 16) {
+  if (salt && salt.length >= 32) {
     return salt
   }
 
-  // Non-production or unconfigured production fallback (session-isolated random salt)
+  if (isProd) {
+    throw new Error(
+      'SECURITY_ERROR: Production requires a strong IP_HASH_SALT environment variable (minimum 32 characters).'
+    )
+  }
+
+  // Non-production fallback (session-isolated random salt)
   return devSessionSalt
 }
 
@@ -189,7 +195,15 @@ export async function checkRateLimit(clientIp, options = {}) {
         }
       }
     } catch (redisErr) {
-      // Log Redis failure but fall back to memory to keep the form working
+      if (isProd) {
+        return {
+          allowed: false,
+          serviceUnavailable: true,
+          provider: 'redis',
+          error: redisErr?.message || 'Redis rate limit store unavailable.'
+        }
+      }
+      // Log Redis failure in non-production and fall back to memory to keep local dev working
       console.warn('[Rate Limit] Redis communication failed, falling back to memory:', redisErr.message)
     }
   }

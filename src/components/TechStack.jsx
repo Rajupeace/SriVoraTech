@@ -80,6 +80,23 @@ const DockerLogo = ({ size = 24 }) => (
   </svg>
 )
 
+const KubernetesLogo = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <path d="M16 2L28 8.5V22.5L16 29L4 22.5V8.5L16 2Z" fill="#326CE5"/>
+    <circle cx="16" cy="15.5" r="5" stroke="#ffffff" strokeWidth="1.8"/>
+    <path d="M16 7V11M16 20V24M8.5 11.2L12 13.2M20 17.8L23.5 19.8M23.5 11.2L20 13.2M12 17.8L8.5 19.8" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round"/>
+  </svg>
+)
+
+const TerraformLogo = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <path d="M11 5L19 9.5V18.5L11 14V5Z" fill="#7B42BC"/>
+    <path d="M20 10L28 5.5V14.5L20 19V10Z" fill="#5C4EE5"/>
+    <path d="M11 15.5L19 20V29L11 24.5V15.5Z" fill="#7B42BC"/>
+    <path d="M2 10L10 14.5V23.5L2 19V10Z" fill="#5C4EE5"/>
+  </svg>
+)
+
 const AILogo = ({ size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <path d="M12 2L14.4 7.6L20 10L14.4 12.4L12 18L9.6 12.4L4 10L9.6 7.6L12 2Z" fill="url(#ai-grad)"/>
@@ -258,6 +275,28 @@ const technologies = [
     tier: 'DevOps Automation',
     useCase: 'Continuous Delivery & Automated Testing',
     tags: ['Automated Testing', 'Docker Builds', 'Zero-Downtime'],
+  },
+  {
+    id: 'kubernetes',
+    name: 'Kubernetes (EKS / GKE)',
+    category: 'cloud',
+    desc: 'Managed container orchestration with rolling zero-downtime deployments, autoscaling pods, and health probes.',
+    Logo: KubernetesLogo,
+    color: '#326CE5',
+    tier: 'Container Orchestration',
+    useCase: 'Multi-Replica Services & Auto-Scaling',
+    tags: ['Kubernetes', 'Helm Charts', 'Horizontal Autoscaling'],
+  },
+  {
+    id: 'terraform',
+    name: 'Terraform (IaC)',
+    category: 'cloud',
+    desc: 'Declarative Infrastructure as Code for repeatable AWS VPCs, databases, R2 buckets, and DNS setup.',
+    Logo: TerraformLogo,
+    color: '#7B42BC',
+    tier: 'Infrastructure as Code',
+    useCase: 'Reproducible Staging & Production Infra',
+    tags: ['Terraform', 'IaC Modules', 'Remote State'],
   },
 
   // AI & Data

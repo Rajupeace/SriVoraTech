@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import SEO from './SEO'
+import { checkAdminSession } from '../services/ratingsService'
 import './SEODashboard.css'
-import { ShieldCheck, AlertTriangle, CheckCircle, RefreshCw, Zap, Search, Link, Image as ImageIcon, FileText, Globe, Check, Info } from 'lucide-react'
+import { ShieldCheck, AlertTriangle, CheckCircle, RefreshCw, Zap, Search, Link, Image as ImageIcon, FileText, Globe, Check, Info, Lock } from 'lucide-react'
 
-export default function SEODashboard() {
+export default function SEODashboard({ onNavigate }) {
+  const [authState, setAuthState] = useState('checking') // 'checking' | 'authorized' | 'unauthorized'
   const [loading, setLoading] = useState(false)
   const [lastAuditTime, setLastAuditTime] = useState(new Date().toLocaleTimeString())
   const [altAudit, setAltAudit] = useState({ totalImages: 0, missingAlt: 0, details: [] })
@@ -11,8 +13,21 @@ export default function SEODashboard() {
   const [schemaAudit, setSchemaAudit] = useState({ validCount: 0, schemas: [] })
 
   useEffect(() => {
-    runAudit()
-  }, [])
+    let active = true
+    checkAdminSession().then((session) => {
+      if (!active) return
+      if (session?.authenticated) {
+        setAuthState('authorized')
+        runAudit()
+      } else {
+        setAuthState('unauthorized')
+        if (onNavigate) {
+          onNavigate('/client-portal')
+        }
+      }
+    })
+    return () => { active = false }
+  }, [onNavigate])
 
   const runAudit = () => {
     setLoading(true)
@@ -61,6 +76,28 @@ export default function SEODashboard() {
   const imageScore = altAudit.totalImages > 0 ? Math.round(((altAudit.totalImages - altAudit.missingAlt) / altAudit.totalImages) * 100) : 100
   const overallCompliance = Math.round((imageScore + (schemaAudit.validCount > 0 ? 100 : 80)) / 2)
 
+  if (authState !== 'authorized') {
+    return (
+      <div className="seo-dashboard-container">
+        <SEO
+          pathname="/seo-dashboard"
+          title="Restricted Diagnostics | SriVoraTech"
+          description="Administrator authentication required."
+          noindex={true}
+        />
+        <div className="seo-auth-guard">
+          <Lock size={24} style={{ color: '#0067f4' }} aria-hidden="true" />
+          <h1>Administrator Access Required</h1>
+          <p>
+            {authState === 'checking'
+              ? 'Verifying administrator session...'
+              : 'Redirecting unauthorized session away from internal diagnostics.'}
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="seo-dashboard-container">
       <SEO
@@ -72,10 +109,10 @@ export default function SEODashboard() {
 
       <div className="seo-dashboard-header">
         <div>
-          <div className="seo-badge" style={{ background: 'rgba(0, 103, 244, 0.1)', color: '#0067f4' }}>
-            <Zap size={14} /> Internal Diagnostics Tool
+          <div className="seo-badge">
+            <Zap size={14} aria-hidden="true" /> Internal Diagnostics Tool
           </div>
-          <h2>Technical Architecture &amp; DOM Audit Console</h2>
+          <h1>Technical Architecture &amp; DOM Audit Console</h1>
           <p>Real-time inspector for page metadata, image attributes, link structure, and Schema.org markup.</p>
         </div>
         <button className="btn-refresh-audit" onClick={runAudit} disabled={loading}>

@@ -78,6 +78,55 @@ export const BLOG_POSTS = [
       <h2>Introduction</h2>
       <p>As startups scale, rigid third-party software leads to operational bottlenecks. Custom ERP and CRM solutions provide complete data ownership and custom workflow automation.</p>
     `
+  },
+  {
+    id: 'terraform-kubernetes-gitops',
+    slug: 'terraform-kubernetes-gitops',
+    title: 'Cloud & DevOps Blueprint: Multi-Environment Terraform & Kubernetes Automation',
+    excerpt: 'How SriVoraTech eliminates staging drift using modular Terraform infrastructure, non-root containers, and automated rollback gates.',
+    category: 'Cloud & DevOps',
+    tags: ['Terraform', 'Kubernetes', 'AWS', 'DevOps'],
+    bannerGradient: 'linear-gradient(135deg, #064e3b 0%, #0f172a 100%)',
+    bannerIcon: Server,
+    bannerAccent: '#34d399',
+    author: 'Garapati Sai Manindra',
+    authorRole: 'Chief Technology Officer (CTO)',
+    authorImage: saiPhoto,
+    readTime: '7 min read',
+    date: 'August 12, 2026',
+    content: `
+      <h2>Why Declarative Infrastructure Matters</h2>
+      <p>Manual cloud console clicks create fragile environments where staging silently diverges from production. Defining VPCs, object buckets, and Kubernetes node pools in versioned Terraform modules guarantees repeatable provisioning across regions.</p>
+
+      <h2>1. Container Hardening & Least Privilege</h2>
+      <p>Every backend service runs inside a multi-stage Node 20 Alpine image under a non-root user, exposing strict health endpoints (<code>/api/health</code>) so orchestrators detect degraded MongoDB or Redis connectivity automatically.</p>
+
+      <h2>2. Zero-Downtime Rolling Releases</h2>
+      <p>Combined with GitHub Actions security audits and post-deploy smoke checks, Kubernetes readiness probes verify traffic safety before shifting ingress routes.</p>
+    `
+  },
+  {
+    id: 'nodejs-react-docker-cicd',
+    slug: 'nodejs-react-docker-cicd',
+    title: 'Production CI/CD for Full-Stack React & Express Apps: Headers, Zod & Health Probes',
+    excerpt: 'A practical DevOps checklist covering CSP enforcement, Pino structured logs, Redis rate-limiting, and automated CI verification.',
+    category: 'Cloud & DevOps',
+    tags: ['CI/CD', 'Docker', 'GitHub Actions', 'Security'],
+    bannerGradient: 'linear-gradient(135deg, #1e3a8a 0%, #090d16 100%)',
+    bannerIcon: Globe,
+    bannerAccent: '#60a5fa',
+    author: 'Badisa Srikanth',
+    authorRole: 'Founder & CEO, SriVoraTech',
+    authorImage: srikanthPhoto,
+    readTime: '6 min read',
+    date: 'August 18, 2026',
+    content: `
+      <h2>Closing the Gap Between Build and Runtime</h2>
+      <p>Passing a Vite build alone does not guarantee production safety. Modern full-stack CI pipelines validate schema contracts with Zod, run static secret scans, enforce CSP headers, and verify live endpoints immediately after deployment.</p>
+
+      <h2>Key Production Controls</h2>
+      <p>By wiring structured Pino logging with field redaction, Redis-backed rate limits, and isolated S3/R2 object storage for user uploads, teams achieve audit-ready reliability across both containerized and serverless targets.</p>
+    `
   }
 ]
 
@@ -85,7 +134,7 @@ export default function BlogHub({ onSelectPost, onNavigate }) {
   const [activeCategory, setActiveCategory] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
 
-  const categories = ['All', 'Web Development', 'AI & Automation', 'Software Engineering']
+  const categories = ['All', 'Web Development', 'AI & Automation', 'Software Engineering', 'Cloud & DevOps']
 
   const filteredPosts = BLOG_POSTS.filter(post => {
     const matchesCat = activeCategory === 'All' || post.category === activeCategory

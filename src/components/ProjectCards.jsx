@@ -36,7 +36,7 @@ const projects = [
     id: 3,
     name: 'ShopSphere Commerce',
     category: 'E-Commerce Platform',
-    releaseType: 'Live Product',
+    releaseType: 'Interactive Demo',
     desc: 'A modern e-commerce platform featuring secure payments, inventory management, order tracking, analytics, customer accounts, discount management, and an intuitive admin dashboard.',
     techs: ['Next.js', 'Node.js', 'MongoDB', 'Stripe / Razorpay', 'Cloudinary'],
     color: '#10b981',

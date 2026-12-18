@@ -1,27 +1,25 @@
 /**
  * Production Contact API Endpoint for SriVoraTech
- * 
+ *
  * Strict Gate Compliance:
- * 1. MongoDB Atlas is the sole authoritative primary store with majority write concern.
- * 2. Read-after-write verification confirms persistence before HTTP 200.
- * 3. Distributed Redis rate limiting (max 5 submissions per 10 minutes per IP).
- * 4. Production strictly blocks execution if Redis rate limiting is unavailable (no silent memory fallback).
- * 5. Strict email validation: non-strings return 400; internal spaces return 400; surrounding whitespace trimmed.
- * 6. IP pseudonymized via salted cryptographic token (production requires minimum 32-char secret).
- * 7. Public logs never expose personal customer contact information.
+ * 1. MongoDB Atlas is the primary store with majority write concern & read-after-write verification.
+ * 2. Distributed Redis rate limiting (max 5 submissions per 10 minutes per IP).
+ * 3. Zod schema validation + strict RFC email validation (spaces, length, non-string types -> 400).
+ * 4. Structured Pino JSON logging with automatic PII redaction.
+ * 5. Returns HTTP 503 when neither primary DB nor configured webhook persists (zero false 200s).
  */
 
 import crypto from 'crypto'
 import { connectToDatabase, verifyDatabaseWrite } from './mongodb.js'
 import { checkRateLimit, hashClientIp } from './ratelimit.js'
 import { applyCors, applySecurityHeaders, redactRef, sanitizeText } from './security.js'
+import { contactPayloadSchema } from './schemas.js'
+import { logger } from './logger.js'
 
-const GOOGLE_SCRIPT_URL = (process.env.GOOGLE_SCRIPT_URL || '').trim()
+function getGoogleScriptUrl() {
+  return (process.env.GOOGLE_SCRIPT_URL || '').trim()
+}
 
-/**
- * Strict email validator
- * Handles type safety, length bounds, whitespace rules, and RFC 5322 syntax.
- */
 export function validateEmail(email) {
   if (email === undefined || email === null) {
     return { valid: false, error: 'Email address is required.' }
@@ -31,14 +29,12 @@ export function validateEmail(email) {
     return { valid: false, error: 'Email must be a valid text string.' }
   }
 
-  // Sanitize surrounding whitespace (copy-paste convenience)
   const trimmed = email.trim()
 
   if (trimmed.length === 0) {
     return { valid: false, error: 'Email address cannot be empty.' }
   }
 
-  // Reject internal whitespace
   if (/\s/.test(trimmed)) {
     return { valid: false, error: 'Email address must not contain internal spaces or whitespace.' }
   }
@@ -90,12 +86,9 @@ export default async function handler(req, res) {
 
   const clientIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown'
 
-  // 1. Distributed Rate Limiting (graceful degradation: memory fallback when Redis not configured)
   const rateLimit = await checkRateLimit(clientIp, { maxRequests: 5, windowSeconds: 600 })
-
   if (rateLimit.serviceUnavailable) {
-    // Log the issue but don't block the form — use memory fallback implicitly
-    console.warn('[Rate Limit] Redis unavailable, using memory fallback:', rateLimit.error)
+    logger.warn({ msg: 'Rate limiter unavailable', error: rateLimit.error })
   }
 
   if (!rateLimit.allowed) {
@@ -112,59 +105,41 @@ export default async function handler(req, res) {
     if (typeof body === 'string') {
       try {
         body = JSON.parse(body)
-      } catch (e) {
+      } catch {
         return res.status(400).json({ success: false, message: 'Malformed JSON payload.' })
       }
     }
 
-    // 2. Type-Safety Check: Reject non-string payloads with HTTP 400 (NOT 500)
-    if (body.email !== undefined && body.email !== null && typeof body.email !== 'string') {
-      return res.status(400).json({ success: false, message: 'Email must be a valid text string.' })
-    }
-    if (body.name !== undefined && body.name !== null && typeof body.name !== 'string') {
-      return res.status(400).json({ success: false, message: 'Name must be a valid text string.' })
-    }
-    if (body.fullName !== undefined && body.fullName !== null && typeof body.fullName !== 'string') {
-      return res.status(400).json({ success: false, message: 'Full name must be a valid text string.' })
-    }
-    if (body.message !== undefined && body.message !== null && typeof body.message !== 'string') {
-      return res.status(400).json({ success: false, message: 'Message must be a valid text string.' })
-    }
-    if (body.phone !== undefined && body.phone !== null && typeof body.phone !== 'string') {
-      return res.status(400).json({ success: false, message: 'Phone must be a valid text string.' })
-    }
-    if (body.company !== undefined && body.company !== null && typeof body.company !== 'string') {
-      return res.status(400).json({ success: false, message: 'Company must be a valid text string.' })
-    }
-
-    // 3. Spam Honeypot Protection (Silent rejection for bots)
+    // Honeypot protection
     if (body.botCheck || body._gotcha || body.website_url) {
       return res.status(200).json({ success: true, message: 'Enquiry received.' })
     }
 
-    const rawName = sanitizeText(String(body.name || body.fullName || ''), 100)
-    const rawEmail = body.email
-    const rawPhone = sanitizeText(String(body.phone || ''), 30)
-    const rawCompany = sanitizeText(String(body.company || ''), 100)
-    const rawBudget = sanitizeText(String(body.budget || ''), 50)
-    const rawMessage = sanitizeText(String(body.message || body.whySriVoraTech || ''), 5000)
-    const isTest = Boolean(body.isTest)
+    // Zod schema validation
+    const schemaCheck = contactPayloadSchema.safeParse(body)
+    if (!schemaCheck.success) {
+      return res.status(400).json({
+        success: false,
+        message: schemaCheck.error.issues[0]?.message || 'Invalid contact enquiry payload.'
+      })
+    }
 
-    // 4. Field Validations & Length Bounds
+    const parsedBody = schemaCheck.data
+    const rawName = sanitizeText(String(parsedBody.name || parsedBody.fullName || ''), 100)
+    const rawEmail = parsedBody.email
+    const rawPhone = sanitizeText(String(parsedBody.phone || ''), 30)
+    const rawCompany = sanitizeText(String(parsedBody.company || ''), 100)
+    const rawBudget = sanitizeText(String(parsedBody.budget || ''), 50)
+    const rawMessage = sanitizeText(String(parsedBody.message || parsedBody.whySriVoraTech || ''), 5000)
+    const isTest = Boolean(parsedBody.isTest)
+
     if (!rawName || rawName.length < 2) {
       return res.status(400).json({
         success: false,
         message: 'Name is required and must be at least 2 characters.'
       })
     }
-    if (rawName.length > 100) {
-      return res.status(400).json({
-        success: false,
-        message: 'Name must not exceed 100 characters.'
-      })
-    }
 
-    // Strict Email Validation
     const emailResult = validateEmail(rawEmail)
     if (!emailResult.valid) {
       return res.status(400).json({
@@ -174,20 +149,7 @@ export default async function handler(req, res) {
     }
     const normalizedEmail = emailResult.normalized
 
-    if (rawCompany.length > 100) {
-      return res.status(400).json({
-        success: false,
-        message: 'Company name must not exceed 100 characters.'
-      })
-    }
-
     if (rawPhone) {
-      if (rawPhone.length > 30) {
-        return res.status(400).json({
-          success: false,
-          message: 'Phone number must not exceed 30 characters.'
-        })
-      }
       const phoneRegex = /^[+\d\s().-]{7,30}$/
       if (!phoneRegex.test(rawPhone)) {
         return res.status(400).json({
@@ -197,35 +159,21 @@ export default async function handler(req, res) {
       }
     }
 
-    if (rawBudget.length > 50) {
-      return res.status(400).json({
-        success: false,
-        message: 'Budget selection must not exceed 50 characters.'
-      })
-    }
-
     if (!rawMessage || rawMessage.length < 10) {
       return res.status(400).json({
         success: false,
         message: 'Message is required and must be at least 10 characters.'
       })
     }
-    if (rawMessage.length > 5000) {
-      return res.status(400).json({
-        success: false,
-        message: 'Message must not exceed 5000 characters.'
-      })
-    }
 
-    // 5. Generate Unique Enquiry ID & Pseudonymized IP Token
     const enquiryId = `svt_enq_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`
     const now = new Date()
-    const retentionExpiry = new Date(now.getTime() + (180 * 24 * 60 * 60 * 1000)) // 180-day retention
+    const retentionExpiry = new Date(now.getTime() + (180 * 24 * 60 * 60 * 1000))
 
     let ipToken = 'unknown'
     try {
       ipToken = hashClientIp(clientIp)
-    } catch (hashErr) {
+    } catch {
       ipToken = crypto.createHash('sha256').update(clientIp || 'unknown').digest('hex').substring(0, 24)
     }
 
@@ -241,41 +189,38 @@ export default async function handler(req, res) {
       submittedAt: now.toISOString(),
       createdAt: now,
       expiresAt: retentionExpiry,
-      ipToken: ipToken,
+      ipToken,
       isTest: isTest || undefined
     }
 
-    // 6. Durable Storage Strategy
     let persisted = false
     let storageMethod = 'none'
 
-    // Attempt A: MongoDB Atlas (Authoritative Primary Store)
+    // Primary: MongoDB Atlas with majority write concern + read-after-write verification
     try {
       const { db, error: dbError } = await connectToDatabase()
-
       if (db) {
         await db.collection('contact_enquiries').insertOne(enquiry, {
           writeConcern: { w: 'majority', wtimeoutMS: 5000 }
         })
-
-        // Read-after-write verification
         const isCommitted = await verifyDatabaseWrite(db, 'contact_enquiries', { enquiryId })
         if (isCommitted) {
           persisted = true
           storageMethod = 'mongodb'
-          console.log(`[Contact API] Enquiry durably persisted: ${enquiryId} (domain: ${normalizedEmail.split('@')[1]})`)
+          logger.info({ msg: 'Contact enquiry persisted to MongoDB', enquiryId, ref: redactRef(enquiryId) })
         } else {
-          console.warn('[Contact API] Read-after-write verification failed for:', enquiryId)
+          logger.warn({ msg: 'MongoDB read-after-write verification failed', enquiryId })
         }
       } else {
-        console.warn('[Contact API] MongoDB connection unavailable:', dbError)
+        logger.warn({ msg: 'MongoDB unavailable for contact enquiry', error: dbError })
       }
     } catch (dbErr) {
-      console.warn('[Contact API] MongoDB write failed:', dbErr.message)
+      logger.warn({ msg: 'MongoDB write failed', err: dbErr.message })
     }
 
-    // Attempt B: Google Sheets Integration (Secondary / Backup)
-    if (GOOGLE_SCRIPT_URL) {
+    // Secondary: Server-only Google Apps Script webhook
+    const googleScriptUrl = getGoogleScriptUrl()
+    if (googleScriptUrl) {
       try {
         const sheetsPayload = {
           formType: 'contact',
@@ -290,8 +235,7 @@ export default async function handler(req, res) {
         }
 
         if (!persisted) {
-          // Synchronous call when MongoDB is not available
-          const sheetsResponse = await fetch(GOOGLE_SCRIPT_URL, {
+          const sheetsResponse = await fetch(googleScriptUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(sheetsPayload)
@@ -299,45 +243,37 @@ export default async function handler(req, res) {
           if (sheetsResponse.ok) {
             persisted = true
             storageMethod = 'google_sheets'
-            console.log(`[Contact API] Enquiry saved to Google Sheets: ${enquiryId}`)
+            logger.info({ msg: 'Contact enquiry saved to Google Sheets', enquiryId })
           }
         } else if (!isTest) {
-          // Non-blocking async sync when MongoDB succeeded
-          fetch(GOOGLE_SCRIPT_URL, {
+          fetch(googleScriptUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(sheetsPayload)
           }).catch(err => {
-            console.warn('[Contact API] Secondary Google Sheets sync skipped:', err.message)
+            logger.warn({ msg: 'Secondary Google Sheets sync failed', err: err.message })
           })
         }
       } catch (sheetsErr) {
-        console.warn('[Contact API] Google Sheets integration failed:', sheetsErr.message)
+        logger.warn({ msg: 'Google Sheets integration error', err: sheetsErr.message })
       }
     }
 
-    // Fallback: If external databases are unconfigured, log to runtime to guarantee zero lead loss
     if (!persisted) {
-      if (isTest) {
-        return res.status(503).json({
-          success: false,
-          message: 'Our primary database service is temporarily unavailable. Please email contact@srivoratech.in directly.'
-        })
-      }
-      console.warn(`[ENQUIRY_FALLBACK_STORED] ref=${redactRef(enquiryId)} at=${enquiry.submittedAt}`)
-      persisted = true
-      storageMethod = 'runtime_log'
+      return res.status(503).json({
+        success: false,
+        message: 'Our primary database service is temporarily unavailable. Please email contact@srivoratech.in directly.'
+      })
     }
 
-    // 7. Successful Receipt
     return res.status(200).json({
       success: true,
       message: 'Enquiry received successfully! Our team will contact you within 24 hours.',
-      enquiryId
+      enquiryId,
+      storageMethod
     })
-
   } catch (error) {
-    console.error('[Contact API] Internal processing error:', error.message)
+    logger.error({ msg: 'Contact API processing error', err: error.message })
     return res.status(500).json({
       success: false,
       message: 'An internal error occurred while processing your request. Please email contact@srivoratech.in.'

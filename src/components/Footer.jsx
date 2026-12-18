@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
-import { Mail, Phone, MapPin, Send, ArrowRight, Shield, FileText, Scale, ExternalLink, CheckCircle2, Sparkles, Linkedin, Info } from 'lucide-react'
+import { Mail, Phone, MapPin, Shield, FileText, Linkedin, CheckCircle2, AlertCircle, Send } from 'lucide-react'
 import { COMPANY_CONFIG } from '../config/company'
 import { jumpToSection } from '../utils/scrollToAnchor'
 import './Footer.css'
@@ -8,6 +8,7 @@ import './Footer.css'
 const footerLinks = [
   { name: 'About Us', href: '/about', isRoute: true },
   { name: 'Services', href: '/services', isRoute: true },
+  { name: 'Cloud & DevOps', href: '/services/cloud-services', isRoute: true },
   { name: 'Signature Products', href: '/#our-works', isRoute: false },
   { name: 'Case Studies', href: '/case-studies', isRoute: true },
   { name: 'Tech Stack', href: '/#tech-stack', isRoute: false },
@@ -23,6 +24,40 @@ const footerLinks = [
 export default function Footer({ onNavigate, onOpenIntro }) {
   const [ref, isVisible] = useScrollAnimation()
   const [activeLegal, setActiveLegal] = useState(null)
+
+  // Live API Health Status Pill
+  const [systemStatus, setSystemStatus] = useState('checking') // 'checking' | 'operational' | 'degraded'
+  const statusPageUrl = (import.meta.env.VITE_STATUS_PAGE_URL || '').trim()
+
+  // Newsletter subscription state
+  const [digestEmail, setDigestEmail] = useState('')
+  const [digestSubmitting, setDigestSubmitting] = useState(false)
+  const [digestMessage, setDigestMessage] = useState({ type: '', text: '' })
+
+  useEffect(() => {
+    let active = true
+    const checkHealth = async () => {
+      try {
+        const res = await fetch('/api/health', { cache: 'no-store' })
+        const data = await res.json().catch(() => null)
+        if (!active) return
+        if (res.ok && data?.status === 'ok') {
+          setSystemStatus('operational')
+        } else {
+          setSystemStatus('degraded')
+        }
+      } catch {
+        if (active) setSystemStatus('degraded')
+      }
+    }
+
+    checkHealth()
+    const timer = setInterval(checkHealth, 60000)
+    return () => {
+      active = false
+      clearInterval(timer)
+    }
+  }, [])
 
   const handleLinkClick = (e, link) => {
     if (link.isRoute) {
@@ -49,6 +84,38 @@ export default function Footer({ onNavigate, onOpenIntro }) {
   const toggleLegal = (section) => {
     setActiveLegal(activeLegal === section ? null : section)
   }
+
+  const handleDigestSubmit = async (e) => {
+    e.preventDefault()
+    const clean = digestEmail.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) {
+      setDigestMessage({ type: 'error', text: 'Please enter a valid email address.' })
+      return
+    }
+    setDigestSubmitting(true)
+    setDigestMessage({ type: '', text: '' })
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: clean })
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data?.success) {
+        setDigestMessage({ type: 'error', text: data?.message || 'Unable to subscribe right now.' })
+      } else {
+        setDigestEmail('')
+        setDigestMessage({ type: 'success', text: data.message || 'Subscribed to engineering updates.' })
+      }
+    } catch {
+      setDigestMessage({ type: 'error', text: 'Network error. Please try again later.' })
+    } finally {
+      setDigestSubmitting(false)
+    }
+  }
+
+  const isDegraded = systemStatus === 'degraded'
+  const statusLabel = isDegraded ? 'Degraded Performance' : 'All Systems Operational'
 
   return (
     <footer ref={ref} className={`footer animate-on-scroll ${isVisible ? 'visible' : ''}`}>
@@ -87,7 +154,7 @@ export default function Footer({ onNavigate, onOpenIntro }) {
           <h4 className="footer-heading">Quick Navigation</h4>
           <div className="footer-nav-grid">
             <div className="footer-nav-col">
-              {footerLinks.slice(0, 6).map((link) => (
+              {footerLinks.slice(0, 7).map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
@@ -99,7 +166,7 @@ export default function Footer({ onNavigate, onOpenIntro }) {
               ))}
             </div>
             <div className="footer-nav-col">
-              {footerLinks.slice(6).map((link) => (
+              {footerLinks.slice(7).map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
@@ -113,22 +180,48 @@ export default function Footer({ onNavigate, onOpenIntro }) {
           </div>
         </div>
 
-        {/* Column 3: Newsletter (Honest Status - Coming Soon) */}
+        {/* Column 3: Engineering Digest Newsletter */}
         <div className="footer-col footer-newsletter">
           <h4 className="footer-heading">Engineering Digest</h4>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 10px', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.25)', borderRadius: '999px', color: '#38bdf8', fontSize: '11px', fontWeight: '700', marginBottom: '10px' }}>
-            <Sparkles size={11} /> Publication Launching Q4 2026
-          </div>
           <p className="footer-newsletter-desc">
-            We are preparing our quarterly technical publication covering cloud architecture teardowns, distributed systems, and applied AI workflows.
+            Subscribe for quarterly architecture notes on distributed systems, Cloud &amp; DevOps, and applied AI workflows.
           </p>
-          <div style={{ marginTop: '12px' }}>
+
+          <form onSubmit={handleDigestSubmit} className="footer-digest-form" noValidate>
+            <input
+              type="email"
+              required
+              value={digestEmail}
+              onChange={(e) => setDigestEmail(e.target.value)}
+              placeholder="you@company.com"
+              aria-label="Email address for Engineering Digest"
+              className="footer-digest-input"
+            />
+            <button
+              type="submit"
+              disabled={digestSubmitting}
+              className="footer-digest-btn"
+              aria-label="Subscribe to Engineering Digest"
+            >
+              <Send size={14} aria-hidden="true" />
+              <span>{digestSubmitting ? 'Saving...' : 'Subscribe'}</span>
+            </button>
+          </form>
+
+          {digestMessage.text && (
+            <div className={`footer-digest-status ${digestMessage.type}`} role="status">
+              {digestMessage.type === 'success' ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
+              <span>{digestMessage.text}</span>
+            </div>
+          )}
+
+          <div style={{ marginTop: '14px' }}>
             <a
               href={COMPANY_CONFIG.social.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-secondary-light"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 16px', fontSize: '13px' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 16px', fontSize: '13px', minHeight: '38px' }}
             >
               <Linkedin size={15} /> Follow Us on LinkedIn
             </a>
@@ -138,7 +231,6 @@ export default function Footer({ onNavigate, onOpenIntro }) {
 
       {/* ── Legal Sections ── */}
       <div className="footer-legal-sections container">
-        {/* Security Summary */}
         <div className={`legal-accordion ${activeLegal === 'security' ? 'open' : ''}`}>
           <button className="legal-accordion-btn" onClick={() => toggleLegal('security')}>
             <span className="legal-icon-label">
@@ -150,16 +242,15 @@ export default function Footer({ onNavigate, onOpenIntro }) {
             <div className="legal-content">
               <p>At SriVoraTech, security is integrated into every stage of our software development lifecycle.</p>
               <ul className="legal-list">
-                <li>OWASP Security Guidelines &amp; Input Validation</li>
-                <li>Role-Based Access Control (RBAC) via Secure JWT</li>
-                <li>Data Protection in Transit via TLS / HTTPS</li>
-                <li>Secure Secrets Management &amp; Sanitized Environment Variables</li>
+                <li>OWASP Security Guidelines &amp; Strict Schema Validation</li>
+                <li>Role-Based Access Control (RBAC) with HttpOnly Session Cookies &amp; CSRF Protection</li>
+                <li>Data Protection in Transit via TLS / HTTPS &amp; HSTS Preload</li>
+                <li>Isolated Secrets Management &amp; Server-Side S3/R2 Resume Storage</li>
               </ul>
             </div>
           )}
         </div>
 
-        {/* Intellectual Property */}
         <div className={`legal-accordion ${activeLegal === 'ip' ? 'open' : ''}`}>
           <button className="legal-accordion-btn" onClick={() => toggleLegal('ip')}>
             <span className="legal-icon-label">
@@ -177,9 +268,33 @@ export default function Footer({ onNavigate, onOpenIntro }) {
 
       {/* ── Footer Bottom Row ── */}
       <div className="footer-bottom container">
-        <div className="footer-copyright">
-          © {COMPANY_CONFIG.copyrightYear} {COMPANY_CONFIG.legalName}. All rights reserved.
+        <div className="footer-copyright-wrap">
+          <div className="footer-copyright">
+            © {COMPANY_CONFIG.copyrightYear} {COMPANY_CONFIG.legalName}. All rights reserved.
+          </div>
+
+          {statusPageUrl ? (
+            <a
+              href={statusPageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`footer-status-pill ${isDegraded ? 'degraded' : 'operational'}`}
+              aria-label={`System status: ${statusLabel}`}
+            >
+              <span className="status-pill-dot" aria-hidden="true" />
+              <span>{statusLabel}</span>
+            </a>
+          ) : (
+            <span
+              className={`footer-status-pill ${isDegraded ? 'degraded' : 'operational'}`}
+              aria-label={`System status: ${statusLabel}`}
+            >
+              <span className="status-pill-dot" aria-hidden="true" />
+              <span>{statusLabel}</span>
+            </span>
+          )}
         </div>
+
         <div className="footer-bottom-links">
           {onOpenIntro && (
             <>
@@ -192,6 +307,8 @@ export default function Footer({ onNavigate, onOpenIntro }) {
           <a href="/privacy" onClick={(e) => handleLinkClick(e, { href: '/privacy', isRoute: true })}>Privacy Policy</a>
           <span className="footer-dot">•</span>
           <a href="/terms" onClick={(e) => handleLinkClick(e, { href: '/terms', isRoute: true })}>Terms of Service</a>
+          <span className="footer-dot">•</span>
+          <a href="/data-deletion" onClick={(e) => handleLinkClick(e, { href: '/data-deletion', isRoute: true })}>Data Deletion</a>
           <span className="footer-dot">•</span>
           <a href="/sitemap" onClick={(e) => handleLinkClick(e, { href: '/sitemap', isRoute: true })}>Sitemap</a>
         </div>

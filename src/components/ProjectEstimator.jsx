@@ -203,7 +203,7 @@ export default function ProjectEstimator({ onNavigate }) {
   return (
     <section className="estimator-section section" id="estimator">
       <div className="container">
-        <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`}>
+        <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`} style={{ textAlign: 'center' }}>
           <div className="estimator-badge">
             <Calculator size={14} />
             Instant Project Calculator

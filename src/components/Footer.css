@@ -451,3 +451,114 @@
     grid-template-columns: 1fr 1fr 1fr;
   }
 }
+
+/* Newsletter Form & Live Status Badge */
+.footer-digest-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.footer-digest-input {
+  flex: 1 1 170px;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-size: 13.5px;
+}
+
+.footer-digest-input:focus {
+  border-color: var(--color-accent, #0067F4);
+  box-shadow: 0 0 0 3px rgba(0, 103, 244, 0.12);
+}
+
+.footer-digest-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+
+.footer-digest-btn:hover {
+  background: var(--color-accent, #0067F4);
+}
+
+.footer-digest-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.footer-digest-status {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.footer-digest-status.success {
+  color: #047857;
+}
+
+.footer-digest-status.error {
+  color: #b91c1c;
+}
+
+.footer-copyright-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.footer-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.footer-status-pill.operational {
+  background: rgba(5, 150, 105, 0.1);
+  border: 1px solid rgba(5, 150, 105, 0.3);
+  color: #065f46;
+}
+
+.footer-status-pill.operational .status-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.footer-status-pill.degraded {
+  background: rgba(217, 119, 6, 0.12);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  color: #92400e;
+}
+
+.footer-status-pill.degraded .status-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+

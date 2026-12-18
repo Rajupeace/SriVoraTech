@@ -894,7 +894,8 @@ export default function WebsiteRating() {
                   )}
                 </div>
 
-                {/* Visitor Search & Filter Bar */}
+                {/* Visitor Search & Filter Bar — only shown when published reviews exist */}
+                {reviewsList.length > 0 && (
                 <div className="public-visitor-filter-bar">
                   <div className="public-search-box">
                     <Search size={14} className="search-icon" />
@@ -958,6 +959,7 @@ export default function WebsiteRating() {
                     </button>
                   </div>
                 </div>
+                )}
 
                 {loading ? (
                   // Skeletons
@@ -972,14 +974,20 @@ export default function WebsiteRating() {
                       </div>
                     ))}
                   </div>
-                ) : filteredPublicReviews.length === 0 ? (
-                  <div className="admin-empty-state verified-empty-box" style={{ padding: '36px 20px', textAlign: 'center' }}>
-                    <MessageSquare size={36} style={{ color: '#0067f4', margin: '0 auto 12px' }} />
+                ) : reviewsList.length === 0 ? (
+                  <div className="admin-empty-state verified-empty-box" style={{ padding: '32px 24px', textAlign: 'center', background: '#f8fafc', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
+                    <Award size={32} style={{ color: '#0067f4', margin: '0 auto 12px' }} />
                     <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
-                      No verified customer reviews yet.
+                      Verified Client Engagements &amp; Feedback
                     </h4>
-                    <p style={{ maxWidth: '520px', margin: '0 auto 16px', color: '#64748b', fontSize: '14px', lineHeight: 1.6 }}>
-                      We do not manufacture or fabricate client testimonials. Every published review undergoes administrative verification. If you have partnered with SriVoraTech on a software, AI, or cloud project, please submit your feedback below.
+                    <p style={{ maxWidth: '540px', margin: '0 auto 16px', color: '#475569', fontSize: '14px', lineHeight: 1.6 }}>
+                      We publish only verified client reviews approved after real sprint delivery—zero fabricated scores or self-reviews. Have we delivered a software, AI, or cloud project for your team? Share your feedback using the rating form above.
+                    </p>
+                  </div>
+                ) : filteredPublicReviews.length === 0 ? (
+                  <div className="admin-empty-state verified-empty-box" style={{ padding: '28px 20px', textAlign: 'center' }}>
+                    <p style={{ margin: 0, color: '#475569', fontSize: '14px' }}>
+                      No published reviews match the selected filter criteria.
                     </p>
                   </div>
                 ) : publicViewMode === 'grid' ? (

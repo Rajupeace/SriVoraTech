@@ -39,6 +39,7 @@ const HTMLSitemap = lazy(() => import('./components/HTMLSitemap'))
 const FounderPage = lazy(() => import('./components/FounderPage'))
 const PrivacyPolicyPage = lazy(() => import('./components/PrivacyPolicyPage'))
 const TermsPage = lazy(() => import('./components/TermsPage'))
+const DataDeletionPage = lazy(() => import('./components/DataDeletionPage'))
 const ClientPortalPage = lazy(() => import('./components/ClientPortalPage'))
 const NotFoundPage = lazy(() => import('./components/NotFoundPage'))
 
@@ -209,19 +210,8 @@ export default function App() {
         }
       }
 
-      // 2. Yield if a form control/button or primary CTA/card action sits directly behind the dock
-      const criticalControls = document.querySelectorAll(
-        '.application-form button, .application-form input, .application-form select, .application-form textarea, .application-form label, .cta-main-btn, .summary-cta, .card-live-btn, .light-quote-btn, .founder-hero-cta-row a, .founder-hero-cta-row button, .founder-contact-section .btn-primary, .founder-contact-section .btn-secondary-light'
-      )
-      for (const el of criticalControls) {
-        if (dock.contains(el)) continue
-        const r = el.getBoundingClientRect()
-        if ((r.width > 0 || r.height > 0) && rectsOverlap(r, dockRect, 6)) {
-          setIsDockYielded(true)
-          return
-        }
-      }
-
+      // Keep floating dock consistently visible during general page scroll;
+      // yield only if keyboard focus is inside a covered control.
       setIsDockYielded(false)
     }
 
@@ -250,12 +240,16 @@ export default function App() {
       return <TermsPage onBack={() => navigate('/')} onNavigate={navigate} />
     }
 
+    if (currentPath === '/data-deletion') {
+      return <DataDeletionPage onBack={() => navigate('/')} onNavigate={navigate} />
+    }
+
     if (currentPath === '/client-portal' || currentPath === '/tracker') {
       return <ClientPortalPage onBack={() => navigate('/')} onNavigate={navigate} />
     }
 
     if (currentPath === '/seo-dashboard') {
-      return <SEODashboard />
+      return <SEODashboard onNavigate={navigate} />
     }
 
     if (currentPath === '/about') {

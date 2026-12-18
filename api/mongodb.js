@@ -1,5 +1,6 @@
 // MongoDB Atlas Database Client Helper for SriVoraTech
 import { MongoClient } from 'mongodb'
+import { logger } from './logger.js'
 
 const DEFAULT_DB_NAME = 'srivoratech'
 
@@ -84,7 +85,7 @@ export async function connectToDatabase(customUri = null, customDb = null) {
     try {
       await ensureIndexes(db)
     } catch (idxErr) {
-      console.warn('[MongoDB] Index synchronization warning:', idxErr.message)
+      logger.warn({ msg: 'MongoDB index synchronization warning', err: idxErr.message })
     }
 
     return { client, db }

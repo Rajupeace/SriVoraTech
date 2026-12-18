@@ -3,13 +3,20 @@ import { applyRouteSEO, generateBreadcrumbSchema } from '../lib/seo'
 import StructuredData from './StructuredData'
 
 /**
- * SEO Component wrapping pages to set dynamic titles, canonicals, meta tags, and breadcrumbs.
+ * SEO component managing dynamic document.title, meta description, canonical, robots, and JSON-LD.
  */
-export default function SEO({ pathname = '/', breadcrumbs = [], schema = null }) {
+export default function SEO({
+  pathname = '/',
+  title = null,
+  description = null,
+  noindex = false,
+  breadcrumbs = [],
+  schema = null
+}) {
   useEffect(() => {
-    applyRouteSEO(pathname)
+    applyRouteSEO(pathname, { title, description, noindex })
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [pathname])
+  }, [pathname, title, description, noindex])
 
   const breadcrumbSchemaData = breadcrumbs && breadcrumbs.length > 0 ? generateBreadcrumbSchema(breadcrumbs) : null
 

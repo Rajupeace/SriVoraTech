@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Send, Sparkles, CheckCircle2, AlertCircle, Mail, User, Building2, Phone as PhoneIcon, MessageSquareText, Wallet } from 'lucide-react'
+import { Send, Sparkles, CheckCircle2, AlertCircle, Mail, User, Building2, Phone as PhoneIcon, MessageSquareText, Wallet, Calendar } from 'lucide-react'
 import { submitToSheet } from '../utils/submitToSheet'
 import { COMPANY } from '../config/company'
 import './Contact.css'
@@ -10,6 +10,9 @@ export default function Contact() {
   const [submittedEnquiryId, setSubmittedEnquiryId] = useState('')
   const [serverError, setServerError] = useState('')
   const [touched, setTouched] = useState({})
+
+  const bookingUrlRaw = (import.meta.env.VITE_CAL_BOOKING_URL || '').trim()
+  const calBookingUrl = /^https?:\/\//i.test(bookingUrlRaw) ? bookingUrlRaw : ''
 
   // Client "Book a Call" form state
   const [clientForm, setClientForm] = useState({
@@ -296,6 +299,17 @@ export default function Contact() {
                   <Send size={16} />
                   {submitting ? 'Submitting Request...' : 'Request a Discovery Call'}
                 </button>
+                {calBookingUrl && (
+                  <a
+                    href={calBookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary-light"
+                    style={{ width: '100%', marginTop: '10px', minHeight: '46px' }}
+                  >
+                    <Calendar size={16} aria-hidden="true" /> Book a 15-Min Slot
+                  </a>
+                )}
                 <p className="contact-form-note">
                   No instant calendar lock-in required—after you submit, our team will reach out by email or phone to arrange a time that works for you.
                 </p>

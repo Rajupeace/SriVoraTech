@@ -9,20 +9,16 @@ import {
   sanitizeText,
   verifyClientCredentials
 } from './security.js'
+import { portalFeedbackSchema, portalLoginSchema } from './schemas.js'
+import { logger } from './logger.js'
 
-/**
- * Isolated Client Portal dataset keyed by clientId.
- * Each project record is strictly owned by one clientId; requests across clients return 403.
- */
 function getSeedProjects() {
   const fromEnv = (process.env.CLIENT_PROJECTS_JSON || '').trim()
   if (fromEnv) {
     try {
       const parsed = JSON.parse(fromEnv)
       if (Array.isArray(parsed)) return parsed
-    } catch {
-      // Fallback to default isolated project dataset below
-    }
+    } catch {}
   }
 
   return [
@@ -135,7 +131,12 @@ export default async function handler(req, res) {
       try { body = JSON.parse(body) } catch { body = {} }
     }
 
-    const { configured, account } = verifyClientCredentials(body.email, body.password)
+    const parsedLogin = portalLoginSchema.safeParse(body)
+    if (!parsedLogin.success) {
+      return res.status(400).json({ success: false, message: parsedLogin.error.issues[0]?.message || 'Valid client email and password are required.' })
+    }
+
+    const { configured, account } = verifyClientCredentials(parsedLogin.data.email, parsedLogin.data.password)
     if (!configured) {
       return res.status(503).json({
         success: false,
@@ -144,6 +145,7 @@ export default async function handler(req, res) {
     }
 
     if (!account) {
+      logger.warn({ msg: 'Failed client portal login attempt' })
       return res.status(401).json({ success: false, message: 'Invalid client email or access password.' })
     }
 
@@ -155,6 +157,7 @@ export default async function handler(req, res) {
         name: account.name,
         ttlSeconds: 7200
       })
+      logger.info({ msg: 'Client portal session created', clientId: account.clientId })
       return res.status(200).json({
         success: true,
         user: {
@@ -194,7 +197,7 @@ export default async function handler(req, res) {
     })
   }
 
-  // ── 4. Private Client Projects (Strict Server-Side Auth + Per-Client Record Isolation) ──
+  // ── 4. Private Client Projects ──
   if (req.method === 'GET' && (!action || action === 'projects')) {
     const session = requireRole(req, res, ['client', 'admin'])
     if (!session) return
@@ -224,7 +227,7 @@ export default async function handler(req, res) {
     })
   }
 
-  // ── 5. Client Milestone Approval / Feedback Write (Protected by HttpOnly Session + CSRF Token) ──
+  // ── 5. Client Milestone Feedback Write ──
   if (req.method === 'POST' && (action === 'feedback' || action === 'milestone_note')) {
     const session = requireRole(req, res, ['client', 'admin'])
     if (!session) return
@@ -234,11 +237,16 @@ export default async function handler(req, res) {
       try { body = JSON.parse(body) } catch { body = {} }
     }
 
-    const projectId = String(body.projectId || '').trim()
-    const note = sanitizeText(body.note || '', 1000)
-    if (!projectId || note.length < 3) {
-      return res.status(400).json({ success: false, message: 'Valid projectId and feedback note (min 3 chars) are required.' })
+    const parsedFeedback = portalFeedbackSchema.safeParse(body)
+    if (!parsedFeedback.success) {
+      return res.status(400).json({
+        success: false,
+        message: parsedFeedback.error.issues[0]?.message || 'Valid projectId and feedback note (min 3 chars) are required.'
+      })
     }
+
+    const projectId = parsedFeedback.data.projectId
+    const note = sanitizeText(parsedFeedback.data.note, 1000)
 
     const projects = getPortalStore()
     const target = projects.find(p => p.projectId === projectId)
@@ -257,6 +265,8 @@ export default async function handler(req, res) {
       createdAt: new Date().toISOString()
     }
     target.notes = Array.isArray(target.notes) ? [entry, ...target.notes].slice(0, 25) : [entry]
+
+    logger.info({ msg: 'Portal milestone note added', projectId, clientId: session.clientId })
 
     return res.status(201).json({ success: true, note: entry, project: target })
   }

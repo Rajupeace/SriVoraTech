@@ -10,9 +10,10 @@ import {
   readSession,
   requireRole,
   sanitizeText,
-  validateEmail,
   verifyAdminCredentials
 } from './security.js'
+import { adminLoginSchema, reviewEditSchema, reviewSubmitSchema } from './schemas.js'
+import { logger } from './logger.js'
 
 const DEFAULT_REVIEWS = []
 
@@ -76,7 +77,7 @@ async function getReviewsFromDb() {
       }
     }
   } catch (e) {
-    console.warn('[Reviews API] MongoDB read fallback:', e.message)
+    logger.warn({ msg: 'Reviews MongoDB read fallback', err: e.message })
   }
   return localList
 }
@@ -92,7 +93,7 @@ async function saveReviewToDb(review) {
       )
     }
   } catch (e) {
-    console.warn('[Reviews API] MongoDB write failed:', e.message)
+    logger.warn({ msg: 'Reviews MongoDB write failed', err: e.message })
   }
 }
 
@@ -105,7 +106,7 @@ async function deleteReviewFromDb(id) {
       })
     }
   } catch (e) {
-    console.warn('[Reviews API] MongoDB delete failed:', e.message)
+    logger.warn({ msg: 'Reviews MongoDB delete failed', err: e.message })
   }
 }
 
@@ -158,7 +159,7 @@ export default async function handler(req, res) {
 
   const clientIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown'
 
-  // ── 1. Admin Login (Cookie + CSRF, Rate Limited, Env-Only Credentials) ──
+  // ── 1. Admin Login ──
   if ((action === 'login' || url.includes('/login')) && req.method === 'POST') {
     const rate = await checkRateLimit(`admin_login:${clientIp}`, { maxRequests: 5, windowSeconds: 900 })
     if (!rate.allowed) {
@@ -171,24 +172,31 @@ export default async function handler(req, res) {
       try { body = JSON.parse(body) } catch { body = {} }
     }
 
-    const { configured, valid } = verifyAdminCredentials(body.username, body.password)
+    const parsedLogin = adminLoginSchema.safeParse(body)
+    if (!parsedLogin.success) {
+      return res.status(400).json({ success: false, message: parsedLogin.error.issues[0]?.message || 'Username and password are required.' })
+    }
+
+    const { configured, valid } = verifyAdminCredentials(parsedLogin.data.username, parsedLogin.data.password)
     if (!configured) {
       return res.status(503).json({ success: false, message: 'Administrator authentication is not configured on this server.' })
     }
     if (!valid) {
+      logger.warn({ msg: 'Failed admin login attempt' })
       return res.status(401).json({ success: false, message: 'Invalid administrator credentials.' })
     }
 
     try {
       const { csrf } = createSessionCookies(req, res, {
-        sub: String(body.username).trim(),
+        sub: parsedLogin.data.username,
         role: 'admin',
         name: 'Administrator',
         ttlSeconds: 7200
       })
+      logger.info({ msg: 'Admin session created' })
       return res.status(200).json({
         success: true,
-        user: { username: String(body.username).trim(), role: 'admin' },
+        user: { username: parsedLogin.data.username, role: 'admin' },
         csrfToken: csrf
       })
     } catch {
@@ -214,7 +222,7 @@ export default async function handler(req, res) {
     })
   }
 
-  // ── 3. Admin Moderation Operations (Cookie Session + CSRF Required) ──
+  // ── 3. Admin Moderation Operations ──
   if (['admin_list', 'approve', 'reject', 'edit', 'delete'].includes(action)) {
     const session = requireRole(req, res, ['admin'])
     if (!session) return
@@ -261,17 +269,20 @@ export default async function handler(req, res) {
       if (typeof body === 'string') {
         try { body = JSON.parse(body) } catch { body = {} }
       }
+      const parsedEdit = reviewEditSchema.safeParse(body)
+      if (!parsedEdit.success) {
+        return res.status(400).json({ success: false, message: parsedEdit.error.issues[0]?.message || 'Invalid review update payload.' })
+      }
+
       const match = reviews.find(r => String(r.id) === String(id))
       if (!match) return res.status(404).json({ success: false, message: 'Review not found.' })
 
-      if (body.name !== undefined) match.name = sanitizeText(body.name, 100) || match.name
-      if (body.comment !== undefined) match.comment = sanitizeText(body.comment, 2000) || match.comment
-      if (body.company !== undefined) match.company = sanitizeText(body.company, 120)
-      if (body.adminReply !== undefined) match.adminReply = sanitizeText(body.adminReply, 1000)
-      if (body.star !== undefined) {
-        const sVal = parseInt(body.star, 10)
-        if (!isNaN(sVal) && sVal >= 1 && sVal <= 5) match.star = sVal
-      }
+      const e = parsedEdit.data
+      if (e.name !== undefined) match.name = sanitizeText(e.name, 100) || match.name
+      if (e.comment !== undefined) match.comment = sanitizeText(e.comment, 2000) || match.comment
+      if (e.company !== undefined) match.company = sanitizeText(e.company, 120)
+      if (e.adminReply !== undefined) match.adminReply = sanitizeText(e.adminReply, 1000)
+      if (e.star !== undefined) match.star = e.star
 
       saveLocalReviews(reviews)
       await saveReviewToDb(match)
@@ -306,7 +317,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true, helpfulCount: match.helpfulCount })
   }
 
-  // ── 5. Public GET /api/reviews (Sanitized: Never Expose Email or IP) ──
+  // ── 5. Public GET /api/reviews ──
   if (req.method === 'GET') {
     const allReviews = await getReviewsFromDb()
     const approved = allReviews.filter(r => {
@@ -353,7 +364,7 @@ export default async function handler(req, res) {
     })
   }
 
-  // ── 6. Public POST /api/reviews (New Customer Review Submission) ──
+  // ── 6. Public POST /api/reviews ──
   if (req.method === 'POST') {
     const rate = await checkRateLimit(`reviews_submit:${clientIp}`, { maxRequests: 5, windowSeconds: 600 })
     if (!rate.allowed) {
@@ -366,32 +377,23 @@ export default async function handler(req, res) {
       try { body = JSON.parse(body) } catch { body = {} }
     }
 
-    const name = sanitizeText(body.name || '', 100)
-    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
-    const star = parseInt(body.star, 10)
-    const comment = sanitizeText(body.comment || '', 2000)
-    const company = sanitizeText(body.company || '', 120)
-    const profileImage = validateProfileImage(body.profileImage)
-
-    if (name.length < 2 || !validateEmail(email) || isNaN(star) || comment.length < 10) {
+    const parsedSubmit = reviewSubmitSchema.safeParse(body)
+    if (!parsedSubmit.success) {
       return res.status(400).json({
         success: false,
-        message: 'Name (min 2 chars), valid email, star rating (1-5), and review comment (min 10 chars) are required.'
+        message: parsedSubmit.error.issues[0]?.message || 'Name (min 2 chars), valid email, star rating (1-5), and review comment (min 10 chars) are required.'
       })
     }
 
-    if (star < 1 || star > 5) {
-      return res.status(400).json({ success: false, message: 'Star rating must be between 1 and 5.' })
-    }
-
+    const d = parsedSubmit.data
     const newReview = {
       id: Date.now(),
-      name,
-      email,
-      company,
-      star,
-      comment,
-      profileImage,
+      name: sanitizeText(d.name, 100),
+      email: d.email.toLowerCase(),
+      company: sanitizeText(d.company || '', 120),
+      star: d.star,
+      comment: sanitizeText(d.comment, 2000),
+      profileImage: validateProfileImage(d.profileImage),
       helpfulCount: 0,
       status: 'Pending',
       isFounder: false,
@@ -403,6 +405,8 @@ export default async function handler(req, res) {
     reviews.push(newReview)
     saveLocalReviews(reviews)
     await saveReviewToDb(newReview)
+
+    logger.info({ msg: 'Review queued for moderation', reviewId: newReview.id, stars: newReview.star })
 
     return res.status(201).json({
       success: true,

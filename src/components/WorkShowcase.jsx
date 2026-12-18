@@ -368,8 +368,8 @@ export const works = [
     headline: 'Modern Multi-Vendor Marketplace & E-Commerce Platform',
     category: 'E-Commerce • Payments',
     catGroup: 'commerce',
-    status: 'Live',
-    statusTag: 'Live E-Commerce Platform',
+    status: 'Demo',
+    statusTag: 'Interactive E-Commerce Demo',
     liveUrl: 'https://sritheeagle.github.io/e-commerce-/',
     githubUrl: 'https://github.com/Rajupeace/e-commerce-',
     showcaseImg: '/shopsphere-ecommerce-live.png',
@@ -604,6 +604,60 @@ export const works = [
     technologies: ['React.js', 'Node.js', 'MongoDB', 'CSS3', 'REST APIs']
   },
   {
+    id: 'cloudops-eks',
+    title: 'CloudOps Multi-Region AWS & Kubernetes Platform',
+    headline: 'Infrastructure-as-Code, Containerized Workloads & Zero-Downtime CI/CD',
+    category: 'Cloud & DevOps • IaC & CI/CD',
+    catGroup: 'cloud',
+    status: 'Prototype',
+    statusTag: 'Architecture Case Study',
+    showcaseImg: '/omnichannel-erp-dashboard.png',
+    adminImg: '/omnichannel-erp-dashboard.png',
+    galleryImgs: [
+      { src: '/omnichannel-erp-dashboard.png', title: 'Cluster Health Telemetry & Deployment Pipeline Overview' }
+    ],
+    color: '#059669',
+    gradient: 'linear-gradient(135deg, #059669, #0284c7)',
+    about: 'A production-ready Cloud & DevOps reference architecture combining Terraform-provisioned AWS VPCs, multi-stage Docker builds, Kubernetes autoscaling, and GitHub Actions CI/CD smoke gates.',
+    hq: 'Hyderabad, India',
+    industry: 'Cloud Infrastructure & FinOps',
+    companySize: 'SaaS & Enterprise Engineering Teams',
+    servicesOffered: ['Terraform IaC Modules', 'Docker Multi-Stage Builds', 'Kubernetes (EKS)', 'GitHub Actions CI/CD'],
+    challenge: 'Growing SaaS teams often rely on manual VM deployments with environment drift, broken staging parity, and risky release windows.',
+    businessRequirements: [
+      'Provision identical staging and production VPC, Redis, and MongoDB infrastructure cleanly via Terraform.',
+      'Automate linting, test suites, vulnerability audits, and health-checked container builds in GitHub Actions.',
+      'Ensure zero-downtime rolling updates with automated health probes and rollback support.'
+    ],
+    solution: 'SriVoraTech architected modular Terraform stacks paired with hardened Alpine non-root Docker images and GitHub Actions CI/CD release gates.',
+    architectureDiagram: `[GitHub Push / PR]
+         │
+         ▼
+[GitHub Actions CI/CD] (Lint + Build + npm audit + Gate Tests)
+         │
+         ▼
+[Terraform Provisioned AWS / R2 Edge]
+    ├── Non-Root Multi-Stage Docker Containers
+    ├── Kubernetes HPA Rolling Pods + /api/health Probes
+    └── MongoDB Atlas + Managed Redis Rate-Limit Store`,
+    features: [
+      'Multi-Stage Non-Root Alpine Containers with Healthchecks',
+      'Terraform Modules for VPC, IAM Least Privilege, and R2/S3 Storage',
+      'Automated CI Gates (Syntax Lint, Vite Build, High/Critical Audits)',
+      'Structured JSON Telemetry with Sensitive Field Redaction'
+    ],
+    implementationDetails: [
+      'Standardized local parity using Docker Compose with MongoDB 7 and Redis 7 health checks.',
+      'Enforced strict edge HTTP headers (HSTS, CSP, nosniff, SAMEORIGIN) across all web and API routes.'
+    ],
+    challenges: 'Balancing serverless Vercel deployment speed alongside self-hosted Docker flexibility. Solved by sharing stateless API handlers across both Express and Vercel entrypoints.',
+    resultsList: [
+      'Zero-downtime rolling container transitions verified by live /api/health probes.',
+      'Eliminated environment drift between developer Compose stacks and production.'
+    ],
+    technologies: ['Terraform', 'Kubernetes', 'Docker', 'AWS', 'GitHub Actions', 'Redis', 'MongoDB']
+  },
+  {
     id: 'srivora-ai-agents',
     title: 'SriVora AI Autonomous Agents',
     headline: 'Multi-Agent Enterprise Orchestration Framework',
@@ -723,11 +777,12 @@ const categories = [
   { id: 'all', label: 'All Solutions' },
   { id: 'enterprise', label: 'Enterprise & ERP' },
   { id: 'ai', label: 'AI & Automation' },
+  { id: 'cloud', label: 'Cloud & DevOps' },
   { id: 'commerce', label: 'E-Commerce' },
   { id: 'healthcare', label: 'Healthcare' },
   { id: 'education', label: 'Education' },
   { id: 'crm', label: 'CRM & Workspace' },
-  { id: 'upcoming', label: '🚀 Upcoming / Roadmap' },
+  { id: 'upcoming', label: 'Upcoming / Roadmap' },
 ]
 
 export function getStatusBadge(status) {
@@ -861,8 +916,10 @@ function WorkCard({ work, idx, onSelect }) {
           >
             {work.status === 'Prototype' || (work.statusTag && work.statusTag.toLowerCase().includes('prototype')) ? (
               <>Launch Prototype <ExternalLink size={14} /></>
+            ) : work.status === 'Demo' || (work.statusTag && work.statusTag.toLowerCase().includes('demo')) ? (
+              <>Launch Interactive Demo <ExternalLink size={14} /></>
             ) : (
-              <>Launch Live Site <ExternalLink size={14} /></>
+              <>Launch Live Product <ExternalLink size={14} /></>
             )}
           </a>
         )}
@@ -1302,7 +1359,7 @@ export default function WorkShowcase() {
   return (
     <section className="work-showcase section" id="our-works">
       <div className="container">
-        <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`}>
+        <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`} style={{ textAlign: 'center' }}>
           <div className="light-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', background: 'rgba(0, 103, 244, 0.08)', borderRadius: '999px', color: '#0067f4', fontSize: '12px', fontWeight: '700', marginBottom: '14px', border: '1px solid rgba(0, 103, 244, 0.15)' }}>
             <Sparkles size={14} />
             <span>PORTFOLIO &amp; SIGNATURE PRODUCTS</span>

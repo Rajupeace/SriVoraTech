@@ -39,7 +39,13 @@ export default function BlogPost({ postSlug, onBack }) {
 
   return (
     <div style={{ maxWidth: '840px', margin: '0 auto', padding: '110px 24px 100px', color: 'var(--color-text-primary, #1e293b)' }}>
-      <SEO pathname={`/blog/${post.slug}`} breadcrumbs={breadcrumbs} schema={articleSchema} />
+      <SEO
+        pathname={`/blog/${post.slug}`}
+        title={`${post.title} | SriVoraTech Blog`}
+        description={post.excerpt}
+        breadcrumbs={breadcrumbs}
+        schema={articleSchema}
+      />
 
       <button
         onClick={onBack}

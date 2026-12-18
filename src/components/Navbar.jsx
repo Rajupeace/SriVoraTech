@@ -4,13 +4,24 @@ import { jumpToSection } from '../utils/scrollToAnchor'
 import './Navbar.css'
 
 const primaryNavLinks = [
-  { label: 'Services', href: '/#services' },
+  {
+    label: 'Services',
+    isDropdown: true,
+    children: [
+      { label: 'All Services', href: '/#services' },
+      { label: 'Cloud & DevOps', href: '/services/cloud-services', isRoute: true },
+      { label: 'AI & Automation', href: '/services/ai-development', isRoute: true },
+      { label: 'Custom Software', href: '/services/custom-software', isRoute: true },
+      { label: 'Web Development', href: '/services/web-development', isRoute: true },
+    ]
+  },
   { label: 'Our Work', href: '/#our-works' },
   { label: 'Tech Stack', href: '/#tech-stack' },
   { label: 'Estimator', href: '/#estimator' },
   {
     label: 'Company',
     isDropdown: true,
+    includeIntro: true,
     children: [
       { label: 'About Us', href: '/about', isRoute: true },
       { label: 'Founder Profile', href: '/founder', isRoute: true },
@@ -25,10 +36,10 @@ const primaryNavLinks = [
 
 export default function Navbar({ onNavigate, onOpenIntro }) {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [companyDropdownOpen, setCompanyDropdownOpen] = useState(false)
+  const [openDropdown, setOpenDropdown] = useState(null)
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState('')
-  const dropdownRef = useRef(null)
+  const navRef = useRef(null)
 
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : ''
 
@@ -50,7 +61,7 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
         window.location.href = link.href
       }
       setMobileOpen(false)
-      setCompanyDropdownOpen(false)
+      setOpenDropdown(null)
     } else if (window.location.pathname !== '/' && window.location.pathname !== '') {
       e.preventDefault()
       const targetUrl = link.href.startsWith('/#') ? link.href : `/${link.href.replace(/^\/?/, '')}`
@@ -60,14 +71,14 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
         window.location.href = targetUrl
       }
       setMobileOpen(false)
-      setCompanyDropdownOpen(false)
+      setOpenDropdown(null)
     } else {
       e.preventDefault()
       const targetId = link.href.replace(/^\/?#/, '')
       jumpToSection(targetId)
       setActiveSection(targetId)
       setMobileOpen(false)
-      setCompanyDropdownOpen(false)
+      setOpenDropdown(null)
     }
   }
 
@@ -116,14 +127,14 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
     }
 
     const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setCompanyDropdownOpen(false)
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setOpenDropdown(null)
       }
     }
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        setCompanyDropdownOpen(false)
+        setOpenDropdown(null)
         setMobileOpen(false)
       }
     }
@@ -152,30 +163,30 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
         </a>
 
         {/* 2. Main Navigation Links (Center) */}
-        <nav className="header-nav" aria-label="Main Navigation">
+        <nav className="header-nav" aria-label="Main Navigation" ref={navRef}>
           {primaryNavLinks.map((link) => {
             if (link.isDropdown) {
               const isAnyChildActive = link.children.some(child => isLinkActive(child))
+              const isDropdownOpen = openDropdown === link.label
               return (
                 <div
                   key={link.label}
                   className="header-dropdown-wrap"
-                  ref={dropdownRef}
-                  onMouseEnter={() => setCompanyDropdownOpen(true)}
-                  onMouseLeave={() => setCompanyDropdownOpen(false)}
+                  onMouseEnter={() => setOpenDropdown(link.label)}
+                  onMouseLeave={() => setOpenDropdown(null)}
                 >
                   <button
                     className={`header-nav-link header-dropdown-btn ${isAnyChildActive ? 'active' : ''}`}
-                    onClick={() => setCompanyDropdownOpen(!companyDropdownOpen)}
-                    aria-expanded={companyDropdownOpen}
+                    onClick={() => setOpenDropdown(isDropdownOpen ? null : link.label)}
+                    aria-expanded={isDropdownOpen}
                     aria-haspopup="true"
                   >
                     <span>{link.label}</span>
-                    <ChevronDown size={13} className={`dropdown-caret ${companyDropdownOpen ? 'open' : ''}`} />
+                    <ChevronDown size={13} className={`dropdown-caret ${isDropdownOpen ? 'open' : ''}`} />
                     {isAnyChildActive && <span className="nav-active-dot" />}
                   </button>
 
-                  {companyDropdownOpen && (
+                  {isDropdownOpen && (
                     <div className="header-dropdown-panel animate-pop">
                       {link.children.map((child) => {
                         const isChildActive = isLinkActive(child)
@@ -190,12 +201,12 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
                           </a>
                         )
                       })}
-                      {onOpenIntro && (
+                      {link.includeIntro && onOpenIntro && (
                         <button
                           type="button"
                           className="dropdown-menu-item dropdown-menu-btn"
                           onClick={() => {
-                            setCompanyDropdownOpen(false)
+                            setOpenDropdown(null)
                             onOpenIntro()
                           }}
                         >
@@ -260,6 +271,9 @@ export default function Navbar({ onNavigate, onOpenIntro }) {
         <div className="header-mobile-drawer animate-pop">
           <a className="mobile-drawer-link" href="/#services" onClick={(e) => handleLinkClick(e, { href: '/#services' })}>
             Services
+          </a>
+          <a className={`mobile-drawer-link mobile-sub-link ${currentPath === '/services/cloud-services' ? 'active' : ''}`} href="/services/cloud-services" onClick={(e) => handleLinkClick(e, { href: '/services/cloud-services', isRoute: true })}>
+            Cloud &amp; DevOps Engineering
           </a>
           <a className="mobile-drawer-link" href="/#our-works" onClick={(e) => handleLinkClick(e, { href: '/#our-works' })}>
             Our Work

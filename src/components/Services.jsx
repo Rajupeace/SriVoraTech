@@ -583,6 +583,18 @@ export default function Services({ onNavigate }) {
                     <span>Enquire for {service.title}</span>
                     <ArrowRight size={15} className="btn-arrow" />
                   </button>
+                  {service.division === 'cloud-engineering' && onNavigate && (
+                    <a
+                      href="/services/cloud-services"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        onNavigate('/services/cloud-services')
+                      }}
+                      style={{ fontSize: '12.5px', fontWeight: '700', color: '#0052cc', marginTop: '4px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                    >
+                      Cloud &amp; DevOps Overview <ArrowRight size={13} />
+                    </a>
+                  )}
                 </div>
               </div>
             )

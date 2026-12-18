@@ -1,7 +1,57 @@
-import { useState, useEffect } from 'react'
-import { ArrowLeft, Send, CheckCircle2, GraduationCap, Briefcase, AlertCircle, Upload, FileText } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { ArrowLeft, Send, CheckCircle2, GraduationCap, Briefcase, AlertCircle, Upload, FileText, X, MapPin, Clock, Sparkles } from 'lucide-react'
 import { submitToSheet } from '../utils/submitToSheet'
 import './CareersPage.css'
+
+const MAX_RESUME_BYTES = 5 * 1024 * 1024
+const ACCEPTED_RESUME_EXT = ['.pdf', '.doc', '.docx']
+
+const OPEN_POSITIONS = [
+  {
+    id: 'cloud-devops-eng',
+    title: 'Cloud & DevOps Engineer',
+    department: 'Cloud & DevOps',
+    track: 'experience',
+    category: 'Cloud',
+    role: 'DevOps Engineer',
+    experience: '2–4 Years',
+    workMode: 'Remote / Hybrid',
+    skills: ['AWS', 'Docker', 'Terraform', 'Kubernetes']
+  },
+  {
+    id: 'senior-fullstack',
+    title: 'Senior Full Stack Developer',
+    department: 'Core Engineering',
+    track: 'experience',
+    category: 'Engineering',
+    role: 'Senior Full Stack Developer',
+    experience: '3–6 Years',
+    workMode: 'Hybrid / Remote',
+    skills: ['React', 'Node.js', 'MongoDB', 'CI/CD']
+  },
+  {
+    id: 'ai-ml-eng',
+    title: 'AI & Automation Engineer',
+    department: 'Applied AI',
+    track: 'experience',
+    category: 'AI',
+    role: 'AI Engineer',
+    experience: '1–3 Years',
+    workMode: 'Remote / Hybrid',
+    skills: ['Python', 'LLM / RAG', 'FastAPI', 'APIs']
+  },
+  {
+    id: 'fullstack-fresher',
+    title: 'Junior Full Stack Developer',
+    department: 'Software Development',
+    track: 'fresher',
+    category: 'Software Development',
+    role: 'Junior Full Stack Developer',
+    experience: '0–1 Year / Fresher',
+    workMode: 'Hybrid (Hyderabad)',
+    skills: ['React 18', 'Node.js', 'JavaScript', 'Git']
+  }
+]
 
 const fresherRolesMap = {
   'Software Development': [
@@ -123,6 +173,9 @@ export default function CareersPage({ onBack }) {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const [resumeFile, setResumeFile] = useState(null)
+  const [dragActive, setDragActive] = useState(false)
+  const fileInputRef = useRef(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -136,6 +189,39 @@ export default function CareersPage({ onBack }) {
   const currentData = tab === 'fresher' ? fresherData : expData
   const setCurrentData = tab === 'fresher' ? setFresherData : setExpData
   const rolesMap = tab === 'fresher' ? fresherRolesMap : experiencedRolesMap
+
+  const handleApplyPosition = (position) => {
+    setTab(position.track)
+    const updater = position.track === 'fresher' ? setFresherData : setExpData
+    updater((prev) => ({
+      ...prev,
+      category: position.category,
+      role: position.role
+    }))
+    setErrors({})
+    setSubmitError('')
+    const formEl = document.getElementById('careers-application-form')
+    if (formEl) {
+      formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
+  const handleResumeFileSelect = (file) => {
+    if (!file) return
+    const lowerName = (file.name || '').toLowerCase()
+    const hasAllowedExt = ACCEPTED_RESUME_EXT.some((ext) => lowerName.endsWith(ext))
+    if (!hasAllowedExt) {
+      setErrors((prev) => ({ ...prev, resume: 'Please upload a PDF, DOC, or DOCX file.' }))
+      return
+    }
+    if (file.size > MAX_RESUME_BYTES) {
+      setErrors((prev) => ({ ...prev, resume: 'Resume file size must be 5 MB or smaller.' }))
+      return
+    }
+    setResumeFile(file)
+    setErrors((prev) => ({ ...prev, resume: '' }))
+    setSubmitError('')
+  }
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -185,8 +271,8 @@ export default function CareersPage({ onBack }) {
       errs.portfolio = 'Portfolio / GitHub / LinkedIn link is required.'
     }
 
-    if (!d.resume || d.resume.trim().length < 5) {
-      errs.resume = 'Resume / CV link is required.'
+    if (!resumeFile && (!d.resume || d.resume.trim().length < 5)) {
+      errs.resume = 'Please upload a PDF/DOCX resume or provide a resume link.'
     }
 
     setErrors(errs)
@@ -200,7 +286,15 @@ export default function CareersPage({ onBack }) {
     setSubmitting(true)
     setSubmitError('')
 
-    const result = await submitToSheet(tab, currentData)
+    const payload = resumeFile
+      ? {
+          ...currentData,
+          resume: resumeFile,
+          resumeLink: currentData.resumeLink || (typeof currentData.resume === 'string' ? currentData.resume : '')
+        }
+      : currentData
+
+    const result = await submitToSheet(tab, payload)
 
     setSubmitting(false)
 
@@ -286,7 +380,45 @@ export default function CareersPage({ onBack }) {
           </div>
         </div>
 
-        <div className="tab-switcher">
+        {/* Open Positions Grid */}
+        <section className="open-positions-section" aria-labelledby="open-positions-heading">
+          <div className="open-positions-header">
+            <h2 id="open-positions-heading" className="open-positions-title">Open Positions</h2>
+            <p className="open-positions-subtitle">
+              Select a role to pre-fill the application form below, or switch tracks to apply directly.
+            </p>
+          </div>
+          <div className="open-positions-grid">
+            {OPEN_POSITIONS.map((pos) => {
+              const isSelected = tab === pos.track && currentData.role === pos.role
+              return (
+                <article key={pos.id} className={`position-card ${isSelected ? 'selected' : ''}`}>
+                  <div className="position-card-top">
+                    <span className="position-dept">{pos.department}</span>
+                    <span className="position-exp"><Clock size={12} /> {pos.experience}</span>
+                  </div>
+                  <h3 className="position-title">{pos.title}</h3>
+                  <p className="position-mode"><MapPin size={13} /> {pos.workMode}</p>
+                  <div className="position-skills">
+                    {pos.skills.map((skill) => (
+                      <span key={skill} className="position-skill-tag">{skill}</span>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="position-apply-btn"
+                    onClick={() => handleApplyPosition(pos)}
+                  >
+                    {isSelected ? 'Selected in Form' : 'Apply Now'}
+                    <Sparkles size={14} />
+                  </button>
+                </article>
+              )
+            })}
+          </div>
+        </section>
+
+        <div className="tab-switcher" id="careers-application-form">
           <button
             className={`tab-btn ${tab === 'fresher' ? 'active' : ''}`}
             onClick={() => setTab('fresher')}
@@ -587,18 +719,84 @@ export default function CareersPage({ onBack }) {
               </div>
             )}
 
-            {/* Resume Link Input Box */}
+            {/* Resume File Upload & Optional Link Box */}
             <div className="form-group full-width">
-              <label className="form-label">Resume / CV Link *</label>
-              <input
-                type="url"
-                name="resume"
-                value={currentData.resume}
-                onChange={handleChange}
-                placeholder="https://drive.google.com/your-resume-link"
-                className={`form-input ${errors.resume ? 'input-error' : ''}`}
-                required
-              />
+              <label className="form-label" htmlFor="career-resume-file">Resume / CV (PDF or DOCX, max 5 MB) *</label>
+              <div
+                className={`resume-dropzone ${dragActive ? 'drag-active' : ''} ${errors.resume ? 'input-error' : ''}`}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  setDragActive(true)
+                }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  setDragActive(false)
+                  const droppedFile = e.dataTransfer?.files?.[0]
+                  if (droppedFile) handleResumeFileSelect(droppedFile)
+                }}
+                onClick={() => fileInputRef.current?.click()}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    fileInputRef.current?.click()
+                  }
+                }}
+              >
+                <input
+                  ref={fileInputRef}
+                  id="career-resume-file"
+                  type="file"
+                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  style={{ display: 'none' }}
+                  onChange={(e) => {
+                    const selected = e.target.files?.[0]
+                    if (selected) handleResumeFileSelect(selected)
+                  }}
+                />
+                {resumeFile ? (
+                  <div className="resume-file-chip" onClick={(e) => e.stopPropagation()}>
+                    <div className="resume-file-meta">
+                      <FileText size={18} />
+                      <span>{resumeFile.name} ({(resumeFile.size / 1024).toFixed(0)} KB)</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="resume-file-remove"
+                      aria-label="Remove uploaded resume"
+                      onClick={() => {
+                        setResumeFile(null)
+                        if (fileInputRef.current) fileInputRef.current.value = ''
+                      }}
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="resume-dropzone-prompt">
+                    <Upload size={20} />
+                    <span>Drag &amp; drop your resume here, or <strong>browse file</strong></span>
+                    <small>Accepted: PDF, DOC, DOCX up to 5 MB</small>
+                  </div>
+                )}
+              </div>
+
+              <div className="resume-url-fallback">
+                <label className="form-label" htmlFor="career-resume-link" style={{ fontSize: '0.82rem', marginTop: '10px' }}>
+                  Or paste a Google Drive / Dropbox Resume Link {resumeFile ? '(Optional)' : ''}
+                </label>
+                <input
+                  id="career-resume-link"
+                  type="url"
+                  name="resume"
+                  value={typeof currentData.resume === 'string' ? currentData.resume : ''}
+                  onChange={handleChange}
+                  placeholder="https://drive.google.com/your-resume-link"
+                  className={`form-input ${errors.resume ? 'input-error' : ''}`}
+                />
+              </div>
               {errors.resume && <span className="error-text">{errors.resume}</span>}
             </div>
 

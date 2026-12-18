@@ -1,0 +1,15 @@
+node_modules
+dist
+build
+.git
+.github
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+private_data
+uploads
+.vscode
+.idea
+.vercel

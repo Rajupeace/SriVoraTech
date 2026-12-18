@@ -177,6 +177,14 @@ export const PAGE_SEO_DATA = {
     ogType: 'website',
     ogImage: 'https://www.srivoratech.in/og-image.png'
   },
+  '/data-deletion': {
+    title: 'User Data Deletion Instructions | SriVoraTech',
+    description: 'Official instructions on requesting permanent deletion of personal information, enquiry records, and conversation data from SriVoraTech systems.',
+    keywords: 'SriVoraTech Data Deletion, GDPR Erasure Request, WhatsApp Data Deletion, Privacy Rights',
+    canonical: 'https://www.srivoratech.in/data-deletion',
+    ogType: 'website',
+    ogImage: 'https://www.srivoratech.in/og-image.png'
+  },
   '/client-portal': {
     title: 'Client Portal & Project Milestone Tracker | SriVoraTech',
     description: 'Track active project sprint milestones, inspect architectural deliverables, and download verified artifacts on SriVoraTech client portal.',
@@ -527,49 +535,69 @@ export function generateFounderPageSchemas() {
 }
 
 // Update DOM head tags for single page routing
-export function applyRouteSEO(pathname) {
+export function applyRouteSEO(pathname, overrides = {}) {
   const normalizedPath = Object.keys(PAGE_SEO_DATA).includes(pathname) ? pathname : '/'
-  const seo = PAGE_SEO_DATA[normalizedPath] || PAGE_SEO_DATA['/']
+  const baseSeo = PAGE_SEO_DATA[normalizedPath] || PAGE_SEO_DATA['/']
+  const title = overrides?.title || baseSeo.title
+  const description = overrides?.description || baseSeo.description
+  const canonicalUrl = normalizedPath === '/' && pathname && pathname.startsWith('/blog/')
+    ? `https://www.srivoratech.in${pathname}`
+    : baseSeo.canonical
+  const isNoindex = Boolean(overrides?.noindex || baseSeo.noindex)
 
   // Update Title
-  document.title = seo.title
+  document.title = title
 
   // Update Meta Title & Description
-  let metaTitle = document.querySelector('meta[name="title"]')
-  if (metaTitle) metaTitle.setAttribute('content', seo.title)
+  const metaTitle = document.querySelector('meta[name="title"]')
+  if (metaTitle) metaTitle.setAttribute('content', title)
 
-  let metaDesc = document.querySelector('meta[name="description"]')
-  if (metaDesc) metaDesc.setAttribute('content', seo.description)
+  const metaDesc = document.querySelector('meta[name="description"]')
+  if (metaDesc) metaDesc.setAttribute('content', description)
 
-  let metaKw = document.querySelector('meta[name="keywords"]')
-  if (metaKw) metaKw.setAttribute('content', seo.keywords)
+  const metaKw = document.querySelector('meta[name="keywords"]')
+  if (metaKw) metaKw.setAttribute('content', baseSeo.keywords)
+
+  // Manage robots noindex cleanly per route
+  let metaRobots = document.querySelector('meta[name="robots"]')
+  if (!metaRobots) {
+    metaRobots = document.createElement('meta')
+    metaRobots.setAttribute('name', 'robots')
+    document.head.appendChild(metaRobots)
+  }
+  metaRobots.setAttribute(
+    'content',
+    isNoindex
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+  )
 
   // Update Canonical
-  let canonicalTag = document.querySelector('link[rel="canonical"]')
+  const canonicalTag = document.querySelector('link[rel="canonical"]')
   if (canonicalTag) {
-    canonicalTag.setAttribute('href', seo.canonical)
+    canonicalTag.setAttribute('href', canonicalUrl)
   }
 
   // Update OpenGraph
-  let ogTitle = document.querySelector('meta[property="og:title"]')
-  if (ogTitle) ogTitle.setAttribute('content', seo.title)
+  const ogTitle = document.querySelector('meta[property="og:title"]')
+  if (ogTitle) ogTitle.setAttribute('content', title)
 
-  let ogDesc = document.querySelector('meta[property="og:description"]')
-  if (ogDesc) ogDesc.setAttribute('content', seo.description)
+  const ogDesc = document.querySelector('meta[property="og:description"]')
+  if (ogDesc) ogDesc.setAttribute('content', description)
 
-  let ogUrl = document.querySelector('meta[property="og:url"]')
-  if (ogUrl) ogUrl.setAttribute('content', seo.canonical)
+  const ogUrl = document.querySelector('meta[property="og:url"]')
+  if (ogUrl) ogUrl.setAttribute('content', canonicalUrl)
 
-  let ogImage = document.querySelector('meta[property="og:image"]')
-  if (ogImage) ogImage.setAttribute('content', seo.ogImage)
+  const ogImage = document.querySelector('meta[property="og:image"]')
+  if (ogImage) ogImage.setAttribute('content', baseSeo.ogImage || DEFAULT_SEO.defaultOgImage)
 
   // Update Twitter
-  let twTitle = document.querySelector('meta[name="twitter:title"]')
-  if (twTitle) twTitle.setAttribute('content', seo.title)
+  const twTitle = document.querySelector('meta[name="twitter:title"]')
+  if (twTitle) twTitle.setAttribute('content', title)
 
-  let twDesc = document.querySelector('meta[name="twitter:description"]')
-  if (twDesc) twDesc.setAttribute('content', seo.description)
+  const twDesc = document.querySelector('meta[name="twitter:description"]')
+  if (twDesc) twDesc.setAttribute('content', description)
 
-  let twImage = document.querySelector('meta[name="twitter:image"]')
-  if (twImage) twImage.setAttribute('content', seo.ogImage)
+  const twImage = document.querySelector('meta[name="twitter:image"]')
+  if (twImage) twImage.setAttribute('content', baseSeo.ogImage || DEFAULT_SEO.defaultOgImage)
 }

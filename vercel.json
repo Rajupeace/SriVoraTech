@@ -12,6 +12,14 @@
       "destination": "/api/careers?type=experienced"
     },
     {
+      "source": "/api/health",
+      "destination": "/api/health"
+    },
+    {
+      "source": "/api/newsletter",
+      "destination": "/api/newsletter"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },
