@@ -1,5 +1,5 @@
 # Stage 1: Build static Vite frontend bundle
-FROM node:20-alpine AS builder
+FROM node:25-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -11,7 +11,7 @@ COPY src ./src
 RUN npm run build
 
 # Stage 2: Production Node runtime serving API + built SPA
-FROM node:20-alpine AS production
+FROM node:25-alpine AS production
 WORKDIR /app
 
 ENV NODE_ENV=production \
