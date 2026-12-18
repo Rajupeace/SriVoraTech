@@ -89,6 +89,10 @@ export default async function handler(req, res) {
   const rateLimit = await checkRateLimit(clientIp, { maxRequests: 5, windowSeconds: 600 })
   if (rateLimit.serviceUnavailable) {
     logger.warn({ msg: 'Rate limiter unavailable', error: rateLimit.error })
+    return res.status(503).json({
+      success: false,
+      message: 'Our submission service is temporarily unavailable. Please email contact@srivoratech.in directly.'
+    })
   }
 
   if (!rateLimit.allowed) {
