@@ -53,7 +53,7 @@ export default function App() {
   const [selectedPostSlug, setSelectedPostSlug] = useState(null)
   // Coordinate floating panels so Ask SriVoraAI and Quick Quote never overlap each other
   const [activeFloatingPanel, setActiveFloatingPanel] = useState(null) // null | 'ai' | 'quick'
-  const [isDockYielded, setIsDockYielded] = useState(false)
+  const [isDockYielded, setIsDockYielded] = useState(() => (typeof window !== 'undefined' ? window.scrollY <= 300 : true))
 
   const navigate = (path) => {
     if (path.startsWith('/#') || (path.startsWith('#') && currentPath !== '/')) {
@@ -190,6 +190,12 @@ export default function App() {
       a.bottom > b.top - pad
 
     const checkClearance = () => {
+      // Delay showing floating dock until user scrolls past the hero fold
+      if (window.scrollY <= 300) {
+        setIsDockYielded(true)
+        return
+      }
+
       const dock = dockRef.current
       if (!dock) return
       const dockRect = dock.getBoundingClientRect()

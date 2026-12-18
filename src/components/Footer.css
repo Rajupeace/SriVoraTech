@@ -562,3 +562,10 @@
   background: #f59e0b;
 }
 
+@media (max-width: 480px) {
+  .footer-links-grid,
+  .footer-nav-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

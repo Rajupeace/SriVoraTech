@@ -58,6 +58,9 @@
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-gray-200);
   box-shadow: var(--shadow-lg);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 @media (max-width: 768px) {
@@ -71,6 +74,9 @@
   grid-template-columns: 1.4fr 1fr;
   gap: 40px;
   align-items: start;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 @media (max-width: 992px) {
@@ -83,6 +89,9 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .control-step {
@@ -121,6 +130,9 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .type-btn {
@@ -135,6 +147,9 @@
   font-weight: 600;
   color: var(--color-gray-700);
   text-align: left;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   transition: all 250ms var(--ease-out-smooth);
 }
 
@@ -171,6 +186,9 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--color-gray-600);
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: left;
   transition: all 250ms var(--ease-out-smooth);
 }
 
@@ -199,6 +217,9 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .timeline-btn {
@@ -210,6 +231,10 @@
   background: var(--color-gray-100);
   border: 1.5px solid transparent;
   border-radius: var(--radius-sm);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: left;
   transition: all 250ms var(--ease-out-smooth);
 }
 
@@ -244,6 +269,45 @@
 .estimator-summary {
   position: sticky;
   top: 100px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 992px) {
+  .estimator-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .type-options,
+  .timeline-options {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .type-btn,
+  .timeline-btn {
+    width: 100%;
+  }
+
+  .tl-label {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-card-inner {
+    padding: 20px;
+  }
+
+  .summary-output {
+    grid-template-columns: 1fr;
+  }
+
+  .output-value {
+    white-space: normal;
+  }
 }
 
 .summary-card-inner {

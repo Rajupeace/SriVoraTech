@@ -314,3 +314,14 @@
     display: none;
   }
 }
+
+@media (max-width: 480px) {
+  .hero-btn-filled,
+  .hero-btn-outlined {
+    white-space: normal;
+    text-align: center;
+    height: auto;
+    min-height: 48px;
+    padding: 12px 20px;
+  }
+}
