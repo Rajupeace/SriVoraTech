@@ -8,6 +8,7 @@ RUN npm ci
 COPY index.html vite.config.js ./
 COPY public ./public
 COPY src ./src
+COPY scripts ./scripts
 RUN npm run build
 
 # Stage 2: Production Node runtime serving API + built SPA
