@@ -14,7 +14,7 @@ import SEO from './components/SEO'
 import Analytics from './components/Analytics'
 import { jumpToSection } from './utils/scrollToAnchor'
 
-// Lazy-loaded assistant & dedicated routes for minimal initial JS bundle
+// Lazy-loaded assistant & secondary routes for small initial JS bundle & 0 CLS on Home
 const AIChatWidget = lazy(() => import('./components/AIChatWidget'))
 const ServicesPage = lazy(() => import('./components/ServicesPage'))
 const ServiceDetailPage = lazy(() => import('./components/ServiceDetailPage'))
@@ -126,7 +126,8 @@ export default function App() {
   useEffect(() => {
     const glow = glowRef.current
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (!glow || reduced) return
+    const finePointer = window.matchMedia?.('(pointer: fine)').matches
+    if (!glow || reduced || !finePointer) return
 
     let animFrame
     const handleMouseMove = (e) => {
