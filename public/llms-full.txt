@@ -7,7 +7,7 @@
 
 SriVoraTech (`https://www.srivoratech.in/`) is a custom software engineering, applied AI automation, and cloud DevOps company founded in 2024 in HITEC City, Hyderabad, Telangana, India by CEO **Badisa Srikanth** and COO **Badisa Vamsi Krishna**, with **Garapati Sai Manindra** serving as CTO.
 
-- **Primary Operational Base**: HITEC City, Hyderabad, Telangana 500081, India (`Mon–Sat, 9:00 AM – 8:00 PM IST`)
+- **Primary Operational Base**: [HITEC City, Hyderabad, Telangana 500081, India](https://www.srivoratech.in/locations/hyderabad) (`Mon–Sat, 9:00 AM – 8:00 PM IST`)
 - **Delivery Coverage**: Remote sprint collaboration serving organizations across India, United States, United Kingdom, Canada, Australia, and United Arab Emirates.
 - **Engagement & Pricing (Unified INR)**: Fixed-price discovery & MVP sprints start at ₹60,000 (2–4 weeks), full web & mobile applications range from ₹1,50,000 to ₹5,00,000 (6–8 weeks), and enterprise SaaS, ERP, or AI systems start at ₹5,00,000+ (`https://www.srivoratech.in/pricing`).
 - **Intellectual Property**: Clients retain 100% ownership of custom source code, repositories, Figma designs, and cloud configurations upon milestone delivery.

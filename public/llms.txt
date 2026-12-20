@@ -42,6 +42,7 @@ SriVoraTech (`https://www.srivoratech.in`) is separate from Sriven Technologies 
 - [Pricing & Budget Estimator](https://www.srivoratech.in/pricing): Interactive INR budget and sprint timeline calculator.
 - [About SriVoraTech](https://www.srivoratech.in/about): Engineering leadership, principles, and company facts.
 - [Founder Profile — Badisa Srikanth](https://www.srivoratech.in/founder): Biography, technical focus, and direct executive contact.
+- [Hyderabad Engineering Hub](https://www.srivoratech.in/locations/hyderabad): HITEC City studio overview, operating hours, and regional delivery details.
 - [Verified Client Reviews](https://www.srivoratech.in/reviews): Verified project feedback and submission form.
 - [Engineering Blog](https://www.srivoratech.in/blog): Technical engineering articles authored by SriVoraTech leadership.
 - [Careers](https://www.srivoratech.in/careers): Open full-stack, AI, and DevOps roles with individual job detail pages.
@@ -49,9 +50,9 @@ SriVoraTech (`https://www.srivoratech.in`) is separate from Sriven Technologies 
 
 ## Featured Work by Stage (Verified Labels)
 
-- **Live Production Platform**: SriERP Pro (Academic & Institutional ERP Suite).
-- **Interactive Demos**: SmartAI Assistant Demo, ShopSphere E-Commerce Demo, EduVerse LMS Demo.
-- **Prototypes & Architecture Showcases**: HealthConnect (EMR Prototype), ProjectFlow CRM (Functional Prototype), CloudOps Multi-Region AWS & Kubernetes Architecture Case Study.
+- **Architecture Showcase**: SriERP — Education & Institutional Suite.
+- **Interactive Demos**: SmartAI — Workflow & RAG Assistant Suite, ShopSphere — Full-Stack Commerce Demo, EduVerse LMS Demo.
+- **Prototypes & Case Studies**: HealthConnect EMR Prototype, ProjectFlow CRM Prototype, CloudOps Multi-Region AWS & Kubernetes Architecture Case Study.
 
 ## Technical Articles
 
