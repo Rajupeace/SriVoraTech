@@ -9,14 +9,15 @@ export default function SEO({
   pathname = '/',
   title = null,
   description = null,
+  ogType = null,
   noindex = false,
   breadcrumbs = [],
   schema = null
 }) {
   useEffect(() => {
-    applyRouteSEO(pathname, { title, description, noindex })
+    applyRouteSEO(pathname, { title, description, noindex, ogType })
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [pathname, title, description, noindex])
+  }, [pathname, title, description, noindex, ogType])
 
   const breadcrumbSchemaData = breadcrumbs && breadcrumbs.length > 0 ? generateBreadcrumbSchema(breadcrumbs) : null
 

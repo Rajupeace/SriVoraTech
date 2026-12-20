@@ -26,8 +26,8 @@ export default function BlogPost({ postSlug, onBack }) {
         url: 'https://www.srivoratech.in/favicon.svg'
       }
     },
-    datePublished: '2026-07-28',
-    dateModified: '2026-07-29',
+    datePublished: post.isoDate || '2026-07-28',
+    dateModified: post.isoDate || '2026-07-28',
     mainEntityOfPage: `https://www.srivoratech.in/blog/${post.slug}`
   }
 
@@ -43,6 +43,7 @@ export default function BlogPost({ postSlug, onBack }) {
         pathname={`/blog/${post.slug}`}
         title={`${post.title} | SriVoraTech Blog`}
         description={post.excerpt}
+        ogType="article"
         breadcrumbs={breadcrumbs}
         schema={articleSchema}
       />

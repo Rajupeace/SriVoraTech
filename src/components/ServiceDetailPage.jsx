@@ -124,18 +124,49 @@ const SERVICE_DATA = {
 export default function ServiceDetailPage({ serviceSlug = 'web-development', onNavigate }) {
   const service = SERVICE_DATA[serviceSlug] || SERVICE_DATA['web-development']
 
+  const serviceFaqs = [
+    {
+      q: `What deliverables are included in SriVoraTech's ${service.h1}?`,
+      a: service.deliverables
+    },
+    {
+      q: `Which core technologies does SriVoraTech use for ${service.h1}?`,
+      a: `Our engineering team builds with ${service.techStack.join(', ')} alongside automated CI/CD, security hardening, and full technical documentation.`
+    },
+    {
+      q: `Who owns the intellectual property and source code?`,
+      a: 'You retain 100% ownership of all source code, cloud configurations, design assets, and intellectual property upon delivery.'
+    }
+  ]
+
   const serviceSchema = {
     '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: service.title,
-    description: service.subtitle,
-    provider: {
-      '@type': 'Organization',
-      name: COMPANY.name,
-      url: COMPANY.website
-    },
-    areaServed: ['India', 'United States', 'United Kingdom', 'Canada', 'Australia', 'United Arab Emirates'],
-    url: `${COMPANY.website}/services/${serviceSlug}`
+    '@graph': [
+      {
+        '@type': 'Service',
+        name: service.title,
+        description: service.subtitle,
+        provider: {
+          '@type': 'Organization',
+          '@id': 'https://www.srivoratech.in/#organization',
+          name: COMPANY.name,
+          url: COMPANY.website
+        },
+        areaServed: ['India', 'United States', 'United Kingdom', 'Canada', 'Australia', 'United Arab Emirates'],
+        url: `${COMPANY.website}/services/${serviceSlug}`
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: serviceFaqs.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a
+          }
+        }))
+      }
+    ]
   }
 
   const breadcrumbs = [
@@ -146,7 +177,14 @@ export default function ServiceDetailPage({ serviceSlug = 'web-development', onN
 
   return (
     <div className="service-detail-page">
-      <SEO pathname={`/services/${serviceSlug}`} breadcrumbs={breadcrumbs} schema={serviceSchema} />
+      <SEO
+        pathname={`/services/${serviceSlug}`}
+        title={`${service.title} | SriVoraTech`}
+        description={service.subtitle}
+        ogType="article"
+        breadcrumbs={breadcrumbs}
+        schema={serviceSchema}
+      />
 
       <section className="service-hero-section">
         <div className="container">
@@ -194,6 +232,20 @@ export default function ServiceDetailPage({ serviceSlug = 'web-development', onN
           </div>
           <div className="deliverable-box">
             <strong>Standard Deliverable:</strong> {service.deliverables}
+          </div>
+        </div>
+      </section>
+
+      <section className="service-faq-section">
+        <div className="container">
+          <h2>Key Questions &amp; Direct Answers</h2>
+          <div className="service-faq-grid">
+            {serviceFaqs.map((item, idx) => (
+              <article key={idx} className="service-faq-card">
+                <h3>{item.q}</h3>
+                <p>{item.a}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>

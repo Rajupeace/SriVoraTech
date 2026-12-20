@@ -294,26 +294,29 @@ export default function App() {
     // Homepage view (also targets /services and /contact section scrolls)
     if (currentPath === '/' || currentPath === '' || currentPath === '/services' || currentPath === '/contact') {
       return (
-        <main>
-          <Hero />
-          <CoreServicesSummary onNavigate={navigate} />
-          <WorkShowcase />
-          <ProjectCards />
-          <TrustTicker />
-          <Services onNavigate={navigate} />
-          <WhyChoose />
-          <TechStack />
-          <OnboardingSteps />
-          <ProjectEstimator onNavigate={navigate} />
-          <Challenges />
-          <QuoteBlock />
-          <Leadership />
-          <Achievements />
-          <WebsiteRating />
-          <FAQ />
-          <PreFooterCTA />
-          <Contact />
-        </main>
+        <>
+          <SEO pathname={currentPath} />
+          <main>
+            <Hero />
+            <CoreServicesSummary onNavigate={navigate} />
+            <WorkShowcase />
+            <ProjectCards />
+            <TrustTicker />
+            <Services onNavigate={navigate} />
+            <WhyChoose />
+            <TechStack />
+            <OnboardingSteps />
+            <ProjectEstimator onNavigate={navigate} />
+            <Challenges />
+            <QuoteBlock />
+            <Leadership />
+            <Achievements />
+            <WebsiteRating />
+            <FAQ />
+            <PreFooterCTA />
+            <Contact />
+          </main>
+        </>
       )
     }
 
@@ -323,7 +326,6 @@ export default function App() {
 
   return (
     <div className="app">
-      <SEO pathname={currentPath} />
       <Analytics />
 
       {/* Mouse tracker ambient light */}

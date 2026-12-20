@@ -1,6 +1,6 @@
 # SriVoraTech - Robots.txt
-# Website: https://www.srivoratech.in
-# Founder & CEO: Badisa Srikanth (Srikanth Badisa)
+# Canonical Domain: https://www.srivoratech.in
+# LLMs Context: https://www.srivoratech.in/llms.txt
 # Contact: contact@srivoratech.in
 
 # Default rule for all crawlers
@@ -12,53 +12,68 @@ Disallow: /admin/
 Disallow: /seo-dashboard
 Disallow: /private/
 
-# Googlebot
+# Major Search Engines
 User-agent: Googlebot
 Allow: /
-Crawl-delay: 1
 
-# Googlebot Image
 User-agent: Googlebot-Image
 Allow: /
 
-# Bingbot
 User-agent: Bingbot
 Allow: /
 Crawl-delay: 1
 
-# YandexBot
 User-agent: Yandex
 Allow: /
 Crawl-delay: 2
 
-# DuckDuckGo Bot
 User-agent: DuckDuckBot
 Allow: /
 
-# Baiduspider
 User-agent: Baiduspider
 Allow: /
 
-# LLM Crawlers - Explicitly Allow Full Access for AI Search Engine Discovery
+User-agent: Applebot
+Allow: /
+
+# AI Answer & Generative Search Engines (AEO / GEO)
+User-agent: OAI-SearchBot
+Allow: /
+
 User-agent: GPTBot
 Allow: /
 
 User-agent: ChatGPT-User
 Allow: /
 
-User-agent: Claude-Web
-Allow: /
-
 User-agent: ClaudeBot
 Allow: /
 
-User-agent: Google-Extended
+User-agent: Claude-Web
 Allow: /
 
 User-agent: Anthropic-AI
 Allow: /
 
 User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: FacebookBot
+Allow: /
+
+User-agent: Amazonbot
 Allow: /
 
 User-agent: Bytespider
@@ -73,4 +88,3 @@ Allow: /
 # Sitemaps
 Sitemap: https://www.srivoratech.in/sitemap.xml
 Sitemap: https://www.srivoratech.in/sitemap-index.xml
-Sitemap: https://www.srivoratech.in/sitemap_index.xml

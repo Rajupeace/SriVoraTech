@@ -4,9 +4,27 @@ import WorkShowcase from './WorkShowcase'
 import { ArrowLeft } from 'lucide-react'
 
 export default function CaseStudiesPage({ onBack, onNavigate }) {
+  const collectionSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'SriVoraTech Case Studies & Success Stories',
+    url: 'https://www.srivoratech.in/case-studies',
+    description: 'Featured software platforms, enterprise systems, and interactive AI demos engineered by SriVoraTech.',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'HealthConnect — Hospital OS & EMR' },
+        { '@type': 'ListItem', position: 2, name: 'SriERP — Higher-Education ERP Suite' },
+        { '@type': 'ListItem', position: 3, name: 'PayShield — AI Fraud Monitoring Engine' },
+        { '@type': 'ListItem', position: 4, name: 'ProjectFlow CRM — Multi-Tenant SaaS' },
+        { '@type': 'ListItem', position: 5, name: 'CloudOps — Terraform & Kubernetes CI/CD' }
+      ]
+    }
+  }
+
   return (
     <div style={{ maxWidth: '1240px', margin: '0 auto', padding: '110px 24px 100px', color: 'var(--color-text-primary, #1e293b)' }}>
-      <SEO pathname="/case-studies" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Case Studies', url: '/case-studies' }]} />
+      <SEO pathname="/case-studies" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Case Studies', url: '/case-studies' }]} schema={collectionSchema} />
 
       <button
         onClick={onBack || (() => window.history.back())}

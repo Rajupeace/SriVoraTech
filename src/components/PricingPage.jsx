@@ -5,9 +5,33 @@ import FAQ from './FAQ'
 import { CheckCircle2, Zap, ShieldCheck, ArrowLeft } from 'lucide-react'
 
 export default function PricingPage({ onBack, onNavigate }) {
+  const pricingSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Transparent Pricing & Project Cost Estimator | SriVoraTech',
+    url: 'https://www.srivoratech.in/pricing',
+    description: 'Estimate software, AI, web, mobile, and cloud project budgets with SriVoraTech.',
+    mainEntity: {
+      '@type': 'OfferCatalog',
+      name: 'SriVoraTech Software & AI Engagement Models',
+      itemListElement: [
+        {
+          '@type': 'Offer',
+          name: 'MVP Discovery & Fixed-Price Sprint (2–4 Weeks)',
+          description: 'End-to-end scope validation, UI/UX design, production codebase, and 100% IP transfer.'
+        },
+        {
+          '@type': 'Offer',
+          name: 'Enterprise Platform Build (6–10 Weeks)',
+          description: 'Multi-tenant SaaS, ERP/CRM, guardrailed AI RAG workflows, and automated CI/CD cloud setup.'
+        }
+      ]
+    }
+  }
+
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '110px 24px 100px', color: 'var(--color-text-primary, #1e293b)' }}>
-      <SEO pathname="/pricing" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Pricing', url: '/pricing' }]} />
+      <SEO pathname="/pricing" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Pricing', url: '/pricing' }]} schema={pricingSchema} />
 
       <button
         onClick={onBack || (() => window.history.back())}
@@ -29,7 +53,7 @@ export default function PricingPage({ onBack, onNavigate }) {
       <ProjectEstimator onNavigate={onNavigate} />
 
       <div style={{ marginTop: '80px' }}>
-        <FAQ />
+        <FAQ includeSchema={true} />
       </div>
     </div>
   )

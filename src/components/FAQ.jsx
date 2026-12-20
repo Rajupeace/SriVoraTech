@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
+import StructuredData from './StructuredData'
+import { generateFAQSchema } from '../lib/seo'
 import { ChevronDown, Search, X, HelpCircle } from 'lucide-react'
 import './FAQ.css'
 
@@ -55,7 +57,7 @@ const categories = [
   { id: 'scope', label: 'Scope & Custom Build' },
 ]
 
-export default function FAQ() {
+export default function FAQ({ includeSchema = false }) {
   const [openIndex, setOpenIndex] = useState(0)
   const [activeCat, setActiveCat] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -75,6 +77,9 @@ export default function FAQ() {
 
   return (
     <section className="faq section" id="faq">
+      {includeSchema && (
+        <StructuredData data={generateFAQSchema(faqs.map((f) => ({ q: f.question, a: f.answer })))} />
+      )}
       <div className="container">
         <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`} style={{ textAlign: 'center' }}>
           <div className="faq-badge" style={{ display: 'inline-flex', margin: '0 auto 16px', alignItems: 'center' }}>

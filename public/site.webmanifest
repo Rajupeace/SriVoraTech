@@ -1,16 +1,23 @@
 {
-  "name": "SriVoraTech - Next-Gen IT Services & AI Solutions",
+  "name": "SriVoraTech - Custom Software, AI & Cloud Engineering",
   "short_name": "SriVoraTech",
-  "description": "SriVoraTech (srivoratech.in), founded by CEO Badisa Srikanth, delivers custom software, AI engineering, web & mobile applications, and cloud services.",
+  "description": "SriVoraTech (www.srivoratech.in), founded by CEO Badisa Srikanth in Hyderabad, delivers custom software, AI automation, web & mobile apps, and cloud DevOps.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#060919",
-  "theme_color": "#060919",
+  "background_color": "#ffffff",
+  "theme_color": "#0067F4",
   "icons": [
     {
       "src": "/favicon.svg",
-      "sizes": "192x192 512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/og-image.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

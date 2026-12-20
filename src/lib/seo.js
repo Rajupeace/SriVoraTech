@@ -24,10 +24,12 @@ export const DEFAULT_SEO = {
     addressCountry: 'IN'
   },
   socialLinks: [
-    'https://twitter.com/SriVoraTech',
-    'https://linkedin.com/company/srivoratech',
-    'https://github.com/SriVoraTech',
-    'https://facebook.com/SriVoraTech'
+    'https://www.linkedin.com/company/srivoratech',
+    'https://www.linkedin.com/in/srikanthbadisa/',
+    'https://github.com/Rajupeace/SriVoraTech',
+    'https://x.com/srivorateclrqn',
+    'https://www.instagram.com/srivora_tech',
+    'https://www.facebook.com/p/SriVoratech-SriVoratech-61591870486562/'
   ],
   targetCountries: ['India', 'United States', 'United Kingdom', 'Canada', 'Australia', 'United Arab Emirates']
 }
@@ -248,8 +250,10 @@ export function generateOrganizationSchema() {
       url: DEFAULT_SEO.domain,
       image: 'https://www.srivoratech.in/badisa_srikanth.jpg',
       sameAs: [
-        'https://linkedin.com/in/badisasrikanth',
-        'https://twitter.com/badisasrikanth'
+        'https://www.linkedin.com/in/srikanthbadisa/',
+        'https://www.linkedin.com/in/srikanth-badisa-7090b4317',
+        'https://github.com/Rajupeace',
+        'https://x.com/srivorateclrqn'
       ]
     },
     member: [
@@ -466,7 +470,7 @@ export function generateFounderPageSchemas() {
     name: 'Founder of SriVoraTech | Badisa Srikanth',
     url: 'https://www.srivoratech.in/founder',
     dateCreated: '2024-01-01',
-    dateModified: '2026-07-29',
+    dateModified: '2026-12-20',
     mainEntity: founderPersonSchema
   }
 
@@ -536,14 +540,21 @@ export function generateFounderPageSchemas() {
 
 // Update DOM head tags for single page routing
 export function applyRouteSEO(pathname, overrides = {}) {
-  const normalizedPath = Object.keys(PAGE_SEO_DATA).includes(pathname) ? pathname : '/'
-  const baseSeo = PAGE_SEO_DATA[normalizedPath] || PAGE_SEO_DATA['/']
+  const cleanPath = (pathname || '/').split('?')[0].split('#')[0] || '/'
+  const normalizedPath = Object.keys(PAGE_SEO_DATA).includes(cleanPath) ? cleanPath : null
+  const isNoindex = Boolean(overrides?.noindex || PAGE_SEO_DATA[normalizedPath]?.noindex)
+  const baseSeo = normalizedPath
+    ? PAGE_SEO_DATA[normalizedPath]
+    : (isNoindex ? PAGE_SEO_DATA['/404'] : PAGE_SEO_DATA['/'])
   const title = overrides?.title || baseSeo.title
   const description = overrides?.description || baseSeo.description
-  const canonicalUrl = normalizedPath === '/' && pathname && pathname.startsWith('/blog/')
-    ? `https://www.srivoratech.in${pathname}`
-    : baseSeo.canonical
-  const isNoindex = Boolean(overrides?.noindex || baseSeo.noindex)
+  const canonicalUrl = overrides?.canonical || (
+    cleanPath.startsWith('/blog/') || cleanPath.startsWith('/services/') || isNoindex
+      ? `https://www.srivoratech.in${cleanPath}`
+      : baseSeo.canonical
+  )
+  const ogType = overrides?.ogType || baseSeo.ogType || 'website'
+  const ogImage = overrides?.ogImage || baseSeo.ogImage || DEFAULT_SEO.defaultOgImage
 
   // Update Title
   document.title = title
@@ -556,7 +567,7 @@ export function applyRouteSEO(pathname, overrides = {}) {
   if (metaDesc) metaDesc.setAttribute('content', description)
 
   const metaKw = document.querySelector('meta[name="keywords"]')
-  if (metaKw) metaKw.setAttribute('content', baseSeo.keywords)
+  if (metaKw) metaKw.setAttribute('content', overrides?.keywords || baseSeo.keywords)
 
   // Manage robots noindex cleanly per route
   let metaRobots = document.querySelector('meta[name="robots"]')
@@ -572,13 +583,19 @@ export function applyRouteSEO(pathname, overrides = {}) {
       : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
   )
 
-  // Update Canonical
+  // Update Canonical & multi-region hreflang alternates
   const canonicalTag = document.querySelector('link[rel="canonical"]')
   if (canonicalTag) {
     canonicalTag.setAttribute('href', canonicalUrl)
   }
+  document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((link) => {
+    link.setAttribute('href', canonicalUrl)
+  })
 
   // Update OpenGraph
+  const ogTypeTag = document.querySelector('meta[property="og:type"]')
+  if (ogTypeTag) ogTypeTag.setAttribute('content', ogType)
+
   const ogTitle = document.querySelector('meta[property="og:title"]')
   if (ogTitle) ogTitle.setAttribute('content', title)
 
@@ -588,8 +605,11 @@ export function applyRouteSEO(pathname, overrides = {}) {
   const ogUrl = document.querySelector('meta[property="og:url"]')
   if (ogUrl) ogUrl.setAttribute('content', canonicalUrl)
 
-  const ogImage = document.querySelector('meta[property="og:image"]')
-  if (ogImage) ogImage.setAttribute('content', baseSeo.ogImage || DEFAULT_SEO.defaultOgImage)
+  const ogImageTag = document.querySelector('meta[property="og:image"]')
+  if (ogImageTag) ogImageTag.setAttribute('content', ogImage)
+
+  const ogImageSecureTag = document.querySelector('meta[property="og:image:secure_url"]')
+  if (ogImageSecureTag) ogImageSecureTag.setAttribute('content', ogImage)
 
   // Update Twitter
   const twTitle = document.querySelector('meta[name="twitter:title"]')
@@ -598,6 +618,9 @@ export function applyRouteSEO(pathname, overrides = {}) {
   const twDesc = document.querySelector('meta[name="twitter:description"]')
   if (twDesc) twDesc.setAttribute('content', description)
 
+  const twUrl = document.querySelector('meta[name="twitter:url"]')
+  if (twUrl) twUrl.setAttribute('content', canonicalUrl)
+
   const twImage = document.querySelector('meta[name="twitter:image"]')
-  if (twImage) twImage.setAttribute('content', baseSeo.ogImage || DEFAULT_SEO.defaultOgImage)
+  if (twImage) twImage.setAttribute('content', ogImage)
 }

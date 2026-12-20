@@ -22,6 +22,7 @@ export const BLOG_POSTS = [
     authorImage: srikanthPhoto,
     readTime: '6 min read',
     date: 'July 28, 2026',
+    isoDate: '2026-07-28',
     content: `
       <h2>Introduction</h2>
       <p>Achieving a 100/100 SEO and performance score on Google Lighthouse requires a holistic strategy spanning server-side rendering, asset optimization, security headers, and structured data schemas.</p>
@@ -51,6 +52,7 @@ export const BLOG_POSTS = [
     authorImage: saiPhoto,
     readTime: '8 min read',
     date: 'July 20, 2026',
+    isoDate: '2026-07-20',
     content: `
       <h2>Introduction</h2>
       <p>Autonomous AI agents are transforming how enterprises handle customer support, medical documentation, and document analysis.</p>
@@ -74,6 +76,7 @@ export const BLOG_POSTS = [
     authorImage: vamsiPhoto,
     readTime: '5 min read',
     date: 'July 15, 2026',
+    isoDate: '2026-07-15',
     content: `
       <h2>Introduction</h2>
       <p>As startups scale, rigid third-party software leads to operational bottlenecks. Custom ERP and CRM solutions provide complete data ownership and custom workflow automation.</p>
@@ -94,6 +97,7 @@ export const BLOG_POSTS = [
     authorImage: saiPhoto,
     readTime: '7 min read',
     date: 'August 12, 2026',
+    isoDate: '2026-08-12',
     content: `
       <h2>Why Declarative Infrastructure Matters</h2>
       <p>Manual cloud console clicks create fragile environments where staging silently diverges from production. Defining VPCs, object buckets, and Kubernetes node pools in versioned Terraform modules guarantees repeatable provisioning across regions.</p>
@@ -120,6 +124,7 @@ export const BLOG_POSTS = [
     authorImage: srikanthPhoto,
     readTime: '6 min read',
     date: 'August 18, 2026',
+    isoDate: '2026-08-18',
     content: `
       <h2>Closing the Gap Between Build and Runtime</h2>
       <p>Passing a Vite build alone does not guarantee production safety. Modern full-stack CI pipelines validate schema contracts with Zod, run static secret scans, enforce CSP headers, and verify live endpoints immediately after deployment.</p>
@@ -132,7 +137,34 @@ export const BLOG_POSTS = [
 
 export default function BlogHub({ onSelectPost, onNavigate }) {
   const [activeCategory, setActiveCategory] = useState('All')
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useState(() => {
+    if (typeof window === 'undefined') return ''
+    return new URLSearchParams(window.location.search).get('q') || ''
+  })
+
+  const blogSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: 'SriVoraTech Technical Engineering Blog',
+    url: 'https://www.srivoratech.in/blog',
+    description: 'Engineering guides on React, Next.js SEO, RAG AI systems, enterprise ERP, and Kubernetes/Terraform DevOps.',
+    publisher: {
+      '@type': 'Organization',
+      name: 'SriVoraTech',
+      url: 'https://www.srivoratech.in/'
+    },
+    blogPost: BLOG_POSTS.map((post) => ({
+      '@type': 'BlogPosting',
+      headline: post.title,
+      description: post.excerpt,
+      datePublished: post.isoDate,
+      url: `https://www.srivoratech.in/blog/${post.slug}`,
+      author: {
+        '@type': 'Person',
+        name: post.author
+      }
+    }))
+  }
 
   const categories = ['All', 'Web Development', 'AI & Automation', 'Software Engineering', 'Cloud & DevOps']
 
@@ -144,7 +176,7 @@ export default function BlogHub({ onSelectPost, onNavigate }) {
 
   return (
     <div className="blog-hub-page" style={{ padding: '110px 24px 100px', maxWidth: '1200px', margin: '0 auto', color: 'var(--color-text-primary, #1e293b)' }}>
-      <SEO pathname="/blog" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Blog', url: '/blog' }]} />
+      <SEO pathname="/blog" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Blog', url: '/blog' }]} schema={blogSchema} />
 
       <div style={{ textAlign: 'center', marginBottom: '50px' }}>
         <span style={{ color: '#0067f4', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '0.85rem' }}>Insights &amp; Innovation</span>
