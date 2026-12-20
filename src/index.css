@@ -622,6 +622,18 @@ input, textarea, select {
   border: 0;
 }
 
+/* Skip initial offscreen style/layout cost on below-the-fold homepage sections */
+.core-services-section,
+.delivery-process-section,
+.trust-section,
+.faq.section,
+.pre-footer-cta,
+.contact.section,
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
 /* Ensure keyboard focus-visible indicators are never suppressed by component CSS */
 a:focus-visible,
 button:focus-visible,
