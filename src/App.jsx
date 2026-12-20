@@ -31,6 +31,7 @@ const BlogHub = lazy(() => import('./components/BlogHub'))
 const BlogPost = lazy(() => import('./components/BlogPost'))
 const AboutPage = lazy(() => import('./components/AboutPage'))
 const FounderPage = lazy(() => import('./components/FounderPage'))
+const LocationHyderabadPage = lazy(() => import('./components/LocationHyderabadPage'))
 const PrivacyPolicyPage = lazy(() => import('./components/PrivacyPolicyPage'))
 const TermsPage = lazy(() => import('./components/TermsPage'))
 const DataDeletionPage = lazy(() => import('./components/DataDeletionPage'))
@@ -44,6 +45,25 @@ export default function App() {
   const [currentHash, setCurrentHash] = useState(window.location.hash)
   const [showSplash, setShowSplash] = useState(false)
   const [selectedPostSlug, setSelectedPostSlug] = useState(null)
+  const [widgetReady, setWidgetReady] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    let idleId = null
+    let timerId = null
+    const activate = () => setWidgetReady(true)
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(activate, { timeout: 750 })
+    } else {
+      timerId = setTimeout(activate, 500)
+    }
+    return () => {
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId)
+      }
+      if (timerId !== null) clearTimeout(timerId)
+    }
+  }, [])
 
   const navigate = (path) => {
     if (path.startsWith('/#') || (path.startsWith('#') && currentPath !== '/')) {
@@ -173,6 +193,9 @@ export default function App() {
     if (currentPath === '/founder') {
       return <FounderPage onNavigate={navigate} />
     }
+    if (currentPath === '/locations/hyderabad') {
+      return <LocationHyderabadPage onBack={() => navigate('/')} onNavigate={navigate} />
+    }
     if (currentPath === '/privacy') {
       return <PrivacyPolicyPage onBack={() => navigate('/')} onNavigate={navigate} />
     }
@@ -238,7 +261,7 @@ export default function App() {
 
       <Footer onNavigate={navigate} onOpenIntro={() => setShowSplash(true)} />
 
-      {!hideFloatingWidget && (
+      {widgetReady && !hideFloatingWidget && (
         <Suspense fallback={null}>
           <AIChatWidget onNavigate={navigate} />
         </Suspense>

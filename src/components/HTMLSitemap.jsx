@@ -47,7 +47,8 @@ export default function HTMLSitemap({ onNavigate }) {
         { name: 'Case Studies & Stories', path: '/case-studies' },
         { name: 'Pricing & Estimator', path: '/pricing' },
         { name: 'Verified Client Reviews', path: '/reviews' },
-        { name: 'Careers & Open Roles', path: '/careers' }
+        { name: 'Careers & Open Roles', path: '/careers' },
+        { name: 'Hyderabad Engineering Hub', path: '/locations/hyderabad' }
       ]
     },
     {

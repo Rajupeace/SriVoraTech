@@ -186,6 +186,12 @@ async function runVerification() {
         forbidTypes: ['FAQPage', 'JobPosting']
       },
       {
+        path: '/locations/hyderabad',
+        expectH1: 'Engineering in Hyderabad',
+        requireTypes: ['LocalBusiness', 'ProfessionalService', 'FAQPage', 'BreadcrumbList'],
+        forbidTypes: ['JobPosting', 'TechArticle']
+      },
+      {
         path: '/reviews',
         expectH1: 'Verified Client Reviews',
         requireTypes: ['CollectionPage'],

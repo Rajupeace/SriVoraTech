@@ -16,7 +16,7 @@ const footerLinks = [
   { name: 'Client Portal', href: '/client-portal', isRoute: true },
   { name: 'Technical Blog', href: '/blog', isRoute: true },
   { name: 'Careers', href: '/careers', isRoute: true },
-  { name: 'Cloud & DevOps', href: '/services/cloud-services', isRoute: true },
+  { name: 'Hyderabad Studio', href: '/locations/hyderabad', isRoute: true },
   { name: 'Contact Us', href: '/contact', isRoute: true },
 ]
 

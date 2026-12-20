@@ -3,6 +3,19 @@
  * Single source of truth for company contact details, branding, NAP, and legal identifiers.
  */
 
+const readPublicEnv = (key) => {
+  const metaVal = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env[key] : ''
+  const procVal = typeof process !== 'undefined' && process.env ? process.env[key] : ''
+  return String(metaVal || procVal || '').trim()
+}
+
+const directoryProfiles = [
+  { label: 'Google Business Profile', url: readPublicEnv('VITE_GOOGLE_BUSINESS_URL') },
+  { label: 'JustDial', url: readPublicEnv('VITE_JUSTDIAL_URL') },
+  { label: 'Sulekha', url: readPublicEnv('VITE_SULEKHA_URL') },
+  { label: 'IndiaMART', url: readPublicEnv('VITE_INDIAMART_URL') }
+].filter((item) => /^https:\/\//i.test(item.url))
+
 export const COMPANY_CONFIG = {
   name: 'SriVoraTech',
   legalName: 'SriVoraTech Technologies',
@@ -81,6 +94,14 @@ export const COMPANY_CONFIG = {
     twitter: 'https://x.com/srivorateclrqn',
     instagram: 'https://www.instagram.com/srivora_tech',
     facebook: 'https://www.facebook.com/p/SriVoratech-SriVoratech-61591870486562/',
+  },
+
+  directories: {
+    googleBusiness: readPublicEnv('VITE_GOOGLE_BUSINESS_URL'),
+    justdial: readPublicEnv('VITE_JUSTDIAL_URL'),
+    sulekha: readPublicEnv('VITE_SULEKHA_URL'),
+    indiamart: readPublicEnv('VITE_INDIAMART_URL'),
+    activeList: directoryProfiles
   },
 
   yearEstablished: 2024,

@@ -131,6 +131,13 @@
   </url>
 
   <url>
+    <loc>https://www.srivoratech.in/locations/hyderabad</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
     <loc>https://www.srivoratech.in/privacy</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>

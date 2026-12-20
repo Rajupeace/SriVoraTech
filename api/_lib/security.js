@@ -71,11 +71,11 @@ export function getCookieNames(req) {
 export function buildCspPolicy({ upgradeInsecure = isProductionEnv() } = {}) {
   const directives = [
     "default-src 'self'",
-    "script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com",
+    "script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms",
     "style-src 'self' https://fonts.googleapis.com https://api.fontshare.com https://cdn.fontshare.com",
     "font-src 'self' data: https://fonts.gstatic.com https://api.fontshare.com https://cdn.fontshare.com",
-    "img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com",
-    "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://stats.g.doubleclick.net",
+    "img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com https://c.bing.com https://*.clarity.ms",
+    "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://stats.g.doubleclick.net https://*.clarity.ms",
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",

@@ -239,6 +239,93 @@ function renderInnerRouteHtml(routePath, cfg) {
   </section>`)
   }
 
+  if (routePath === '/locations/hyderabad') {
+    return buildNavHeaderAndFooter(`
+  <section>
+    <h1>Custom Software, Applied AI &amp; Cloud Engineering in Hyderabad</h1>
+    <p>${escapeHtml(cfg.description)}</p>
+    <p>Studio: ${escapeHtml(COMPANY_CONFIG.legalName)}, ${escapeHtml(COMPANY_CONFIG.location.addressDisplay)} &bull; Hours: ${escapeHtml(COMPANY_CONFIG.location.openingHoursDisplay)} &bull; Phone: ${escapeHtml(COMPANY_CONFIG.phone.display)} &bull; Email: ${escapeHtml(COMPANY_CONFIG.email.support)}</p>
+    <h2>Core Engineering Services in Hyderabad</h2>
+    <ul>
+      ${CORE_HOME_SERVICES.map((s) => `<li><a href="/services/${escapeHtml(s.slug)}">${escapeHtml(s.title)}</a> (${escapeHtml(s.startingAt)}) — ${escapeHtml(s.summary)}</li>`).join('\n      ')}
+    </ul>
+    <p><a href="/contact">Request a Discovery Call</a> | <a href="/pricing">Open Cost Estimator</a></p>
+  </section>`)
+  }
+
+  if (routePath === '/locations/hyderabad') {
+    const locUrl = `${DOMAIN}/locations/hyderabad`
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': ['ProfessionalService', 'LocalBusiness'],
+            '@id': `${locUrl}#localbusiness`,
+            name: COMPANY_CONFIG.name,
+            legalName: COMPANY_CONFIG.legalName,
+            url: locUrl,
+            image: `${DOMAIN}/og-image.png`,
+            description: PAGE_SEO_DATA['/locations/hyderabad'].description,
+            telephone: COMPANY_CONFIG.phone.display,
+            email: COMPANY_CONFIG.email.support,
+            priceRange: '₹60,000 - ₹15,00,000+',
+            address: {
+              '@type': 'PostalAddress',
+              streetAddress: COMPANY_CONFIG.location.streetAddress,
+              addressLocality: COMPANY_CONFIG.location.city,
+              addressRegion: COMPANY_CONFIG.location.state,
+              postalCode: COMPANY_CONFIG.location.postalCode,
+              addressCountry: COMPANY_CONFIG.location.countryCode
+            },
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: COMPANY_CONFIG.location.geo.latitude,
+              longitude: COMPANY_CONFIG.location.geo.longitude
+            },
+            openingHoursSpecification: [
+              {
+                '@type': 'OpeningHoursSpecification',
+                dayOfWeek: COMPANY_CONFIG.location.openingHoursSchema.dayOfWeek,
+                opens: COMPANY_CONFIG.location.openingHoursSchema.opens,
+                closes: COMPANY_CONFIG.location.openingHoursSchema.closes
+              }
+            ],
+            areaServed: ['Hyderabad', 'Telangana', 'India', 'Global Remote']
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${DOMAIN}/` },
+              { '@type': 'ListItem', position: 2, name: 'Hyderabad Engineering Hub', item: locUrl }
+            ]
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Where is SriVoraTech located in Hyderabad?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: `SriVoraTech operates out of ${COMPANY_CONFIG.location.addressDisplay}, working with startups and enterprises across Hyderabad, Telangana, India, and global remote clients.`
+                }
+              },
+              {
+                '@type': 'Question',
+                name: 'Can Hyderabad clients schedule in-person or video discovery calls?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: `Yes. Submit a request via our Contact page or call ${COMPANY_CONFIG.phone.display} (${COMPANY_CONFIG.location.openingHoursDisplay}) to arrange a discovery session.`
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+
   if (routePath === '/reviews') {
     return buildNavHeaderAndFooter(`
   <section>
@@ -291,6 +378,11 @@ function replaceMetaInHtml(baseHtml, meta, routePath, isInnerRoute = true) {
   out = out.replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/i, `$1${titleEsc}$2`)
   out = out.replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i, `$1${descEsc}$2`)
   out = out.replace(/(<meta\s+name="twitter:image"\s+content=")[^"]*(")/i, `$1${ogImgEsc}$2`)
+
+  const bingCode = (process.env.BING_SITE_VERIFICATION || '').trim()
+  if (bingCode && !/name="msvalidate\.01"/i.test(out)) {
+    out = out.replace('</head>', `    <meta name="msvalidate.01" content="${escapeHtml(bingCode)}" />\n  </head>`)
+  }
 
   if (meta.schemas && meta.schemas.length > 0) {
     const schemaTags = meta.schemas
@@ -506,6 +598,79 @@ function getRouteSchemas(routePath) {
     ]
   }
 
+  if (routePath === '/locations/hyderabad') {
+    const locUrl = `${DOMAIN}/locations/hyderabad`
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': ['ProfessionalService', 'LocalBusiness'],
+            '@id': `${locUrl}#localbusiness`,
+            name: COMPANY_CONFIG.name,
+            legalName: COMPANY_CONFIG.legalName,
+            url: locUrl,
+            image: `${DOMAIN}/og-image.png`,
+            description: PAGE_SEO_DATA['/locations/hyderabad'].description,
+            telephone: COMPANY_CONFIG.phone.display,
+            email: COMPANY_CONFIG.email.support,
+            priceRange: '₹60,000 - ₹15,00,000+',
+            address: {
+              '@type': 'PostalAddress',
+              streetAddress: COMPANY_CONFIG.location.streetAddress,
+              addressLocality: COMPANY_CONFIG.location.city,
+              addressRegion: COMPANY_CONFIG.location.state,
+              postalCode: COMPANY_CONFIG.location.postalCode,
+              addressCountry: COMPANY_CONFIG.location.countryCode
+            },
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: COMPANY_CONFIG.location.geo.latitude,
+              longitude: COMPANY_CONFIG.location.geo.longitude
+            },
+            openingHoursSpecification: [
+              {
+                '@type': 'OpeningHoursSpecification',
+                dayOfWeek: COMPANY_CONFIG.location.openingHoursSchema.dayOfWeek,
+                opens: COMPANY_CONFIG.location.openingHoursSchema.opens,
+                closes: COMPANY_CONFIG.location.openingHoursSchema.closes
+              }
+            ],
+            areaServed: ['Hyderabad', 'Telangana', 'India', 'Global Remote']
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${DOMAIN}/` },
+              { '@type': 'ListItem', position: 2, name: 'Hyderabad Engineering Hub', item: locUrl }
+            ]
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Where is SriVoraTech located in Hyderabad?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: `SriVoraTech operates out of ${COMPANY_CONFIG.location.addressDisplay}, working with startups and enterprises across Hyderabad, Telangana, India, and global remote clients.`
+                }
+              },
+              {
+                '@type': 'Question',
+                name: 'Can Hyderabad clients schedule in-person or video discovery calls?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: `Yes. Submit a request via our Contact page or call ${COMPANY_CONFIG.phone.display} (${COMPANY_CONFIG.location.openingHoursDisplay}) to arrange a discovery session.`
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+
   if (routePath === '/reviews') {
     return [
       {
@@ -590,6 +755,7 @@ function generateSitemapXml() {
       '/about': '0.9',
       '/case-studies': '0.85',
       '/pricing': '0.85',
+      '/locations/hyderabad': '0.9',
       '/blog': '0.85',
       '/contact': '0.85',
       '/reviews': '0.8',
@@ -796,6 +962,12 @@ function run() {
   const sitemapXml = generateSitemapXml()
   fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml)
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml)
+
+  const bingCode = (process.env.BING_SITE_VERIFICATION || '').trim()
+  if (bingCode) {
+    const bingXml = `<?xml version="1.0"?>\n<users>\n\t<user>${escapeXml(bingCode)}</user>\n</users>\n`
+    fs.writeFileSync(path.join(DIST_DIR, 'BingSiteAuth.xml'), bingXml)
+  }
 
   // 6. Write valid route manifest
   fs.writeFileSync(path.join(DIST_DIR, 'routes-manifest.json'), JSON.stringify({ routes: validRoutes }, null, 2))

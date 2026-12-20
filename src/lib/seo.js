@@ -178,6 +178,14 @@ export const PAGE_SEO_DATA = {
     ogType: 'website',
     ogImage: 'https://www.srivoratech.in/og-image.png'
   },
+  '/locations/hyderabad': {
+    title: 'Software, AI & Cloud Engineering Company in Hyderabad | SriVoraTech',
+    description: 'SriVoraTech builds custom web apps, applied AI automation, and cloud DevOps infrastructure from HITEC City, Hyderabad, Telangana.',
+    keywords: 'Software Development Company Hyderabad, AI Engineering Hyderabad, HITEC City Software Studio, Cloud DevOps Hyderabad, SriVoraTech Hyderabad',
+    canonical: 'https://www.srivoratech.in/locations/hyderabad',
+    ogType: 'website',
+    ogImage: 'https://www.srivoratech.in/og-image.png'
+  },
 
   '/404': {
     title: '404 - Page Not Found | SriVoraTech',

@@ -2,11 +2,20 @@ import { useEffect, useState } from 'react'
 
 const CONSENT_STORAGE_KEY = 'svt_analytics_consent'
 
+const DEFAULT_CLARITY_ID = (
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_CLARITY_PROJECT_ID) ||
+  ''
+).trim()
+
 /**
- * Consent-gated, deferred GA4 analytics (single tracker, no duplicate GTM load).
+ * Consent-gated, deferred GA4 & optional Microsoft Clarity analytics (no duplicate GTM load).
  * Tracks SPA route transitions cleanly once consent is granted.
  */
-export default function Analytics({ pathname = '/', gaId = 'G-HH0PJXC25F' }) {
+export default function Analytics({
+  pathname = '/',
+  gaId = 'G-HH0PJXC25F',
+  clarityId = DEFAULT_CLARITY_ID
+}) {
   const [consent, setConsent] = useState(() => {
     if (typeof window === 'undefined') return 'pending'
     try {
@@ -53,6 +62,20 @@ export default function Analytics({ pathname = '/', gaId = 'G-HH0PJXC25F' }) {
         page_title: document.title,
         page_location: window.location.href
       })
+
+      if (clarityId && /^[a-z0-9]{6,24}$/i.test(clarityId) && !document.getElementById('svt-clarity-script')) {
+        window.clarity =
+          window.clarity ||
+          function clarityQueue() {
+            ;(window.clarity.q = window.clarity.q || []).push(arguments)
+          }
+        const clarityScript = document.createElement('script')
+        clarityScript.id = 'svt-clarity-script'
+        clarityScript.async = true
+        clarityScript.src = `https://www.clarity.ms/tag/${encodeURIComponent(clarityId)}`
+        document.head.appendChild(clarityScript)
+        window.clarity('consent')
+      }
     }
 
     let idleHandle = null
@@ -69,7 +92,7 @@ export default function Analytics({ pathname = '/', gaId = 'G-HH0PJXC25F' }) {
       }
       if (timer !== null) clearTimeout(timer)
     }
-  }, [consent, gaId])
+  }, [consent, gaId, clarityId])
 
   // Track SPA route transitions cleanly when consent is granted
   useEffect(() => {
