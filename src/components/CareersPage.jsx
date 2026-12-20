@@ -1,57 +1,25 @@
 import { useState, useEffect, useRef } from 'react'
-import { ArrowLeft, Send, CheckCircle2, GraduationCap, Briefcase, AlertCircle, Upload, FileText, X, MapPin, Clock, Sparkles } from 'lucide-react'
+import { ArrowLeft, Send, CheckCircle2, GraduationCap, Briefcase, AlertCircle, Upload, FileText, X, MapPin, Clock, Sparkles, ArrowRight } from 'lucide-react'
+import SEO from './SEO'
+import { JOBS_CATALOG } from '../data/siteCatalog'
 import { submitToSheet } from '../utils/submitToSheet'
 import './CareersPage.css'
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024
 const ACCEPTED_RESUME_EXT = ['.pdf', '.doc', '.docx']
 
-const OPEN_POSITIONS = [
-  {
-    id: 'cloud-devops-eng',
-    title: 'Cloud & DevOps Engineer',
-    department: 'Cloud & DevOps',
-    track: 'experience',
-    category: 'Cloud',
-    role: 'DevOps Engineer',
-    experience: '2–4 Years',
-    workMode: 'Remote / Hybrid',
-    skills: ['AWS', 'Docker', 'Terraform', 'Kubernetes']
-  },
-  {
-    id: 'senior-fullstack',
-    title: 'Senior Full Stack Developer',
-    department: 'Core Engineering',
-    track: 'experience',
-    category: 'Engineering',
-    role: 'Senior Full Stack Developer',
-    experience: '3–6 Years',
-    workMode: 'Hybrid / Remote',
-    skills: ['React', 'Node.js', 'MongoDB', 'CI/CD']
-  },
-  {
-    id: 'ai-ml-eng',
-    title: 'AI & Automation Engineer',
-    department: 'Applied AI',
-    track: 'experience',
-    category: 'AI',
-    role: 'AI Engineer',
-    experience: '1–3 Years',
-    workMode: 'Remote / Hybrid',
-    skills: ['Python', 'LLM / RAG', 'FastAPI', 'APIs']
-  },
-  {
-    id: 'fullstack-fresher',
-    title: 'Junior Full Stack Developer',
-    department: 'Software Development',
-    track: 'fresher',
-    category: 'Software Development',
-    role: 'Junior Full Stack Developer',
-    experience: '0–1 Year / Fresher',
-    workMode: 'Hybrid (Hyderabad)',
-    skills: ['React 18', 'Node.js', 'JavaScript', 'Git']
-  }
-]
+const OPEN_POSITIONS = JOBS_CATALOG.map((j) => ({
+  id: j.slug,
+  slug: j.slug,
+  title: j.title,
+  department: j.department,
+  track: j.track,
+  category: j.category,
+  role: j.role,
+  experience: j.experience,
+  workMode: j.workMode,
+  skills: j.skills
+}))
 
 const fresherRolesMap = {
   'Software Development': [
@@ -165,7 +133,7 @@ const INITIAL_EXPERIENCE = {
   whySriVoraTech: '',
 }
 
-export default function CareersPage({ onBack }) {
+export default function CareersPage({ onBack, onNavigate }) {
   const [tab, setTab] = useState('fresher')
   const [fresherData, setFresherData] = useState(INITIAL_FRESHER)
   const [expData, setExpData] = useState(INITIAL_EXPERIENCE)
@@ -179,6 +147,15 @@ export default function CareersPage({ onBack }) {
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    const roleSlug = new URLSearchParams(window.location.search).get('role')
+    if (roleSlug) {
+      const matched = OPEN_POSITIONS.find((p) => p.slug === roleSlug)
+      if (matched) {
+        setTab(matched.track)
+        const updater = matched.track === 'fresher' ? setFresherData : setExpData
+        updater((prev) => ({ ...prev, category: matched.category, role: matched.role }))
+      }
+    }
   }, [])
 
   useEffect(() => {
@@ -361,6 +338,7 @@ export default function CareersPage({ onBack }) {
 
   return (
     <div className="careers-page">
+      <SEO pathname="/careers" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Careers', url: '/careers' }]} />
       <main className="careers-main">
         <div className="careers-header">
           <h1 className="careers-title">Join Our Team</h1>
@@ -397,21 +375,64 @@ export default function CareersPage({ onBack }) {
                     <span className="position-dept">{pos.department}</span>
                     <span className="position-exp"><Clock size={12} /> {pos.experience}</span>
                   </div>
-                  <h3 className="position-title">{pos.title}</h3>
-                  <p className="position-mode"><MapPin size={13} /> {pos.workMode}</p>
+                  <h3 className="position-title">
+                    <a
+                      href={`/careers/${pos.slug}`}
+                      onClick={(e) => {
+                        if (onNavigate) {
+                          e.preventDefault()
+                          onNavigate(`/careers/${pos.slug}`)
+                        }
+                      }}
+                      style={{ color: 'inherit', textDecoration: 'none' }}
+                    >
+                      {pos.title}
+                    </a>
+                  </h3>
+                  <p className="position-mode"><MapPin size={13} aria-hidden="true" /> {pos.workMode}</p>
                   <div className="position-skills">
                     {pos.skills.map((skill) => (
                       <span key={skill} className="position-skill-tag">{skill}</span>
                     ))}
                   </div>
-                  <button
-                    type="button"
-                    className="position-apply-btn"
-                    onClick={() => handleApplyPosition(pos)}
-                  >
-                    {isSelected ? 'Selected in Form' : 'Apply Now'}
-                    <Sparkles size={14} />
-                  </button>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: 'auto' }}>
+                    <a
+                      href={`/careers/${pos.slug}`}
+                      onClick={(e) => {
+                        if (onNavigate) {
+                          e.preventDefault()
+                          onNavigate(`/careers/${pos.slug}`)
+                        }
+                      }}
+                      style={{
+                        flex: 1,
+                        minHeight: '44px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        borderRadius: '10px',
+                        border: '1px solid #cbd5e1',
+                        color: '#0f172a',
+                        fontWeight: 700,
+                        fontSize: '13px',
+                        textDecoration: 'none',
+                        padding: '0 10px'
+                      }}
+                    >
+                      <span>Role Details</span>
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      className="position-apply-btn"
+                      style={{ flex: 1 }}
+                      onClick={() => handleApplyPosition(pos)}
+                    >
+                      {isSelected ? 'Selected' : 'Apply Now'}
+                      <Sparkles size={14} aria-hidden="true" />
+                    </button>
+                  </div>
                 </article>
               )
             })}
@@ -508,9 +529,10 @@ export default function CareersPage({ onBack }) {
               </h3>
               <div className="form-row">
                 <div className="form-group">
-                  <label className="form-label">Department / Category *</label>
+                  <label className="form-label" htmlFor="career-category">Department / Category *</label>
                   <div className="select-wrapper">
                     <select
+                      id="career-category"
                       name="category"
                       value={currentData.category}
                       onChange={handleChange}
@@ -525,12 +547,15 @@ export default function CareersPage({ onBack }) {
                   </div>
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Role Applied For *</label>
+                  <label className="form-label" htmlFor="career-role">Role Applied For *</label>
                   <div className="select-wrapper">
                     <select
+                      id="career-role"
                       name="role"
                       value={currentData.role}
                       onChange={handleChange}
+                      aria-invalid={errors.role ? 'true' : 'false'}
+                      aria-describedby={errors.role ? 'career-role-error' : undefined}
                       className={`form-input form-select ${errors.role ? 'input-error' : ''}`}
                     >
                       {(rolesMap[currentData.category] || []).map((r) => (
@@ -540,7 +565,7 @@ export default function CareersPage({ onBack }) {
                       ))}
                     </select>
                   </div>
-                  {errors.role && <span className="error-text">{errors.role}</span>}
+                  {errors.role && <span id="career-role-error" role="alert" className="error-text">{errors.role}</span>}
                 </div>
               </div>
             </div>
@@ -549,36 +574,43 @@ export default function CareersPage({ onBack }) {
               <>
                 <div className="form-row">
                   <div className="form-group">
-                    <label className="form-label">College Name *</label>
+                    <label className="form-label" htmlFor="career-college">College Name *</label>
                     <input
+                      id="career-college"
                       type="text"
                       name="college"
                       value={fresherData.college}
                       onChange={handleChange}
                       placeholder="e.g. SRM, VIT, Anna Univ"
+                      aria-invalid={errors.college ? 'true' : 'false'}
+                      aria-describedby={errors.college ? 'career-college-error' : undefined}
                       className={`form-input ${errors.college ? 'input-error' : ''}`}
                     />
-                    {errors.college && <span className="error-text">{errors.college}</span>}
+                    {errors.college && <span id="career-college-error" role="alert" className="error-text">{errors.college}</span>}
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Degree / Branch *</label>
+                    <label className="form-label" htmlFor="career-degree">Degree / Branch *</label>
                     <input
+                      id="career-degree"
                       type="text"
                       name="degree"
                       value={fresherData.degree}
                       onChange={handleChange}
                       placeholder="e.g. B.Tech Computer Science"
+                      aria-invalid={errors.degree ? 'true' : 'false'}
+                      aria-describedby={errors.degree ? 'career-degree-error' : undefined}
                       className={`form-input ${errors.degree ? 'input-error' : ''}`}
                     />
-                    {errors.degree && <span className="error-text">{errors.degree}</span>}
+                    {errors.degree && <span id="career-degree-error" role="alert" className="error-text">{errors.degree}</span>}
                   </div>
                 </div>
 
                 <div className="form-row">
                   <div className="form-group">
-                    <label className="form-label">Year of Graduation *</label>
+                    <label className="form-label" htmlFor="career-grad-year">Year of Graduation *</label>
                     <div className="select-wrapper">
                       <select
+                        id="career-grad-year"
                         name="graduationYear"
                         value={fresherData.graduationYear}
                         onChange={handleChange}
@@ -593,16 +625,19 @@ export default function CareersPage({ onBack }) {
                     </div>
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Technical Skills *</label>
+                    <label className="form-label" htmlFor="career-skills-fresher">Technical Skills *</label>
                     <input
+                      id="career-skills-fresher"
                       type="text"
                       name="skills"
                       value={fresherData.skills}
                       onChange={handleChange}
                       placeholder="e.g. React, Python, Java, SQL"
+                      aria-invalid={errors.skills ? 'true' : 'false'}
+                      aria-describedby={errors.skills ? 'career-skills-fresher-error' : undefined}
                       className={`form-input ${errors.skills ? 'input-error' : ''}`}
                     />
-                    {errors.skills && <span className="error-text">{errors.skills}</span>}
+                    {errors.skills && <span id="career-skills-fresher-error" role="alert" className="error-text">{errors.skills}</span>}
                   </div>
                 </div>
               </>
@@ -612,36 +647,43 @@ export default function CareersPage({ onBack }) {
               <>
                 <div className="form-row">
                   <div className="form-group">
-                    <label className="form-label">Current / Last Company *</label>
+                    <label className="form-label" htmlFor="career-company">Current / Last Company *</label>
                     <input
+                      id="career-company"
                       type="text"
                       name="company"
                       value={expData.company}
                       onChange={handleChange}
                       placeholder="e.g. TCS, Infosys, Startup"
+                      aria-invalid={errors.company ? 'true' : 'false'}
+                      aria-describedby={errors.company ? 'career-company-error' : undefined}
                       className={`form-input ${errors.company ? 'input-error' : ''}`}
                     />
-                    {errors.company && <span className="error-text">{errors.company}</span>}
+                    {errors.company && <span id="career-company-error" role="alert" className="error-text">{errors.company}</span>}
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Designation / Role Title *</label>
+                    <label className="form-label" htmlFor="career-designation">Designation / Role Title *</label>
                     <input
+                      id="career-designation"
                       type="text"
                       name="designation"
                       value={expData.designation}
                       onChange={handleChange}
                       placeholder="e.g. Senior Software Engineer"
+                      aria-invalid={errors.designation ? 'true' : 'false'}
+                      aria-describedby={errors.designation ? 'career-designation-error' : undefined}
                       className={`form-input ${errors.designation ? 'input-error' : ''}`}
                     />
-                    {errors.designation && <span className="error-text">{errors.designation}</span>}
+                    {errors.designation && <span id="career-designation-error" role="alert" className="error-text">{errors.designation}</span>}
                   </div>
                 </div>
 
                 <div className="form-row">
                   <div className="form-group">
-                    <label className="form-label">Years of Experience</label>
+                    <label className="form-label" htmlFor="career-years">Years of Experience</label>
                     <div className="select-wrapper">
                       <select
+                        id="career-years"
                         name="yearsOfExperience"
                         value={expData.yearsOfExperience}
                         onChange={handleChange}
@@ -657,24 +699,28 @@ export default function CareersPage({ onBack }) {
                     </div>
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Technical Skills *</label>
+                    <label className="form-label" htmlFor="career-skills-exp">Technical Skills *</label>
                     <input
+                      id="career-skills-exp"
                       type="text"
                       name="skills"
                       value={expData.skills}
                       onChange={handleChange}
                       placeholder="e.g. React, Node.js, AWS, Docker"
+                      aria-invalid={errors.skills ? 'true' : 'false'}
+                      aria-describedby={errors.skills ? 'career-skills-exp-error' : undefined}
                       className={`form-input ${errors.skills ? 'input-error' : ''}`}
                     />
-                    {errors.skills && <span className="error-text">{errors.skills}</span>}
+                    {errors.skills && <span id="career-skills-exp-error" role="alert" className="error-text">{errors.skills}</span>}
                   </div>
                 </div>
 
                 <div className="form-row">
                   <div className="form-group">
-                    <label className="form-label">Notice Period</label>
+                    <label className="form-label" htmlFor="career-notice">Notice Period</label>
                     <div className="select-wrapper">
                       <select
+                        id="career-notice"
                         name="noticePeriod"
                         value={expData.noticePeriod}
                         onChange={handleChange}
@@ -689,16 +735,19 @@ export default function CareersPage({ onBack }) {
                     </div>
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Portfolio / LinkedIn Link *</label>
+                    <label className="form-label" htmlFor="career-portfolio-exp">Portfolio / LinkedIn Link *</label>
                     <input
+                      id="career-portfolio-exp"
                       type="url"
                       name="portfolio"
                       value={expData.portfolio}
                       onChange={handleChange}
                       placeholder="https://linkedin.com/in/username"
+                      aria-invalid={errors.portfolio ? 'true' : 'false'}
+                      aria-describedby={errors.portfolio ? 'career-portfolio-exp-error' : undefined}
                       className={`form-input ${errors.portfolio ? 'input-error' : ''}`}
                     />
-                    {errors.portfolio && <span className="error-text">{errors.portfolio}</span>}
+                    {errors.portfolio && <span id="career-portfolio-exp-error" role="alert" className="error-text">{errors.portfolio}</span>}
                   </div>
                 </div>
               </>
@@ -706,16 +755,19 @@ export default function CareersPage({ onBack }) {
 
             {tab === 'fresher' && (
               <div className="form-group full-width">
-                <label className="form-label">Portfolio / GitHub Link *</label>
+                <label className="form-label" htmlFor="career-portfolio-fresher">Portfolio / GitHub Link *</label>
                 <input
+                  id="career-portfolio-fresher"
                   type="url"
                   name="portfolio"
                   value={fresherData.portfolio}
                   onChange={handleChange}
                   placeholder="https://github.com/username"
+                  aria-invalid={errors.portfolio ? 'true' : 'false'}
+                  aria-describedby={errors.portfolio ? 'career-portfolio-fresher-error' : undefined}
                   className={`form-input ${errors.portfolio ? 'input-error' : ''}`}
                 />
-                {errors.portfolio && <span className="error-text">{errors.portfolio}</span>}
+                {errors.portfolio && <span id="career-portfolio-fresher-error" role="alert" className="error-text">{errors.portfolio}</span>}
               </div>
             )}
 
@@ -801,23 +853,28 @@ export default function CareersPage({ onBack }) {
             </div>
 
             <div className="form-group full-width">
-              <label className="form-label">Why do you want to join SriVoraTech? *</label>
+              <label className="form-label" htmlFor="career-why">Why do you want to join SriVoraTech? *</label>
               <textarea
+                id="career-why"
                 name="whySriVoraTech"
                 value={currentData.whySriVoraTech}
                 onChange={handleChange}
                 placeholder="Share your goals and why you're excited about this role..."
+                aria-invalid={errors.whySriVoraTech ? 'true' : 'false'}
+                aria-describedby={errors.whySriVoraTech ? 'career-why-error' : undefined}
                 className={`form-input form-textarea ${errors.whySriVoraTech ? 'input-error' : ''}`}
               />
-              {errors.whySriVoraTech && <span className="error-text">{errors.whySriVoraTech}</span>}
+              {errors.whySriVoraTech && <span id="career-why-error" role="alert" className="error-text">{errors.whySriVoraTech}</span>}
             </div>
 
-            {submitError && (
-              <div className="form-error-banner">
-                <AlertCircle size={18} />
-                {submitError}
-              </div>
-            )}
+            <div aria-live="polite">
+              {submitError && (
+                <div className="form-error-banner" role="alert">
+                  <AlertCircle size={18} aria-hidden="true" />
+                  {submitError}
+                </div>
+              )}
+            </div>
 
             <button type="submit" className="careers-submit-btn" disabled={submitting}>
               {submitting ? (

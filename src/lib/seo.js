@@ -17,7 +17,7 @@ export const DEFAULT_SEO = {
   contactEmail: 'contact@srivoratech.in',
   contactPhone: '+91 9182030946',
   address: {
-    streetAddress: 'SriVoraTech Tech Hub, HITEC City',
+    streetAddress: 'HITEC City',
     addressLocality: 'Hyderabad',
     addressRegion: 'Telangana',
     postalCode: '500081',
@@ -25,7 +25,7 @@ export const DEFAULT_SEO = {
   },
   socialLinks: [
     'https://www.linkedin.com/company/srivoratech',
-    'https://www.linkedin.com/in/srikanthbadisa/',
+    'https://www.linkedin.com/in/srikanth-badisa-7090b4317',
     'https://github.com/Rajupeace/SriVoraTech',
     'https://x.com/srivorateclrqn',
     'https://www.instagram.com/srivora_tech',
@@ -115,6 +115,29 @@ export const PAGE_SEO_DATA = {
     ogType: 'article',
     ogImage: 'https://www.srivoratech.in/og-image.png'
   },
+  '/work': {
+    title: 'Portfolio, Case Studies & Demos | SriVoraTech',
+    description: 'Explore software platforms, enterprise architectures, and interactive product demos built by SriVoraTech.',
+    keywords: 'SriVoraTech Work, Software Portfolio, Interactive AI Demo, Enterprise SaaS Showcase',
+    canonical: 'https://www.srivoratech.in/work',
+    ogType: 'website',
+    ogImage: 'https://www.srivoratech.in/srierp-banner.png'
+  },
+  '/reviews': {
+    title: 'Verified Client Reviews & Feedback | SriVoraTech',
+    description: 'Read verified client reviews and submit project feedback for SriVoraTech.',
+    keywords: 'SriVoraTech Reviews, Client Testimonials, Software Agency Feedback',
+    canonical: 'https://www.srivoratech.in/reviews',
+    ogType: 'website',
+    ogImage: 'https://www.srivoratech.in/og-image.png'
+  },
+  '/admin/reviews': {
+    title: 'Admin Review Moderation | SriVoraTech',
+    description: 'Restricted administrative moderation workspace.',
+    keywords: 'SriVoraTech Admin',
+    canonical: 'https://www.srivoratech.in/admin/reviews',
+    noindex: true
+  },
   '/case-studies': {
     title: 'Case Studies & Enterprise Portfolio | SriVoraTech Showcase',
     description: 'Explore SriVoraTech client success stories: SmartAI platform, SriERP enterprise suite, ShopSphere E-commerce, HealthConnect EMR, and PayShield AI Fraud detection.',
@@ -193,7 +216,8 @@ export const PAGE_SEO_DATA = {
     keywords: 'SriVoraTech Client Portal, Project Tracker, Sprint Milestones, Architecture Artifacts',
     canonical: 'https://www.srivoratech.in/client-portal',
     ogType: 'website',
-    ogImage: 'https://www.srivoratech.in/og-image.png'
+    ogImage: 'https://www.srivoratech.in/og-image.png',
+    noindex: true
   },
   '/founder': {
     title: 'Founder of SriVoraTech | Badisa Srikanth',
@@ -209,7 +233,8 @@ export const PAGE_SEO_DATA = {
     keywords: 'SEO Audit Dashboard, Technical SEO Diagnostics, Core Web Vitals Monitor, Schema Checker',
     canonical: 'https://www.srivoratech.in/seo-dashboard',
     ogType: 'website',
-    ogImage: 'https://www.srivoratech.in/og-image.png'
+    ogImage: 'https://www.srivoratech.in/og-image.png',
+    noindex: true
   },
   '/sitemap': {
     title: 'HTML Sitemap & Navigation Index | SriVoraTech',
@@ -250,7 +275,6 @@ export function generateOrganizationSchema() {
       url: DEFAULT_SEO.domain,
       image: 'https://www.srivoratech.in/badisa_srikanth.jpg',
       sameAs: [
-        'https://www.linkedin.com/in/srikanthbadisa/',
         'https://www.linkedin.com/in/srikanth-badisa-7090b4317',
         'https://github.com/Rajupeace',
         'https://x.com/srivorateclrqn'
@@ -427,7 +451,7 @@ export function generateFounderPageSchemas() {
       '@id': 'https://www.srivoratech.in/#organization'
     },
     sameAs: [
-      'https://www.linkedin.com/in/srikanthbadisa/',
+      'https://www.linkedin.com/in/srikanth-badisa-7090b4317',
       'https://github.com/Rajupeace',
       'https://x.com/srivorateclrqn',
       'https://www.srivoratech.in/founder'
@@ -457,9 +481,9 @@ export function generateFounderPageSchemas() {
       'https://www.facebook.com/p/SriVoratech-SriVoratech-61591870486562/',
       'https://x.com/srivorateclrqn',
       'https://www.instagram.com/srivora_tech',
-      'https://www.linkedin.com/in/srikanthbadisa/',
+      'https://www.linkedin.com/in/srikanth-badisa-7090b4317',
       'https://github.com/Rajupeace/SriVoraTech',
-      'https://www.srivoratech.in'
+      'https://www.srivoratech.in/'
     ]
   }
 

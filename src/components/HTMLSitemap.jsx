@@ -43,8 +43,10 @@ export default function HTMLSitemap({ onNavigate }) {
         { name: 'About SriVoraTech', path: '/about' },
         { name: 'Founder Profile (Badisa Srikanth)', path: '/founder' },
         { name: 'All Services', path: '/services' },
-        { name: 'Case Studies & Works', path: '/case-studies' },
+        { name: 'Selected Work & Demos', path: '/work' },
+        { name: 'Case Studies & Stories', path: '/case-studies' },
         { name: 'Pricing & Estimator', path: '/pricing' },
+        { name: 'Verified Client Reviews', path: '/reviews' },
         { name: 'Careers & Open Roles', path: '/careers' }
       ]
     },
@@ -67,9 +69,8 @@ export default function HTMLSitemap({ onNavigate }) {
       links: [
         { name: 'Client Portal & Milestone Tracker', path: '/client-portal' },
         { name: 'Technical Engineering Blog', path: '/blog' },
-        { name: 'Contact Us', path: '/#contact' },
-        { name: 'Request a Discovery Call', path: '/#contact' },
-        { name: 'Engineering Direct Support', path: '/client-portal' }
+        { name: 'Contact & Discovery Call', path: '/contact' },
+        { name: 'Engineering Direct Support', path: '/contact' }
       ]
     },
     {

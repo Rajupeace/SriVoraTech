@@ -1,0 +1,90 @@
+.delivery-process-section {
+  padding: 68px 0;
+  background: #ffffff;
+  border-top: 1px solid #f1f5f9;
+}
+
+.process-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 40px;
+}
+
+.process-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  list-style: none;
+}
+
+.process-step-card {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  gap: 10px;
+}
+
+.process-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #090d16;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.process-step-title {
+  font-family: var(--font-heading, sans-serif);
+  font-size: 17.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.process-step-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #475569;
+  flex: 1;
+}
+
+.process-step-deliverable {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  color: #1e293b;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.deliverable-tag {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #0051c3;
+}
+
+@media (max-width: 1024px) {
+  .process-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .delivery-process-section {
+    padding: 52px 0;
+  }
+
+  .process-steps-grid {
+    grid-template-columns: 1fr;
+  }
+}

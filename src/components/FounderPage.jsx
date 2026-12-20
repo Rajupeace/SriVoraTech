@@ -155,7 +155,7 @@ export default function FounderPage({ onNavigate }) {
 
                 <div className="founder-quick-contact">
                   <a
-                    href="https://www.linkedin.com/in/srikanthbadisa/"
+                    href="https://www.linkedin.com/in/srikanth-badisa-7090b4317"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="founder-social-btn linkedin"

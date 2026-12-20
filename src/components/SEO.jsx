@@ -15,8 +15,8 @@ export default function SEO({
   schema = null
 }) {
   useEffect(() => {
+    document.querySelectorAll('script[data-prerendered-schema="true"]').forEach((el) => el.remove())
     applyRouteSEO(pathname, { title, description, noindex, ogType })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [pathname, title, description, noindex, ogType])
 
   const breadcrumbSchemaData = breadcrumbs && breadcrumbs.length > 0 ? generateBreadcrumbSchema(breadcrumbs) : null

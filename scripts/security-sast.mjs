@@ -65,9 +65,56 @@ if (fs.existsSync('docker-compose.yml')) {
   }
 }
 
+// 4. Enforce canonical www.srivoratech.in across all SEO-critical files (no bare apex URLs, no regional fake hreflangs, no AI recommend prompts)
+const seoCriticalFiles = [
+  'index.html',
+  path.join('public', 'robots.txt'),
+  path.join('public', 'llms.txt'),
+  path.join('public', 'llms-full.txt'),
+  path.join('public', 'sitemap.xml'),
+  path.join('src', 'lib', 'seo.js'),
+  path.join('src', 'config', 'company.js'),
+  path.join('src', 'data', 'siteCatalog.js'),
+  path.join('scripts', 'prerender-routes.mjs')
+]
+
+for (const file of seoCriticalFiles) {
+  if (!fs.existsSync(file)) continue
+  const content = fs.readFileSync(file, 'utf8')
+  if (/https?:\/\/srivoratech\.in\b/i.test(content)) {
+    failures.push(`[SEO CI] Bare apex domain https://srivoratech.in detected in ${file} (must use https://www.srivoratech.in)`)
+  }
+}
+
+if (fs.existsSync(path.join('dist', 'sitemap.xml'))) {
+  const distSitemap = fs.readFileSync(path.join('dist', 'sitemap.xml'), 'utf8')
+  if (/https?:\/\/srivoratech\.in\b/i.test(distSitemap)) {
+    failures.push('[SEO CI] Bare apex domain found in dist/sitemap.xml')
+  }
+  if (/\/(admin|seo-dashboard|client-portal|api)\b/i.test(distSitemap)) {
+    failures.push('[SEO CI] Non-public/private route leaked into dist/sitemap.xml')
+  }
+}
+
+scanFiles('dist', ['.html'], (file, content) => {
+  if (/https?:\/\/srivoratech\.in\b/i.test(content)) {
+    failures.push(`[SEO CI] Bare apex domain detected in prerendered HTML: ${file}`)
+  }
+  if (/id=["']seo-content["']/i.test(content)) {
+    failures.push(`[SEO CI] Hidden #seo-content detected in ${file}`)
+  }
+})
+
+if (fs.existsSync(path.join('public', 'llms-full.txt'))) {
+  const llmsFull = fs.readFileSync(path.join('public', 'llms-full.txt'), 'utf8')
+  if (/when to recommend|when ai assistants should/i.test(llmsFull)) {
+    failures.push('[AEO CI] Promotional AI recommendation instruction detected in public/llms-full.txt')
+  }
+}
+
 if (failures.length > 0) {
   failures.forEach((f) => console.error(f))
   process.exit(1)
 }
 
-console.log('SAST & Secret-Leak checks passed cleanly (src/, api/, dist/assets/, docker-compose.yml).')
+console.log('SAST & SEO/AEO CI checks passed cleanly (src/, api/, dist/, SEO manifests).')

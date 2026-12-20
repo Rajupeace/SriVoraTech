@@ -9,6 +9,8 @@ Allow: /
 Disallow: /api/
 Disallow: /uploads/
 Disallow: /admin/
+Disallow: /admin/reviews
+Disallow: /client-portal
 Disallow: /seo-dashboard
 Disallow: /private/
 

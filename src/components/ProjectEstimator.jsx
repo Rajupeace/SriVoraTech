@@ -81,16 +81,18 @@ export default function ProjectEstimator({ onNavigate }) {
 - Estimated Timeline: ${totalWeeks} Weeks
 - Estimated Budget Range: ${formattedCostMin} - ${formattedCostMax}`
 
-    // Map calculated cost to existing Contact form <select> categories
-    let mappedBudget = '$2,000 - $5,000'
-    if (rawCost < 167000) {
-      mappedBudget = 'Under $2,000'
-    } else if (rawCost <= 417500) {
-      mappedBudget = '$2,000 - $5,000'
-    } else if (rawCost <= 1250000) {
-      mappedBudget = '$5,000 - $15,000'
+    // Map calculated cost to unified Contact INR budget tiers
+    let mappedBudget = '₹60,000 – ₹1,50,000 (MVP Sprint)'
+    if (rawCost < 60000) {
+      mappedBudget = 'Under ₹60,000'
+    } else if (rawCost <= 150000) {
+      mappedBudget = '₹60,000 – ₹1,50,000 (MVP Sprint)'
+    } else if (rawCost <= 500000) {
+      mappedBudget = '₹1,50,000 – ₹5,00,000 (Web / Mobile App)'
+    } else if (rawCost <= 1500000) {
+      mappedBudget = '₹5,00,000 – ₹15,00,000 (Enterprise SaaS / ERP)'
     } else {
-      mappedBudget = '$15,000 - $50,000'
+      mappedBudget = '₹15,00,000+ (Custom AI & Cloud Ecosystem)'
     }
 
     const dispatchPopulate = () => {
@@ -216,21 +218,10 @@ export default function ProjectEstimator({ onNavigate }) {
           </p>
 
           <div className="currency-toggle-wrapper">
-            <span className="currency-label">Display Currency:</span>
-            <button 
-              type="button"
-              onClick={() => setCurrency('INR')} 
-              className={`currency-btn ${currency === 'INR' ? 'active' : ''}`}
-            >
-              ₹ INR
-            </button>
-            <button 
-              type="button"
-              onClick={() => setCurrency('USD')} 
-              className={`currency-btn ${currency === 'USD' ? 'active' : ''}`}
-            >
-              $ USD
-            </button>
+            <span className="currency-label">Unified Pricing Currency:</span>
+            <span className="currency-btn active" style={{ cursor: 'default' }}>
+              ₹ INR (Indian Rupee)
+            </span>
           </div>
         </div>
 

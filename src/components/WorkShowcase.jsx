@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
+import { useDialogA11y } from '../hooks/useDialogA11y'
 import ResponsiveImage from './ResponsiveImage'
 import {
   ArrowUpRight, ArrowLeft, ArrowRight, X, CheckCircle2, Search, Link2, MapPin, Building2,
@@ -126,17 +127,34 @@ function ImageSlideshow({ images, interval = 3000, height = '360px', showControl
 function GalleryLightbox({ images, color }) {
   const [showGrid, setShowGrid] = useState(false)
   const [lightboxIdx, setLightboxIdx] = useState(-1)
+  const gridCloseRef = useRef(null)
+  const lightboxCloseRef = useRef(null)
+
+  const { dialogRef: gridDialogRef } = useDialogA11y({
+    isOpen: showGrid,
+    onClose: () => setShowGrid(false),
+    initialFocusRef: gridCloseRef,
+    lockScroll: true
+  })
+
+  const { dialogRef: lightboxDialogRef } = useDialogA11y({
+    isOpen: lightboxIdx >= 0,
+    onClose: () => setLightboxIdx(-1),
+    initialFocusRef: lightboxCloseRef,
+    lockScroll: true
+  })
 
   if (!images || images.length === 0) return null
 
   return (
     <>
       <button
+        type="button"
         className="see-all-pics-btn"
         onClick={() => setShowGrid(true)}
         style={{ '--accent': color || '#6366f1' }}
       >
-        <span className="see-all-pics-grid-icon">
+        <span className="see-all-pics-grid-icon" aria-hidden="true">
           {[0, 1, 2, 3].map(i => <span key={i} className="grid-dot" />)}
         </span>
         See All {images.length} Screenshots
@@ -144,27 +162,35 @@ function GalleryLightbox({ images, color }) {
 
       {showGrid && (
         <div className="gallery-modal-overlay" onClick={() => setShowGrid(false)}>
-          <div className="gallery-modal" onClick={e => e.stopPropagation()}>
+          <div
+            ref={gridDialogRef}
+            className="gallery-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gallery-grid-heading"
+            onClick={e => e.stopPropagation()}
+          >
             <div className="gallery-modal-header">
-              <button className="gallery-back-btn" onClick={() => setShowGrid(false)}>
-                <ArrowLeft size={18} />
+              <button type="button" className="gallery-back-btn" onClick={() => setShowGrid(false)}>
+                <ArrowLeft size={18} aria-hidden="true" />
                 <span>Back</span>
               </button>
-              <h3 className="gallery-modal-title">All Screenshots ({images.length})</h3>
-              <button className="gallery-close-btn" onClick={() => setShowGrid(false)}>
-                <X size={20} />
+              <h3 id="gallery-grid-heading" className="gallery-modal-title">All Screenshots ({images.length})</h3>
+              <button ref={gridCloseRef} type="button" className="gallery-close-btn" aria-label="Close screenshots grid" onClick={() => setShowGrid(false)}>
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
             <div className="gallery-grid">
               {images.map((img, idx) => (
-                <div
+                <button
                   key={idx}
+                  type="button"
                   className="gallery-grid-item"
                   onClick={() => { setLightboxIdx(idx); setShowGrid(false) }}
                 >
                   <ResponsiveImage src={img.src} alt={img.title} sizes="(max-width: 768px) 100vw, 320px" />
                   <span className="gallery-grid-label">{img.title}</span>
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -173,24 +199,32 @@ function GalleryLightbox({ images, color }) {
 
       {lightboxIdx >= 0 && (
         <div className="lightbox-overlay" onClick={() => setLightboxIdx(-1)}>
-          <div className="lightbox-content" onClick={e => e.stopPropagation()}>
+          <div
+            ref={lightboxDialogRef}
+            className="lightbox-content"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lightbox-caption-heading"
+            onClick={e => e.stopPropagation()}
+          >
             <div className="lightbox-top-bar">
-              <button className="lightbox-nav-btn" onClick={() => setShowGrid(true)}>
-                <ArrowLeft size={18} />
+              <button type="button" className="lightbox-nav-btn" onClick={() => { setLightboxIdx(-1); setShowGrid(true) }}>
+                <ArrowLeft size={18} aria-hidden="true" />
                 <span>Grid View</span>
               </button>
               <span className="lightbox-counter">{lightboxIdx + 1} / {images.length}</span>
-              <button className="lightbox-close-btn" onClick={() => setLightboxIdx(-1)}>
-                <X size={22} />
+              <button ref={lightboxCloseRef} type="button" className="lightbox-close-btn" aria-label="Close image preview" onClick={() => setLightboxIdx(-1)}>
+                <X size={22} aria-hidden="true" />
               </button>
             </div>
             <div className="lightbox-main">
               <button
+                type="button"
                 className="lightbox-arrow lightbox-arrow--left"
                 onClick={() => setLightboxIdx((lightboxIdx - 1 + images.length) % images.length)}
                 aria-label="Previous image"
               >
-                <ChevronLeft size={28} />
+                <ChevronLeft size={28} aria-hidden="true" />
               </button>
               <ResponsiveImage
                 src={images[lightboxIdx].src}
@@ -199,14 +233,15 @@ function GalleryLightbox({ images, color }) {
                 className="lightbox-img"
               />
               <button
+                type="button"
                 className="lightbox-arrow lightbox-arrow--right"
                 onClick={() => setLightboxIdx((lightboxIdx + 1) % images.length)}
                 aria-label="Next image"
               >
-                <ChevronRight size={28} />
+                <ChevronRight size={28} aria-hidden="true" />
               </button>
             </div>
-            <div className="lightbox-caption">{images[lightboxIdx].title}</div>
+            <div id="lightbox-caption-heading" className="lightbox-caption">{images[lightboxIdx].title}</div>
           </div>
         </div>
       )}
@@ -944,6 +979,14 @@ function WorkCard({ work, idx, onSelect, isFeaturedWide = false }) {
 /* Full Structured Case Study Page */
 function ProjectDetailPage({ project, onClose, onSelectProject, allProjects }) {
   const pageRef = useRef(null)
+  const closeBtnRef = useRef(null)
+
+  const { dialogRef } = useDialogA11y({
+    isOpen: Boolean(project),
+    onClose,
+    initialFocusRef: closeBtnRef,
+    lockScroll: true
+  })
 
   useEffect(() => {
     if (pageRef.current) pageRef.current.scrollTo(0, 0)
@@ -953,12 +996,12 @@ function ProjectDetailPage({ project, onClose, onSelectProject, allProjects }) {
   const otherProjects = allProjects.filter(p => p.id !== project.id).slice(0, 3)
 
   return (
-    <div className="project-page-backdrop" role="dialog" aria-modal="true">
+    <div ref={dialogRef} className="project-page-backdrop" role="dialog" aria-modal="true" aria-labelledby="project-modal-heading">
       <div className="project-page" ref={pageRef}>
         {/* Top Sticky Bar */}
         <div className="project-page-nav">
-          <button className="project-back-btn" onClick={onClose}>
-            <ArrowLeft size={16} />
+          <button type="button" className="project-back-btn" onClick={onClose}>
+            <ArrowLeft size={16} aria-hidden="true" />
             <span>Back to All Products</span>
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -969,11 +1012,11 @@ function ProjectDetailPage({ project, onClose, onSelectProject, allProjects }) {
                 rel="noopener noreferrer"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 14px', background: '#0067f4', color: '#ffffff', borderRadius: '8px', fontSize: '13px', fontWeight: '600', textDecoration: 'none' }}
               >
-                <Globe size={14} /> Live Demo <ExternalLink size={13} />
+                <Globe size={14} aria-hidden="true" /> Live Demo <ExternalLink size={13} aria-hidden="true" />
               </a>
             )}
-            <button className="project-close-btn" onClick={onClose} aria-label="Close Case Study">
-              <X size={18} />
+            <button ref={closeBtnRef} type="button" className="project-close-btn" onClick={onClose} aria-label="Close Case Study">
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -996,7 +1039,7 @@ function ProjectDetailPage({ project, onClose, onSelectProject, allProjects }) {
               </span>
             </div>
 
-            <h1 className="project-hero-title">{project.title}</h1>
+            <h2 id="project-modal-heading" className="project-hero-title">{project.title}</h2>
             <p style={{ fontSize: '16px', color: '#475569', lineHeight: '1.6', margin: '12px 0 16px' }}>
               {project.headline}
             </p>

@@ -15,7 +15,7 @@ const leaders = [
     initials: 'BS',
     color: '#0067f4',
     photo: srikanthPhoto,
-    linkedin: 'https://www.linkedin.com/in/srikanthbadisa/',
+    linkedin: 'https://www.linkedin.com/in/srikanth-badisa-7090b4317',
     email: 'srikanth@srivoratech.in',
     bio: "Badisa Srikanth is the Founder and CEO of SriVoraTech. He leads the company's vision, product strategy, business growth, and innovation initiatives. Passionate about software engineering, artificial intelligence, and entrepreneurship, he focuses on building scalable digital solutions that help businesses accelerate their digital transformation.",
     expertise: [
@@ -35,7 +35,7 @@ const leaders = [
     initials: 'VK',
     color: '#8b5cf6',
     photo: vamsiPhoto,
-    linkedin: 'https://linkedin.com/in/vamsikrishna-badisa-7b99872a3/',
+    linkedin: 'https://www.linkedin.com/in/vamsi-krishna-badisa-460621371',
     email: 'vamsi@srivoratech.in',
     bio: 'Badisa Vamsi Krishna oversees daily operations, project delivery, business development, and customer relationships. He ensures efficient execution, operational excellence, and seamless collaboration between teams and clients.',
     expertise: [
@@ -55,7 +55,7 @@ const leaders = [
     initials: 'GSM',
     color: '#10b981',
     photo: saiPhoto,
-    linkedin: 'https://www.linkedin.com/in/saimanindragarapati/',
+    linkedin: 'https://www.linkedin.com/in/sai-manindra-garapati-430b20317',
     email: 'sai@srivoratech.in',
     bio: "Garapati Sai Manindra leads the company's technology vision, engineering excellence, and software architecture. He is responsible for building secure, scalable, and high-performance web applications, mobile apps, cloud platforms, and AI-powered solutions.",
     expertise: [

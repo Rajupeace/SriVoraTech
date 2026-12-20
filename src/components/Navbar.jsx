@@ -1,360 +1,240 @@
 import { useState, useEffect, useRef } from 'react'
-import { Menu, X, ArrowRight, Zap, ChevronDown } from 'lucide-react'
+import { Menu, X, ArrowRight, Zap } from 'lucide-react'
 import { jumpToSection } from '../utils/scrollToAnchor'
+import { useDialogA11y } from '../hooks/useDialogA11y'
 import './Navbar.css'
 
-const primaryNavLinks = [
-  {
-    label: 'Services',
-    isDropdown: true,
-    children: [
-      { label: 'All Services', href: '/#services' },
-      { label: 'Cloud & DevOps', href: '/services/cloud-services', isRoute: true },
-      { label: 'AI & Automation', href: '/services/ai-development', isRoute: true },
-      { label: 'Custom Software', href: '/services/custom-software', isRoute: true },
-      { label: 'Web Development', href: '/services/web-development', isRoute: true },
-    ]
-  },
-  { label: 'Our Work', href: '/#our-works' },
-  { label: 'Tech Stack', href: '/#tech-stack' },
-  { label: 'Estimator', href: '/#estimator' },
-  {
-    label: 'Company',
-    isDropdown: true,
-    includeIntro: true,
-    children: [
-      { label: 'About Us', href: '/about', isRoute: true },
-      { label: 'Founder Profile', href: '/founder', isRoute: true },
-      { label: 'Leadership', href: '/#leadership' },
-      { label: 'Client Portal', href: '/client-portal', isRoute: true },
-      { label: 'Blog', href: '/blog', isRoute: true },
-      { label: 'Careers', href: '/careers', isRoute: true },
-    ]
-  },
-  { label: 'Contact', href: '/#contact' },
+const PRIMARY_NAV_ITEMS = [
+  { label: 'Services', href: '/services', isRoute: true, matchPrefixes: ['/services'] },
+  { label: 'Work', href: '/work', isRoute: true, matchPrefixes: ['/work', '/case-studies'] },
+  { label: 'Process', href: '/#process', isRoute: false, sectionId: 'process' },
+  { label: 'About', href: '/about', isRoute: true, matchPrefixes: ['/about', '/founder'] },
+  { label: 'Blog', href: '/blog', isRoute: true, matchPrefixes: ['/blog'] }
 ]
 
-export default function Navbar({ onNavigate, onOpenIntro }) {
+const SECONDARY_MOBILE_ITEMS = [
+  { label: 'Pricing & Estimator', href: '/pricing', isRoute: true },
+  { label: 'Client Reviews', href: '/reviews', isRoute: true },
+  { label: 'Client Portal', href: '/client-portal', isRoute: true },
+  { label: 'Careers', href: '/careers', isRoute: true }
+]
+
+export default function Navbar({ onNavigate, activePath = '/' }) {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [openDropdown, setOpenDropdown] = useState(null)
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState('')
-  const navRef = useRef(null)
+  const closeDrawerRef = useRef(null)
 
-  const currentPath = typeof window !== 'undefined' ? window.location.pathname : ''
+  const currentPath = typeof window !== 'undefined' ? (activePath || window.location.pathname) : '/'
+  const isHome = currentPath === '/' || currentPath === ''
 
-  const isLinkActive = (link) => {
-    if (link.isRoute) {
-      if (link.href === '/blog' && currentPath.startsWith('/blog')) return true
-      return currentPath === link.href
+  const { dialogRef: drawerRef } = useDialogA11y({
+    isOpen: mobileOpen,
+    onClose: () => setMobileOpen(false),
+    initialFocusRef: closeDrawerRef,
+    lockScroll: true
+  })
+
+  const isNavItemActive = (item) => {
+    if (!item.isRoute) {
+      return isHome && activeSection === item.sectionId
     }
-    if (currentPath !== '/' && currentPath !== '') return false
-    return activeSection === link.href.replace(/^\/?#/, '')
+    if (item.matchPrefixes) {
+      return item.matchPrefixes.some((p) => currentPath === p || currentPath.startsWith(`${p}/`))
+    }
+    return currentPath === item.href
   }
 
-  const handleLinkClick = (e, link) => {
-    if (link.isRoute) {
-      e.preventDefault()
-      if (onNavigate) {
-        onNavigate(link.href)
-      } else {
-        window.location.href = link.href
-      }
-      setMobileOpen(false)
-      setOpenDropdown(null)
-    } else if (window.location.pathname !== '/' && window.location.pathname !== '') {
-      e.preventDefault()
-      const targetUrl = link.href.startsWith('/#') ? link.href : `/${link.href.replace(/^\/?/, '')}`
-      if (onNavigate) {
-        onNavigate(targetUrl)
-      } else {
-        window.location.href = targetUrl
-      }
-      setMobileOpen(false)
-      setOpenDropdown(null)
-    } else {
-      e.preventDefault()
-      const targetId = link.href.replace(/^\/?#/, '')
-      jumpToSection(targetId)
-      setActiveSection(targetId)
-      setMobileOpen(false)
-      setOpenDropdown(null)
-    }
-  }
-
-  const handleLogoClick = (e) => {
-    e.preventDefault()
-    if (onNavigate) {
-      onNavigate('/')
-    } else {
-      window.location.href = '/'
-    }
+  const handleLinkClick = (e, item) => {
+    if (e) e.preventDefault()
     setMobileOpen(false)
+    if (item.isRoute) {
+      onNavigate?.(item.href)
+      return
+    }
+    if (!isHome) {
+      onNavigate?.(item.href)
+      return
+    }
+    const targetId = item.href.replace(/^\/?#/, '')
+    jumpToSection(targetId)
+    setActiveSection(targetId)
+  }
+
+  const handleDiscoveryCall = (e) => {
+    if (e) e.preventDefault()
+    setMobileOpen(false)
+    if (isHome) {
+      jumpToSection('contact')
+      setActiveSection('contact')
+    } else {
+      onNavigate?.('/contact')
+    }
   }
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20)
-
-      if (window.location.pathname !== '/' && window.location.pathname !== '') {
+      setScrolled(window.scrollY > 16)
+      if (!isHome) {
         setActiveSection('')
         return
       }
-
-      // Check if user is near bottom of the page -> activate contact
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 100) {
+      const processEl = document.getElementById('process')
+      const contactEl = document.getElementById('contact')
+      const scrollPos = window.scrollY + 140
+      if (contactEl && scrollPos >= contactEl.offsetTop) {
         setActiveSection('contact')
-        return
-      }
-
-      // Mapped scroll spy so adjacent sections (#why-choose, #process, etc.) highlight cleanly
-      const sectionGroupMap = [
-        { id: 'core-capabilities', navTarget: 'services' },
-        { id: 'our-works', navTarget: 'our-works' },
-        { id: 'our-products', navTarget: 'our-works' },
-        { id: 'services', navTarget: 'services' },
-        { id: 'why-choose', navTarget: 'services' },
-        { id: 'tech-stack', navTarget: 'tech-stack' },
-        { id: 'process', navTarget: 'tech-stack' },
-        { id: 'estimator', navTarget: 'estimator' },
-        { id: 'challenges', navTarget: 'estimator' },
-        { id: 'leadership', navTarget: 'leadership' },
-        { id: 'achievements', navTarget: 'leadership' },
-        { id: 'website-rating', navTarget: 'leadership' },
-        { id: 'faq', navTarget: 'leadership' },
-        { id: 'cta-section', navTarget: 'contact' },
-        { id: 'contact', navTarget: 'contact' }
-      ]
-      const scrollPos = window.scrollY + 120
-      let current = ''
-
-      for (const entry of sectionGroupMap) {
-        const element = document.getElementById(entry.id)
-        if (element) {
-          const top = element.offsetTop
-          const height = element.offsetHeight
-          if (scrollPos >= top && scrollPos < top + height) {
-            current = entry.navTarget
-            break
-          }
-        }
-      }
-      setActiveSection(current)
-    }
-
-    const handleClickOutside = (e) => {
-      if (navRef.current && !navRef.current.contains(e.target)) {
-        setOpenDropdown(null)
+      } else if (processEl && scrollPos >= processEl.offsetTop && scrollPos < processEl.offsetTop + processEl.offsetHeight) {
+        setActiveSection('process')
+      } else {
+        setActiveSection('')
       }
     }
 
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setOpenDropdown(null)
-        setMobileOpen(false)
-      }
-    }
-
-    window.addEventListener('scroll', handleScroll)
-    document.addEventListener('mousedown', handleClickOutside)
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-      document.removeEventListener('mousedown', handleClickOutside)
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [])
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [isHome])
 
   return (
     <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
       <div className="header-container">
-        {/* 1. Brand Logo Area (Left) */}
-        <a className="header-logo" href="/" onClick={handleLogoClick} aria-label="SriVoraTech Home">
-          <div className="logo-badge">
+        <a
+          className="header-logo"
+          href="/"
+          onClick={(e) => {
+            e.preventDefault()
+            setMobileOpen(false)
+            onNavigate?.('/')
+          }}
+          aria-label="SriVoraTech Home"
+        >
+          <span className="logo-badge" aria-hidden="true">
             <Zap size={16} className="logo-icon" />
-          </div>
-          <div className="logo-text">
+          </span>
+          <span className="logo-text">
             SriVora<span className="logo-accent">Tech</span>
-          </div>
+          </span>
         </a>
 
-        {/* 2. Main Navigation Links (Center) */}
-        <nav className="header-nav" aria-label="Main Navigation" ref={navRef}>
-          {primaryNavLinks.map((link) => {
-            if (link.isDropdown) {
-              const isAnyChildActive = link.children.some(child => isLinkActive(child))
-              const isDropdownOpen = openDropdown === link.label
-              return (
-                <div
-                  key={link.label}
-                  className="header-dropdown-wrap"
-                  onMouseEnter={() => setOpenDropdown(link.label)}
-                  onMouseLeave={() => setOpenDropdown(null)}
-                >
-                  <button
-                    className={`header-nav-link header-dropdown-btn ${isAnyChildActive ? 'active' : ''}`}
-                    onClick={() => setOpenDropdown(isDropdownOpen ? null : link.label)}
-                    aria-expanded={isDropdownOpen}
-                    aria-haspopup="true"
-                  >
-                    <span>{link.label}</span>
-                    <ChevronDown size={13} className={`dropdown-caret ${isDropdownOpen ? 'open' : ''}`} />
-                    {isAnyChildActive && <span className="nav-active-dot" />}
-                  </button>
-
-                  {isDropdownOpen && (
-                    <div className="header-dropdown-panel animate-pop">
-                      {link.children.map((child) => {
-                        const isChildActive = isLinkActive(child)
-                        return (
-                          <a
-                            key={child.href}
-                            className={`dropdown-menu-item ${isChildActive ? 'active' : ''}`}
-                            href={child.href}
-                            onClick={(e) => handleLinkClick(e, child)}
-                          >
-                            {child.label}
-                          </a>
-                        )
-                      })}
-                      {link.includeIntro && onOpenIntro && (
-                        <button
-                          type="button"
-                          className="dropdown-menu-item dropdown-menu-btn"
-                          onClick={() => {
-                            setOpenDropdown(null)
-                            onOpenIntro()
-                          }}
-                        >
-                          Platform Intro
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )
-            }
-
-            const isActive = isLinkActive(link)
+        <nav className="header-nav" aria-label="Main Navigation">
+          {PRIMARY_NAV_ITEMS.map((item) => {
+            const active = isNavItemActive(item)
             return (
               <a
-                key={link.href}
-                className={`header-nav-link ${isActive ? 'active' : ''}`}
-                href={link.href}
-                onClick={(e) => handleLinkClick(e, link)}
+                key={item.label}
+                className={`header-nav-link ${active ? 'active' : ''}`}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                onClick={(e) => handleLinkClick(e, item)}
               >
-                {link.label}
-                {isActive && <span className="nav-active-dot" />}
+                <span>{item.label}</span>
+                {active && <span className="nav-active-dot" aria-hidden="true" />}
               </a>
             )
           })}
         </nav>
 
-        {/* 3. Primary Action & Mobile Menu Toggle (Right) */}
         <div className="header-actions">
           <a
-            href="/#contact"
+            href={isHome ? '#contact' : '/contact'}
             className="btn-primary header-cta-btn"
-            onClick={(e) => {
-              e.preventDefault()
-              if (window.location.pathname !== '/') {
-                onNavigate('/#contact')
-              } else {
-                jumpToSection('contact')
-                setActiveSection('contact')
-              }
-            }}
+            onClick={handleDiscoveryCall}
           >
-            <span className="pulse-green-dot" /> Request a Discovery Call
-            <span className="btn-icon">
-              <ArrowRight size={16} aria-hidden="true" />
+            <span>Request a Discovery Call</span>
+            <span className="btn-icon" aria-hidden="true">
+              <ArrowRight size={16} />
             </span>
           </a>
 
           <button
+            type="button"
             className="header-hamburger"
-            onClick={() => setMobileOpen(!mobileOpen)}
+            onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-dialog"
           >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {/* Responsive Mobile Drawer */}
       {mobileOpen && (
-        <div className="header-mobile-drawer animate-pop">
-          <a className="mobile-drawer-link" href="/#services" onClick={(e) => handleLinkClick(e, { href: '/#services' })}>
-            Services
-          </a>
-          <a className={`mobile-drawer-link mobile-sub-link ${currentPath === '/services/cloud-services' ? 'active' : ''}`} href="/services/cloud-services" onClick={(e) => handleLinkClick(e, { href: '/services/cloud-services', isRoute: true })}>
-            Cloud &amp; DevOps Engineering
-          </a>
-          <a className="mobile-drawer-link" href="/#our-works" onClick={(e) => handleLinkClick(e, { href: '/#our-works' })}>
-            Our Work
-          </a>
-          <a className="mobile-drawer-link" href="/#tech-stack" onClick={(e) => handleLinkClick(e, { href: '/#tech-stack' })}>
-            Tech Stack
-          </a>
-          <a className="mobile-drawer-link" href="/#estimator" onClick={(e) => handleLinkClick(e, { href: '/#estimator' })}>
-            Estimator
-          </a>
-          <div className="mobile-section-heading">Company</div>
-          <a className="mobile-drawer-link mobile-sub-link" href="/about" onClick={(e) => handleLinkClick(e, { href: '/about', isRoute: true })}>
-            About SriVoraTech
-          </a>
-          <a className="mobile-drawer-link mobile-sub-link" href="/founder" onClick={(e) => handleLinkClick(e, { href: '/founder', isRoute: true })}>
-            Founder Profile
-          </a>
-          <a className="mobile-drawer-link mobile-sub-link" href="/#leadership" onClick={(e) => handleLinkClick(e, { href: '/#leadership' })}>
-            Leadership Team
-          </a>
-          {onOpenIntro && (
-            <button
-              type="button"
-              className="mobile-drawer-link mobile-sub-link mobile-drawer-btn"
-              onClick={() => {
-                setMobileOpen(false)
-                onOpenIntro()
-              }}
-            >
-              Platform Intro
-            </button>
-          )}
-          <div className="mobile-section-heading">Platform &amp; Insights</div>
-          <a className={`mobile-drawer-link ${currentPath === '/client-portal' ? 'active' : ''}`} href="/client-portal" onClick={(e) => handleLinkClick(e, { href: '/client-portal', isRoute: true })}>
-            Client Portal (Preview)
-          </a>
-          <a className={`mobile-drawer-link ${currentPath === '/blog' ? 'active' : ''}`} href="/blog" onClick={(e) => handleLinkClick(e, { href: '/blog', isRoute: true })}>
-            Technical Blog
-          </a>
-          <a className={`mobile-drawer-link ${currentPath === '/careers' ? 'active' : ''}`} href="/careers" onClick={(e) => handleLinkClick(e, { href: '/careers', isRoute: true })}>
-            Careers &amp; Open Roles
-          </a>
-          <a className="mobile-drawer-link" href="/#contact" onClick={(e) => handleLinkClick(e, { href: '/#contact' })}>
-            Contact Us
-          </a>
-
-          <a
-            href="/#contact"
-            className="btn-primary mobile-cta-btn"
-            onClick={(e) => {
-              e.preventDefault()
-              setMobileOpen(false)
-              if (window.location.pathname !== '/') {
-                onNavigate('/#contact')
-              } else {
-                jumpToSection('contact')
-                setActiveSection('contact')
-              }
-            }}
+        <div
+          className="mobile-drawer-backdrop"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="false"
+        >
+          <div
+            ref={drawerRef}
+            id="mobile-nav-dialog"
+            className="header-mobile-drawer animate-pop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-nav-heading"
+            onClick={(e) => e.stopPropagation()}
           >
-            <span className="pulse-green-dot" /> Request a Discovery Call
-            <span className="btn-icon">
-              <ArrowRight size={16} aria-hidden="true" />
-            </span>
-          </a>
+            <div className="mobile-drawer-top">
+              <span id="mobile-nav-heading" className="mobile-drawer-title">
+                Navigation
+              </span>
+              <button
+                ref={closeDrawerRef}
+                type="button"
+                className="mobile-drawer-close"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation menu"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+
+            <nav aria-label="Mobile Navigation" className="mobile-drawer-list">
+              {PRIMARY_NAV_ITEMS.map((item) => {
+                const active = isNavItemActive(item)
+                return (
+                  <a
+                    key={item.label}
+                    className={`mobile-drawer-link ${active ? 'active' : ''}`}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={(e) => handleLinkClick(e, item)}
+                  >
+                    {item.label}
+                  </a>
+                )
+              })}
+
+              <div className="mobile-section-heading">Explore More</div>
+
+              {SECONDARY_MOBILE_ITEMS.map((item) => {
+                const active = currentPath === item.href
+                return (
+                  <a
+                    key={item.href}
+                    className={`mobile-drawer-link mobile-sub-link ${active ? 'active' : ''}`}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={(e) => handleLinkClick(e, item)}
+                  >
+                    {item.label}
+                  </a>
+                )
+              })}
+            </nav>
+
+            <a
+              href={isHome ? '#contact' : '/contact'}
+              className="btn-primary mobile-cta-btn"
+              onClick={handleDiscoveryCall}
+            >
+              <span>Request a Discovery Call</span>
+              <span className="btn-icon" aria-hidden="true">
+                <ArrowRight size={16} />
+              </span>
+            </a>
+          </div>
         </div>
       )}
     </header>

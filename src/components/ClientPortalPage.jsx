@@ -260,30 +260,36 @@ export default function ClientPortalPage({ onBack }) {
                 <KeyRound size={16} style={{ color: '#0067f4' }} /> Client Workspace Sign In
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                <label htmlFor="portal-login-email" className="sr-only">Client Email</label>
                 <input
+                  id="portal-login-email"
                   type="email"
                   required
                   value={loginEmail}
                   onChange={e => setLoginEmail(e.target.value)}
                   placeholder="Client email"
-                  aria-label="Client email"
-                  style={{ flex: '1 1 140px', padding: '9px 12px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', minWidth: 0 }}
+                  aria-invalid={Boolean(authError)}
+                  aria-describedby={authError ? 'portal-auth-error' : undefined}
+                  style={{ flex: '1 1 140px', padding: '10px 12px', minHeight: '44px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', minWidth: 0 }}
                 />
                 <div style={{ position: 'relative', flex: '1 1 150px', minWidth: 0, display: 'flex', alignItems: 'center' }}>
+                  <label htmlFor="portal-login-password" className="sr-only">Client Access Password</label>
                   <input
+                    id="portal-login-password"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={loginPassword}
                     onChange={e => setLoginPassword(e.target.value)}
                     placeholder="Access password"
-                    aria-label="Client access password"
-                    style={{ width: '100%', padding: '9px 36px 9px 12px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', minWidth: 0 }}
+                    aria-invalid={Boolean(authError)}
+                    aria-describedby={authError ? 'portal-auth-error' : undefined}
+                    style={{ width: '100%', padding: '10px 42px 10px 12px', minHeight: '44px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', minWidth: 0 }}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(prev => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    style={{ position: 'absolute', right: '8px', background: 'transparent', border: 'none', color: '#475569', display: 'inline-flex', alignItems: 'center', cursor: 'pointer', padding: '4px' }}
+                    style={{ position: 'absolute', right: '4px', width: '36px', height: '36px', background: 'transparent', border: 'none', color: '#475569', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: '4px' }}
                   >
                     {showPassword ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
                   </button>
@@ -291,7 +297,7 @@ export default function ClientPortalPage({ onBack }) {
                 <button
                   type="submit"
                   disabled={authLoading}
-                  style={{ padding: '9px 16px', background: '#0067f4', color: '#ffffff', borderRadius: '8px', fontSize: '13px', fontWeight: '700', whiteSpace: 'nowrap' }}
+                  style={{ minHeight: '44px', padding: '0 18px', background: '#0067f4', color: '#ffffff', borderRadius: '8px', fontSize: '13.5px', fontWeight: '700', whiteSpace: 'nowrap', cursor: 'pointer' }}
                 >
                   {authLoading ? 'Signing in...' : 'Sign In'}
                 </button>
@@ -317,11 +323,13 @@ export default function ClientPortalPage({ onBack }) {
                   </a>
                 </span>
               </div>
-              {authError && (
-                <p role="alert" style={{ margin: '8px 0 0', fontSize: '12.5px', color: '#b91c1c', fontWeight: '600' }}>
-                  {authError}
-                </p>
-              )}
+              <div aria-live="polite">
+                {authError && (
+                  <p id="portal-auth-error" role="alert" style={{ margin: '8px 0 0', fontSize: '12.5px', color: '#b91c1c', fontWeight: '600' }}>
+                    {authError}
+                  </p>
+                )}
+              </div>
             </form>
           </div>
         ) : (
@@ -434,26 +442,29 @@ export default function ClientPortalPage({ onBack }) {
               onSubmit={(e) => handleNoteSubmit(e, activeProject.projectId)}
               style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '16px', padding: '20px' }}
             >
-              <h3 style={{ fontSize: '15px', fontWeight: '700', color: '#0f172a', margin: '0 0 10px' }}>
+              <label htmlFor="portal-feedback-note" style={{ display: 'block', fontSize: '15px', fontWeight: '700', color: '#0f172a', margin: '0 0 10px' }}>
                 Add Sprint Sign-off / Feedback Note
-              </h3>
+              </label>
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 <input
+                  id="portal-feedback-note"
                   type="text"
                   value={noteInput}
                   onChange={e => setNoteInput(e.target.value)}
                   placeholder="Share approval or review note for your active milestone..."
-                  style={{ flex: '1 1 260px', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', background: '#ffffff', fontSize: '14px' }}
+                  style={{ flex: '1 1 260px', minHeight: '44px', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', background: '#ffffff', fontSize: '14px' }}
                 />
                 <button
                   type="submit"
                   disabled={noteSubmitting}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '10px 18px', borderRadius: '8px', background: '#0067f4', color: '#ffffff', fontWeight: '700', fontSize: '13.5px' }}
+                  style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '0 18px', borderRadius: '8px', background: '#0067f4', color: '#ffffff', fontWeight: '700', fontSize: '13.5px', cursor: 'pointer' }}
                 >
-                  <Send size={14} /> {noteSubmitting ? 'Saving...' : 'Submit Note'}
+                  <Send size={14} aria-hidden="true" /> {noteSubmitting ? 'Saving...' : 'Submit Note'}
                 </button>
               </div>
-              {noteStatus && <p style={{ margin: '8px 0 0', fontSize: '13px', color: '#065f46', fontWeight: '600' }}>{noteStatus}</p>}
+              <div aria-live="polite">
+                {noteStatus && <p role="status" style={{ margin: '8px 0 0', fontSize: '13px', color: '#065f46', fontWeight: '600' }}>{noteStatus}</p>}
+              </div>
               {Array.isArray(activeProject.notes) && activeProject.notes.length > 0 && (
                 <ul style={{ margin: '14px 0 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {activeProject.notes.map(n => (

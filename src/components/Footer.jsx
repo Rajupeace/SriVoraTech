@@ -6,18 +6,18 @@ import { jumpToSection } from '../utils/scrollToAnchor'
 import './Footer.css'
 
 const footerLinks = [
-  { name: 'About Us', href: '/about', isRoute: true },
   { name: 'Services', href: '/services', isRoute: true },
-  { name: 'Cloud & DevOps', href: '/services/cloud-services', isRoute: true },
-  { name: 'Signature Products', href: '/#our-works', isRoute: false },
-  { name: 'Case Studies', href: '/case-studies', isRoute: true },
-  { name: 'Tech Stack', href: '/#tech-stack', isRoute: false },
-  { name: 'Cost Estimator', href: '/#estimator', isRoute: false },
-  { name: 'Client Portal', href: '/client-portal', isRoute: true },
-  { name: 'Engineering Careers', href: '/careers', isRoute: true },
-  { name: 'Technical Blog', href: '/blog', isRoute: true },
+  { name: 'Work & Case Studies', href: '/work', isRoute: true },
+  { name: 'Pricing & Estimator', href: '/pricing', isRoute: true },
+  { name: 'Delivery Process', href: '/#process', isRoute: false },
+  { name: 'About SriVoraTech', href: '/about', isRoute: true },
   { name: 'Founder Profile', href: '/founder', isRoute: true },
-  { name: 'Contact Us', href: '/#contact', isRoute: false },
+  { name: 'Client Reviews', href: '/reviews', isRoute: true },
+  { name: 'Client Portal', href: '/client-portal', isRoute: true },
+  { name: 'Technical Blog', href: '/blog', isRoute: true },
+  { name: 'Careers', href: '/careers', isRoute: true },
+  { name: 'Cloud & DevOps', href: '/services/cloud-services', isRoute: true },
+  { name: 'Contact Us', href: '/contact', isRoute: true },
 ]
 
 export default function Footer({ onNavigate, onOpenIntro }) {
@@ -142,8 +142,11 @@ export default function Footer({ onNavigate, onOpenIntro }) {
               <span>{COMPANY_CONFIG.phone.display}</span>
             </a>
             <div className="footer-contact-item">
-              <MapPin size={15} />
+              <MapPin size={15} aria-hidden="true" />
               <span>{COMPANY_CONFIG.location.addressDisplay}</span>
+            </div>
+            <div className="footer-contact-item" style={{ fontSize: '12.5px', color: '#94a3b8' }}>
+              <span>Hours: {COMPANY_CONFIG.location.openingHoursDisplay}</span>
             </div>
           </div>
         </div>
@@ -187,13 +190,16 @@ export default function Footer({ onNavigate, onOpenIntro }) {
           </p>
 
           <form onSubmit={handleDigestSubmit} className="footer-digest-form" noValidate>
+            <label htmlFor="footer-digest-email" className="sr-only">
+              Email address for Engineering Digest
+            </label>
             <input
+              id="footer-digest-email"
               type="email"
               required
               value={digestEmail}
               onChange={(e) => setDigestEmail(e.target.value)}
               placeholder="you@company.com"
-              aria-label="Email address for Engineering Digest"
               className="footer-digest-input"
             />
             <button
@@ -207,12 +213,14 @@ export default function Footer({ onNavigate, onOpenIntro }) {
             </button>
           </form>
 
-          {digestMessage.text && (
-            <div className={`footer-digest-status ${digestMessage.type}`} role="status">
-              {digestMessage.type === 'success' ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
-              <span>{digestMessage.text}</span>
-            </div>
-          )}
+          <div aria-live="polite">
+            {digestMessage.text && (
+              <div className={`footer-digest-status ${digestMessage.type}`} role="status">
+                {digestMessage.type === 'success' ? <CheckCircle2 size={14} aria-hidden="true" /> : <AlertCircle size={14} aria-hidden="true" />}
+                <span>{digestMessage.text}</span>
+              </div>
+            )}
+          </div>
 
           <div style={{ marginTop: '14px' }}>
             <a
@@ -231,37 +239,59 @@ export default function Footer({ onNavigate, onOpenIntro }) {
       {/* ── Legal Sections ── */}
       <div className="footer-legal-sections container">
         <div className={`legal-accordion ${activeLegal === 'security' ? 'open' : ''}`}>
-          <button className="legal-accordion-btn" onClick={() => toggleLegal('security')}>
+          <button
+            id="footer-security-btn"
+            type="button"
+            className="legal-accordion-btn"
+            aria-expanded={activeLegal === 'security'}
+            aria-controls="footer-security-panel"
+            onClick={() => toggleLegal('security')}
+          >
             <span className="legal-icon-label">
-              <Shield size={16} /> Engineering Security Standards
+              <Shield size={16} aria-hidden="true" /> Engineering Security Standards
             </span>
-            <span className="legal-toggle">{activeLegal === 'security' ? '−' : '+'}</span>
+            <span className="legal-toggle" aria-hidden="true">{activeLegal === 'security' ? '−' : '+'}</span>
           </button>
-          {activeLegal === 'security' && (
-            <div className="legal-content">
-              <p>At SriVoraTech, security is integrated into every stage of our software development lifecycle.</p>
-              <ul className="legal-list">
-                <li>OWASP Security Guidelines &amp; Strict Schema Validation</li>
-                <li>Role-Based Access Control (RBAC) with HttpOnly Session Cookies &amp; CSRF Protection</li>
-                <li>Data Protection in Transit via TLS / HTTPS &amp; HSTS Preload</li>
-                <li>Isolated Secrets Management &amp; Server-Side S3/R2 Resume Storage</li>
-              </ul>
-            </div>
-          )}
+          <div
+            id="footer-security-panel"
+            role="region"
+            aria-labelledby="footer-security-btn"
+            hidden={activeLegal !== 'security'}
+            className="legal-content"
+          >
+            <p>At SriVoraTech, security is integrated into every stage of our software development lifecycle.</p>
+            <ul className="legal-list">
+              <li>OWASP Security Guidelines &amp; Strict Schema Validation</li>
+              <li>Role-Based Access Control (RBAC) with HttpOnly Session Cookies &amp; CSRF Protection</li>
+              <li>Data Protection in Transit via TLS / HTTPS &amp; HSTS Preload</li>
+              <li>Isolated Secrets Management &amp; Server-Side S3/R2 Resume Storage</li>
+            </ul>
+          </div>
         </div>
 
         <div className={`legal-accordion ${activeLegal === 'ip' ? 'open' : ''}`}>
-          <button className="legal-accordion-btn" onClick={() => toggleLegal('ip')}>
+          <button
+            id="footer-ip-btn"
+            type="button"
+            className="legal-accordion-btn"
+            aria-expanded={activeLegal === 'ip'}
+            aria-controls="footer-ip-panel"
+            onClick={() => toggleLegal('ip')}
+          >
             <span className="legal-icon-label">
-              <FileText size={16} /> Intellectual Property &amp; Code Ownership
+              <FileText size={16} aria-hidden="true" /> Intellectual Property &amp; Code Ownership
             </span>
-            <span className="legal-toggle">{activeLegal === 'ip' ? '−' : '+'}</span>
+            <span className="legal-toggle" aria-hidden="true">{activeLegal === 'ip' ? '−' : '+'}</span>
           </button>
-          {activeLegal === 'ip' && (
-            <div className="legal-content">
-              <p>Upon final sprint completion and invoice settlement, 100% of all custom source code, documentation, schemas, and cloud deployment credentials are unconditionally transferred to your organization.</p>
-            </div>
-          )}
+          <div
+            id="footer-ip-panel"
+            role="region"
+            aria-labelledby="footer-ip-btn"
+            hidden={activeLegal !== 'ip'}
+            className="legal-content"
+          >
+            <p>Upon final sprint completion and invoice settlement, 100% of all custom source code, documentation, schemas, and cloud deployment credentials are unconditionally transferred to your organization.</p>
+          </div>
         </div>
       </div>
 

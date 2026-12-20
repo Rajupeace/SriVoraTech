@@ -1,128 +1,106 @@
 import { useState, useRef, useEffect } from 'react'
-import { Bot, X, Send } from 'lucide-react'
+import { MessageSquare, X, Send, ArrowRight } from 'lucide-react'
+import { PRICING_POLICY } from '../data/siteCatalog'
+import { useDialogA11y } from '../hooks/useDialogA11y'
 import './AIChatWidget.css'
 
 const initialMessages = [
   {
     sender: 'ai',
-    text: "Hi there! I'm the SriVoraAI FAQ Assistant. Select a quick topic or ask a common question about delivery sprints, tech stack, pricing, or IP ownership!",
-  },
+    text: "Welcome! I'm the SriVoraAI FAQ Assistant (scripted instant answers). Pick a topic or ask about sprints, INR pricing, tech stack, or discovery calls."
+  }
 ]
 
 const quickPrompts = [
-  '⚡ What is your turnaround time?',
-  '💰 How much does a project cost?',
-  '🛡️ Who owns the code & IP?',
-  '🚀 How do we get started?',
+  'What is your turnaround time?',
+  'How much does a project cost?',
+  'Who owns the code and IP?',
+  'How do we start a discovery call?'
 ]
 
-const aiAnswers = {
-  '⚡ What is your turnaround time?':
-    'We build production-grade MVPs in 2–4 weeks! Full web applications take 6–8 weeks, with live staging previews every week.',
-  '💰 How much does a project cost?':
-    'Projects range from ₹50k for specialized MVPs up to ₹5L–10L+ for enterprise ERPs & platforms. Try our 60s Project Estimator tool on this page for a custom estimate!',
-  '🛡️ Who owns the code & IP?':
-    'You retain 100% full copyright ownership of all source code, Figma design systems, credentials, and IP rights upon completion.',
-  '🚀 How do we get started?':
-    'Click "Request a Discovery Call" to submit your project details in the enquiry form—our team will contact you within 24 hours to arrange a convenient time!',
+const faqResponses = {
+  'What is your turnaround time?':
+    'Focused MVP sprints ship in 2–4 weeks. Full web and mobile applications take 6–8 weeks with weekly staging demos.',
+  'How much does a project cost?': PRICING_POLICY.summaryFull,
+  'Who owns the code and IP?':
+    'You retain 100% ownership of all source code, Git repositories, Figma designs, and IP rights upon milestone completion.',
+  'How do we start a discovery call?':
+    'Open the Contact form via "Request a Discovery Call" and our engineering team will contact you within 24 hours to arrange a call time.'
 }
 
-export default function AIChatWidget({ isOpen: controlledIsOpen, onToggle }) {
-  const [internalOpen, setInternalOpen] = useState(false)
-  const isControlled = typeof controlledIsOpen === 'boolean'
-  const isOpen = isControlled ? controlledIsOpen : internalOpen
-
-  const setOpen = (next) => {
-    if (onToggle) onToggle(next)
-    if (!isControlled) setInternalOpen(next)
-  }
-
+export default function AIChatWidget({ onNavigate }) {
+  const [isOpen, setIsOpen] = useState(false)
   const [messages, setMessages] = useState(initialMessages)
   const [input, setInput] = useState('')
-  const [isTyping, setIsTyping] = useState(false)
+  const [statusMessage, setStatusMessage] = useState('')
   const chatEndRef = useRef(null)
-  const triggerRef = useRef(null)
   const inputRef = useRef(null)
-  const wasOpenRef = useRef(false)
+  const triggerRef = useRef(null)
 
-  const scrollToBottom = () => {
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    chatEndRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
-  }
-
-  useEffect(() => {
-    if (isOpen) {
-      scrollToBottom()
-      requestAnimationFrame(() => inputRef.current?.focus())
-    } else if (wasOpenRef.current) {
-      triggerRef.current?.focus()
-    }
-    wasOpenRef.current = isOpen
-  }, [isOpen])
-
-  useEffect(() => {
-    if (isOpen) scrollToBottom()
-  }, [messages, isTyping, isOpen])
+  const { dialogRef } = useDialogA11y({
+    isOpen,
+    onClose: () => setIsOpen(false),
+    initialFocusRef: inputRef,
+    returnFocusRef: triggerRef,
+    lockScroll: typeof window !== 'undefined' && window.innerWidth <= 768
+  })
 
   useEffect(() => {
     if (!isOpen) return
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setOpen(false)
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen])
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    chatEndRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
+  }, [messages, isOpen])
+
+  const matchAnswer = (raw) => {
+    if (faqResponses[raw]) return faqResponses[raw]
+    const lower = raw.toLowerCase()
+    if (/price|cost|budget|inr|rupee|quote/.test(lower)) return faqResponses['How much does a project cost?']
+    if (/time|week|fast|sprint|turnaround/.test(lower)) return faqResponses['What is your turnaround time?']
+    if (/ip|code|owner|copyright/.test(lower)) return faqResponses['Who owns the code and IP?']
+    if (/call|contact|book|start|hire/.test(lower)) return faqResponses['How do we start a discovery call?']
+    return `Here is our quick summary: ${PRICING_POLICY.summaryShort}. For tailored architecture guidance, click "Request a Discovery Call" below.`
+  }
 
   const handleSend = (textToSend) => {
-    const text = textToSend || input
-    if (!text.trim()) return
-
-    const userMsg = { sender: 'user', text }
-    setMessages((prev) => [...prev, userMsg])
+    const text = (textToSend || input).trim()
+    if (!text) return
+    const answer = matchAnswer(text)
+    setMessages((prev) => [...prev, { sender: 'user', text }, { sender: 'ai', text: answer }])
+    setStatusMessage(`FAQ reply: ${answer}`)
     if (!textToSend) setInput('')
+  }
 
-    setIsTyping(true)
-
-    setTimeout(() => {
-      const aiText = aiAnswers[text] ||
-        'Thanks for your question! We specialize in React, Next.js, Python AI, and mobile app engineering. Click "Request a Discovery Call" to send your enquiry and our team will contact you to arrange a time.'
-
-      setMessages((prev) => [...prev, { sender: 'ai', text: aiText }])
-      setIsTyping(false)
-    }, 150)
+  const handleGoTo = (path) => {
+    setIsOpen(false)
+    onNavigate?.(path)
   }
 
   return (
-    <div className="ai-chat-container">
+    <div className="ai-chat-floating-root">
       {isOpen && (
         <div
+          ref={dialogRef}
           className="ai-chat-window panel-pop-up"
           role="dialog"
-          aria-label="SriVoraAI FAQ Assistant"
+          aria-modal="true"
+          aria-labelledby="faq-assistant-title"
         >
           <div className="ai-chat-header">
-            <div className="ai-header-left">
-              <div className="ai-avatar-badge">
-                <Bot size={18} />
-              </div>
-              <div className="ai-header-text">
-                <strong>SriVoraAI FAQ Assistant</strong>
-                <span className="online-status">● Curated Instant Answers</span>
-              </div>
+            <div className="ai-header-text">
+              <strong id="faq-assistant-title">SriVoraAI FAQ Assistant</strong>
+              <span className="online-status">Scripted Instant FAQ · Not Live LLM</span>
             </div>
             <button
               type="button"
               className="ai-close-btn"
-              onClick={() => setOpen(false)}
-              aria-label="Close SriVoraAI FAQ Assistant"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close FAQ Assistant"
             >
-              <X size={16} />
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
 
-          <div className="ai-chat-messages">
+          <div className="ai-chat-messages" aria-live="polite">
             {messages.map((m, idx) => (
               <div key={idx} className={`chat-row ${m.sender === 'user' ? 'row-user' : 'row-ai'}`}>
                 <div className={`chat-bubble-ai ${m.sender === 'user' ? 'bubble-user' : 'bubble-ai'}`}>
@@ -130,17 +108,11 @@ export default function AIChatWidget({ isOpen: controlledIsOpen, onToggle }) {
                 </div>
               </div>
             ))}
-
-            {isTyping && (
-              <div className="chat-row row-ai">
-                <div className="chat-bubble-ai bubble-ai typing-bubble">
-                  <span className="dot-typing" />
-                  <span className="dot-typing" />
-                  <span className="dot-typing" />
-                </div>
-              </div>
-            )}
             <div ref={chatEndRef} />
+          </div>
+
+          <div className="sr-only" aria-live="polite">
+            {statusMessage}
           </div>
 
           <div className="ai-quick-prompts">
@@ -156,6 +128,23 @@ export default function AIChatWidget({ isOpen: controlledIsOpen, onToggle }) {
             ))}
           </div>
 
+          <div className="ai-dialog-actions">
+            <button
+              type="button"
+              className="ai-action-link"
+              onClick={() => handleGoTo('/pricing')}
+            >
+              Cost Estimator
+            </button>
+            <button
+              type="button"
+              className="ai-action-cta"
+              onClick={() => handleGoTo('/#contact')}
+            >
+              Request a Discovery Call <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+
           <form
             className="ai-chat-input-row"
             onSubmit={(e) => {
@@ -163,16 +152,19 @@ export default function AIChatWidget({ isOpen: controlledIsOpen, onToggle }) {
               handleSend()
             }}
           >
+            <label htmlFor="faq-assistant-input" className="sr-only">
+              Ask a scripted FAQ question
+            </label>
             <input
+              id="faq-assistant-input"
               ref={inputRef}
               type="text"
-              placeholder="Ask SriVoraAI a question..."
-              aria-label="Ask SriVoraAI a question"
+              placeholder="Ask about cost, timelines, or IP..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
-            <button type="submit" className="ai-send-btn" disabled={!input.trim()} aria-label="Send message">
-              <Send size={15} />
+            <button type="submit" className="ai-send-btn" disabled={!input.trim()} aria-label="Send question">
+              <Send size={16} aria-hidden="true" />
             </button>
           </form>
         </div>
@@ -182,14 +174,12 @@ export default function AIChatWidget({ isOpen: controlledIsOpen, onToggle }) {
         ref={triggerRef}
         type="button"
         className={`ai-chat-trigger-btn ${isOpen ? 'active' : ''}`}
-        onClick={() => setOpen(!isOpen)}
+        onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Close SriVoraAI FAQ Assistant' : 'Open SriVoraAI FAQ Assistant'}
-        title="SriVoraAI FAQ Assistant"
       >
-        {isOpen ? <X size={17} /> : <Bot size={17} />}
-        <span className="trigger-text-full">Ask FAQ AI</span>
-        <span className="trigger-text-compact">FAQ</span>
+        {isOpen ? <X size={18} aria-hidden="true" /> : <MessageSquare size={18} aria-hidden="true" />}
+        <span>{isOpen ? 'Close FAQ' : 'FAQ Assistant'}</span>
       </button>
     </div>
   )

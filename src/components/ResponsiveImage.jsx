@@ -1,7 +1,7 @@
 import React from 'react'
 
 /**
- * Renders responsive WebP <picture> with PNG fallback and lazy loading.
+ * Renders responsive WebP <picture> with PNG fallback, explicit dimensions (CLS prevention), and lazy loading.
  */
 export default function ResponsiveImage({
   src,
@@ -9,6 +9,8 @@ export default function ResponsiveImage({
   className = '',
   style = undefined,
   sizes = '(max-width: 768px) 100vw, 640px',
+  width = undefined,
+  height = undefined,
   loading = 'lazy',
   decoding = 'async',
   onClick = undefined
@@ -23,6 +25,8 @@ export default function ResponsiveImage({
         alt={alt}
         className={className}
         style={style}
+        width={width}
+        height={height}
         loading={loading}
         decoding={decoding}
         onClick={onClick}
@@ -43,6 +47,8 @@ export default function ResponsiveImage({
         alt={alt}
         className={className}
         style={style}
+        width={width}
+        height={height}
         loading={loading}
         decoding={decoding}
       />

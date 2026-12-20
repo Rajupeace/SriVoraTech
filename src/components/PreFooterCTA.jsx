@@ -1,32 +1,15 @@
-import { useScrollAnimation } from '../hooks/useScrollAnimation'
 import { ArrowRight, Shield, Rocket, CheckCircle2 } from 'lucide-react'
 import { jumpToSection } from '../utils/scrollToAnchor'
+import { PRICING_POLICY } from '../data/siteCatalog'
 import './PreFooterCTA.css'
 
-const marqueeItems = [
-  'React 19',
-  'Next.js 15',
-  'TypeScript',
-  'Tailwind CSS',
-  'Node.js',
-  'FastAPI',
-  'Python AI',
-  'PostgreSQL',
-  'Redis Cache',
-  'AWS Cloud',
-  'Docker CI/CD',
-  'GraphQL',
-]
-
-export default function PreFooterCTA() {
-  const [ref, isVisible] = useScrollAnimation()
-
+export default function PreFooterCTA({ onNavigate }) {
   return (
-    <section className="pre-footer-cta" id="cta-section">
+    <section className="pre-footer-cta" id="cta-section" aria-labelledby="prefooter-heading">
       <div className="container">
-        <div ref={ref} className={`pre-footer-card animate-on-scroll ${isVisible ? 'visible' : ''}`}>
-          <div className="cta-orb orb-cta-1" />
-          <div className="cta-orb orb-cta-2" />
+        <div className="pre-footer-card">
+          <div className="cta-orb orb-cta-1" aria-hidden="true" />
+          <div className="cta-orb orb-cta-2" aria-hidden="true" />
 
           <div className="cta-content-inner">
             <div className="cta-status-pill">
@@ -34,12 +17,12 @@ export default function PreFooterCTA() {
               <span>Accepting New Project Enquiries</span>
             </div>
 
-            <h2 className="pre-footer-title">
-              Let's Turn Your Vision into a <span className="gradient-text">High-Performance Product</span>
+            <h2 id="prefooter-heading" className="pre-footer-title">
+              Ready to Build Your <span className="gradient-text">Next Software Product?</span>
             </h2>
 
             <p className="pre-footer-subtitle">
-              Submit your project requirements via our enquiry form to request a discovery call—our core architects will contact you within 24 hours to arrange a time.
+              {PRICING_POLICY.summaryShort}. Submit the discovery form below and our architects will respond within 24 hours.
             </p>
 
             <div className="cta-actions-row">
@@ -51,33 +34,30 @@ export default function PreFooterCTA() {
                   jumpToSection('contact')
                 }}
               >
-                Request a Discovery Call
+                <span>Request a Discovery Call</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </a>
 
-              <a href="#estimator" className="btn-secondary-dark">
-                Estimate Project in 60s
+              <a
+                href="/pricing"
+                className="btn-secondary-dark"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault()
+                    onNavigate('/pricing')
+                  }
+                }}
+              >
+                Estimate Budget (INR)
               </a>
             </div>
 
             <div className="cta-trust-list">
-              <span><Rocket size={14} /> Iterative Agile Sprints</span>
-              <span><Shield size={14} /> 100% IP Code Ownership</span>
-              <span><CheckCircle2 size={14} /> Transparent Milestones</span>
+              <span><Rocket size={14} aria-hidden="true" /> 2–4 Week MVP Sprints</span>
+              <span><Shield size={14} aria-hidden="true" /> 100% IP Ownership</span>
+              <span><CheckCircle2 size={14} aria-hidden="true" /> Fixed Milestones</span>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Marquee Ticker */}
-      <div className="marquee-wrapper">
-        <div className="marquee-track">
-          {[...marqueeItems, ...marqueeItems, ...marqueeItems].map((item, idx) => (
-            <span key={idx} className="marquee-item">
-              <span className="marquee-dot" />
-              {item}
-            </span>
-          ))}
         </div>
       </div>
     </section>
