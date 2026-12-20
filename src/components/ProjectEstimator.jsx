@@ -118,36 +118,32 @@ export default function ProjectEstimator({ onNavigate }) {
     const printWindow = window.open('', '_blank')
     if (!printWindow) return
 
+    const escapeHtml = (value) =>
+      String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+
     const dateStr = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+    const origin = window.location.origin
 
     const htmlContent = `
       <!DOCTYPE html>
       <html>
       <head>
+        <meta charset="UTF-8" />
         <title>SriVoraTech Project Estimate Proposal</title>
-        <style>
-          body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; color: #1e293b; max-width: 800px; margin: auto; }
-          .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0067f4; padding-bottom: 20px; margin-bottom: 30px; }
-          .logo { font-size: 24px; font-weight: 800; color: #0067f4; letter-spacing: -0.5px; }
-          .sub { font-size: 12px; color: #64748b; margin-top: 4px; }
-          .date { font-size: 13px; color: #64748b; font-weight: 600; }
-          .title { font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 20px; }
-          .table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-          .table th { background: #f8fafc; text-align: left; padding: 12px 16px; border: 1px solid #e2e8f0; font-size: 12px; text-transform: uppercase; color: #475569; }
-          .table td { padding: 14px 16px; border: 1px solid #e2e8f0; font-size: 14px; }
-          .total-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 20px; border-radius: 8px; margin-bottom: 30px; }
-          .total-box h3 { margin: 0 0 8px; color: #1e40af; font-size: 18px; }
-          .total-box p { margin: 4px 0; font-size: 14px; color: #1e3a8a; }
-          .footer { font-size: 12px; color: #64748b; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 20px; }
-        </style>
+        <link rel="stylesheet" href="${escapeHtml(origin)}/proposal.css" />
       </head>
       <body>
         <div class="header">
           <div>
             <div class="logo">SriVoraTech</div>
-            <div class="sub">Enabling Businesses with Advanced Software & AI Solutions</div>
+            <div class="sub">Enabling Businesses with Advanced Software &amp; AI Solutions</div>
           </div>
-          <div class="date">${dateStr}</div>
+          <div class="date">${escapeHtml(dateStr)}</div>
         </div>
 
         <div class="title">Official Project Estimate Proposal</div>
@@ -162,42 +158,46 @@ export default function ProjectEstimator({ onNavigate }) {
           <tbody>
             <tr>
               <td><strong>Project Category</strong></td>
-              <td>${selectedType.name}</td>
+              <td>${escapeHtml(selectedType.name)}</td>
             </tr>
             <tr>
               <td><strong>Selected Features</strong></td>
-              <td>${featureNames}</td>
+              <td>${escapeHtml(featureNames)}</td>
             </tr>
             <tr>
               <td><strong>Development Speed</strong></td>
-              <td>${selectedTimeline.label}</td>
+              <td>${escapeHtml(selectedTimeline.label)}</td>
             </tr>
             <tr>
               <td><strong>Estimated Duration</strong></td>
-              <td>~${totalWeeks} Weeks</td>
+              <td>~${escapeHtml(totalWeeks)} Weeks</td>
             </tr>
           </tbody>
         </table>
 
         <div class="total-box">
-          <h3>Estimated Budget Range: ${formattedCostMin} – ${formattedCostMax} (${currency})</h3>
-          <p>✓ Includes 100% Source Code & Complete IP Ownership</p>
-          <p>✓ Fixed-Price Guarantee & Milestone Deliverables</p>
+          <h3>Estimated Budget Range: ${escapeHtml(formattedCostMin)} &ndash; ${escapeHtml(formattedCostMax)} (${escapeHtml(currency)})</h3>
+          <p>&#10003; Includes 100% Source Code &amp; Complete IP Ownership</p>
+          <p>&#10003; Fixed-Price Guarantee &amp; Milestone Deliverables</p>
         </div>
 
         <div class="footer">
-          SriVoraTech • Contact: contact@srivoratech.in • Web: https://www.srivoratech.in/
+          SriVoraTech &bull; Contact: contact@srivoratech.in &bull; Web: https://www.srivoratech.in/
         </div>
-
-        <script>
-          window.onload = function() { window.print(); }
-        </script>
       </body>
       </html>
     `
 
     printWindow.document.write(htmlContent)
     printWindow.document.close()
+    printWindow.focus()
+    setTimeout(() => {
+      try {
+        printWindow.print()
+      } catch {
+        // Ignore if popup was closed before print dialog opened
+      }
+    }, 300)
   }
 
   return (

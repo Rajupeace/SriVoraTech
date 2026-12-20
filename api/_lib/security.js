@@ -72,7 +72,7 @@ export function buildCspPolicy({ upgradeInsecure = isProductionEnv() } = {}) {
   const directives = [
     "default-src 'self'",
     "script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com https://cdn.fontshare.com",
+    "style-src 'self' https://fonts.googleapis.com https://api.fontshare.com https://cdn.fontshare.com",
     "font-src 'self' data: https://fonts.gstatic.com https://api.fontshare.com https://cdn.fontshare.com",
     "img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com",
     "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://stats.g.doubleclick.net",
@@ -96,7 +96,7 @@ export function applySecurityHeaders(req, res, { isHtml = false, reportOnlyCsp =
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Frame-Options', 'SAMEORIGIN')
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()')
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin')
   res.setHeader('X-DNS-Prefetch-Control', 'off')
 

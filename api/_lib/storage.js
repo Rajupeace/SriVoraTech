@@ -251,8 +251,11 @@ export async function validateAndScanResume({ originalName, mimeType, buffer, ap
     return { valid: false, status: 400, error: 'Only PDF, DOC, and DOCX resume files (max 5MB) are allowed.' }
   }
 
-  if (!Buffer.isBuffer(buffer) || buffer.length === 0 || buffer.length > MAX_RESUME_BYTES) {
-    return { valid: false, status: 400, error: 'Resume file must be non-empty and under 5MB.' }
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
+    return { valid: false, status: 400, error: 'Resume file must be non-empty.' }
+  }
+  if (buffer.length > MAX_RESUME_BYTES) {
+    return { valid: false, status: 413, error: 'Resume file exceeds maximum 5MB limit.' }
   }
 
   if (containsPolyglotExecutableSignatures(buffer)) {
@@ -293,7 +296,7 @@ export async function validateAndScanResume({ originalName, mimeType, buffer, ap
     return { valid: false, status: 422, error: av.reason }
   }
 
-  return { valid: true, ext }
+  return { valid: true, ext, scanProvider: av.provider }
 }
 
 // Keep synchronous helper exported cleanly for callers expecting quick header checks
@@ -308,7 +311,7 @@ export function validateResumeFileMeta({ originalName, mimeType, buffer }) {
   if (containsPolyglotExecutableSignatures(buffer) || !verifyResumeBufferMagic(buffer, ext)) {
     return { valid: false, error: 'Uploaded resume file failed binary signature verification.' }
   }
-  return { valid: true, ext }
+  return { valid: true, ext, scanProvider: av.provider }
 }
 
 /**

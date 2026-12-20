@@ -480,6 +480,74 @@ async function runTests() {
   })
   check(validDocxScan.valid === true, 'Valid OOXML DOCX passes structural central-directory check')
 
+  // Oversized resume check (> 5MB)
+  const oversizedBuf = Buffer.alloc(5 * 1024 * 1024 + 10, 0x25)
+  const oversizedScan = await storageMod.validateAndScanResume({
+    originalName: 'huge.pdf',
+    mimeType: 'application/pdf',
+    buffer: oversizedBuf,
+    applicationId: 'TESTSIZE'
+  })
+  check(!oversizedScan.valid && oversizedScan.status === 413, `Oversized resume (>5MB) rejected with 413 (got ${oversizedScan.status})`)
+
+  // ClamAV zINSTREAM mock scan tests (clean, infected quarantine, and required-down fail-closed)
+  const clamPort = 33199
+  let clamVerdict = 'stream: OK\0'
+  const clamMock = net.createServer((sock) => {
+    const chunks = []
+    sock.on('data', (d) => {
+      chunks.push(d)
+      const combined = Buffer.concat(chunks)
+      if (combined.length >= 4 && combined.subarray(combined.length - 4).readUInt32BE(0) === 0) {
+        sock.end(clamVerdict)
+      }
+    })
+  })
+  await new Promise((resolve) => clamMock.listen(clamPort, '127.0.0.1', resolve))
+  const prevClamHost = process.env.CLAMAV_HOST
+  const prevClamPort = process.env.CLAMAV_PORT
+  const prevClamReq = process.env.CLAMAV_REQUIRED
+  try {
+    process.env.CLAMAV_HOST = '127.0.0.1'
+    process.env.CLAMAV_PORT = String(clamPort)
+    process.env.CLAMAV_REQUIRED = 'true'
+
+    clamVerdict = 'stream: OK\0'
+    const clamClean = await storageMod.validateAndScanResume({
+      originalName: 'clean-av.pdf',
+      mimeType: 'application/pdf',
+      buffer: cleanPdf,
+      applicationId: 'TESTCLAM1'
+    })
+    check(clamClean.valid === true && clamClean.scanProvider === 'clamav', 'ClamAV zINSTREAM OK allows clean PDF')
+
+    clamVerdict = 'stream: Eicar-Test-Signature FOUND\0'
+    const clamBad = await storageMod.validateAndScanResume({
+      originalName: 'infected.pdf',
+      mimeType: 'application/pdf',
+      buffer: cleanPdf,
+      applicationId: 'TESTCLAM2'
+    })
+    check(!clamBad.valid && clamBad.status === 422, `ClamAV FOUND verdict rejects and quarantines malware (got ${clamBad.status})`)
+
+    await new Promise((r) => clamMock.close(r))
+    const clamDown = await storageMod.validateAndScanResume({
+      originalName: 'down-av.pdf',
+      mimeType: 'application/pdf',
+      buffer: cleanPdf,
+      applicationId: 'TESTCLAM3'
+    })
+    check(!clamDown.valid && clamDown.status === 503, `Unreachable ClamAV with CLAMAV_REQUIRED=true fails closed 503 (got ${clamDown.status})`)
+  } finally {
+    if (prevClamHost === undefined) delete process.env.CLAMAV_HOST
+    else process.env.CLAMAV_HOST = prevClamHost
+    if (prevClamPort === undefined) delete process.env.CLAMAV_PORT
+    else process.env.CLAMAV_PORT = prevClamPort
+    if (prevClamReq === undefined) delete process.env.CLAMAV_REQUIRED
+    else process.env.CLAMAV_REQUIRED = prevClamReq
+    try { clamMock.close() } catch {}
+  }
+
   // Cleanup quarantine test artifacts
   const qDir = path.join(process.cwd(), 'private_data', 'quarantine')
   if (fs.existsSync(qDir)) {
@@ -507,6 +575,56 @@ async function runTests() {
   await adminHandler(travReq.req, travReq.res)
   check(travReq.out().statusCode === 400, `Path traversal resume download blocked with 400 (got ${travReq.out().statusCode})`)
 
+  const privateResumesDir = path.join(process.cwd(), 'private_data', 'resumes')
+  fs.mkdirSync(privateResumesDir, { recursive: true })
+  const testResumePath = path.join(privateResumesDir, 'APP-TESTDL-clean.pdf')
+  fs.writeFileSync(testResumePath, cleanPdf)
+  try {
+    const safeDlReq = mockReqRes({
+      method: 'GET',
+      url: '/api/admin/resumes/APP-TESTDL-clean.pdf',
+      headers: { cookie: `__Host-svt_session=${encodeURIComponent(adminSess)}`, origin: 'https://www.srivoratech.in' }
+    })
+    await adminHandler(safeDlReq.req, safeDlReq.res)
+    const dlOut = safeDlReq.out()
+    check(
+      dlOut.statusCode === 200 &&
+        dlOut.headers['content-disposition'] === 'attachment; filename="APP-TESTDL-clean.pdf"' &&
+        dlOut.headers['x-content-type-options'] === 'nosniff' &&
+        dlOut.headers['content-security-policy'] === "default-src 'none'; sandbox" &&
+        String(dlOut.headers['cache-control'] || '').includes('no-store'),
+      'Admin resume download enforces attachment disposition, nosniff, sandbox CSP, and no-store'
+    )
+
+    const unauthResumeReq = mockReqRes({
+      method: 'GET',
+      url: '/api/admin/resumes/APP-TESTDL-clean.pdf',
+      headers: { origin: 'https://www.srivoratech.in' }
+    })
+    await adminHandler(unauthResumeReq.req, unauthResumeReq.res)
+    check(unauthResumeReq.out().statusCode === 401, `Unauthenticated resume download blocked with 401 (got ${unauthResumeReq.out().statusCode})`)
+
+    const freshAlphaLogin = mockReqRes({
+      method: 'POST',
+      url: '/api/portal?action=login',
+      body: { email: 'alpha@acme.test', password: alphaPass },
+      secure: true,
+      headers: { origin: 'https://www.srivoratech.in', 'x-forwarded-for': '203.0.113.88' }
+    })
+    await portalHandler(freshAlphaLogin.req, freshAlphaLogin.res)
+    const freshClientCookieLine = (freshAlphaLogin.out().headers['set-cookie'] || []).find((c) => c.startsWith('__Host-svt_session=')) || ''
+    const freshClientSess = decodeURIComponent((freshClientCookieLine.split(';')[0].split('=')[1] || ''))
+    const clientResumeReq = mockReqRes({
+      method: 'GET',
+      url: '/api/admin/resumes/APP-TESTDL-clean.pdf',
+      headers: { cookie: `__Host-svt_session=${encodeURIComponent(freshClientSess)}`, origin: 'https://www.srivoratech.in' }
+    })
+    await adminHandler(clientResumeReq.req, clientResumeReq.res)
+    check(clientResumeReq.out().statusCode === 403, `Non-admin client blocked from resume download with 403 (got ${clientResumeReq.out().statusCode})`)
+  } finally {
+    if (fs.existsSync(testResumePath)) fs.unlinkSync(testResumePath)
+  }
+
   // 8. Prerendered Routes, Real HTTP 404s, Invalid Slugs & Sitemap Completeness
   console.log('\n--- 8. HTTP Routes, Invalid Slugs & Sitemap Integrity ---')
   const testPort = 3212
@@ -527,7 +645,14 @@ async function runTests() {
     const r404 = await fetch(`http://127.0.0.1:${testPort}/completely-missing-page`)
     const rBadBlog = await fetch(`http://127.0.0.1:${testPort}/blog/this-article-does-not-exist`)
     const rBadSvc = await fetch(`http://127.0.0.1:${testPort}/services/this-service-does-not-exist`)
-    check(r404.status === 404, `Unknown page returns HTTP 404 (got ${r404.status})`)
+    const csp404 = r404.headers.get('content-security-policy') || ''
+    check(
+      r404.status === 404 &&
+        String(r404.headers.get('x-robots-tag') || '').includes('noindex') &&
+        csp404.includes("style-src 'self'") &&
+        !csp404.includes("'unsafe-inline'"),
+      `Unknown page returns HTTP 404 + noindex + strict CSP without unsafe-inline (got ${r404.status})`
+    )
     check(rBadBlog.status === 404, `Invalid blog slug returns HTTP 404 (got ${rBadBlog.status})`)
     check(rBadSvc.status === 404, `Invalid service slug returns HTTP 404 (got ${rBadSvc.status})`)
 
