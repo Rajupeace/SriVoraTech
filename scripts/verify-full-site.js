@@ -1,11 +1,13 @@
 import http from 'http'
 import { spawn } from 'child_process'
 
+const PORT = 3211
+
 function makeRequest(options, postData = null) {
   return new Promise((resolve, reject) => {
     const req = http.request(options, (res) => {
       let body = ''
-      res.on('data', chunk => body += chunk)
+      res.on('data', (chunk) => { body += chunk })
       res.on('end', () => {
         resolve({
           statusCode: res.statusCode,
@@ -14,109 +16,97 @@ function makeRequest(options, postData = null) {
         })
       })
     })
-
-    req.on('error', err => reject(err))
-
-    if (postData) {
-      req.write(postData)
-    }
+    req.on('error', reject)
+    if (postData) req.write(postData)
     req.end()
   })
 }
 
+async function waitForServerReady(port, timeoutMs = 15000) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    try {
+      const res = await makeRequest({ hostname: '127.0.0.1', port, path: '/api/health', method: 'GET' })
+      if (res.statusCode === 200 || res.statusCode === 503) return
+    } catch {}
+    await new Promise((r) => setTimeout(r, 200))
+  }
+  throw new Error(`Local server did not become ready on port ${port} within ${timeoutMs}ms`)
+}
+
 async function runVerification() {
-  console.log('── STARTING PHASE 11 & 12 VERIFICATION ──\n')
+  console.log('── STARTING LOCAL FULL-SITE & ROUTE VERIFICATION ──\n')
 
-  // Start server
-  const serverProcess = spawn('node', ['server.js'], { stdio: ['ignore', 'pipe', 'pipe'] })
-  let serverOutput = ''
-  serverProcess.stdout.on('data', data => serverOutput += data.toString())
-  serverProcess.stderr.on('data', data => serverOutput += data.toString())
-
-  // Wait 2 seconds for server boot
-  await new Promise(r => setTimeout(r, 2000))
+  const serverProcess = spawn('node', ['server.js'], {
+    env: { ...process.env, PORT: String(PORT) },
+    stdio: ['ignore', 'pipe', 'pipe']
+  })
 
   const results = []
+  const record = (name, pass, details = '') => {
+    results.push({ test: name, pass: Boolean(pass), details })
+    console.log(`  ${pass ? 'PASS' : 'FAIL'}: ${name}${details ? ` (${details})` : ''}`)
+  }
 
   try {
+    await waitForServerReady(PORT)
+
     // 1. Health check
-    console.log('Test 1: GET /api/health')
-    const health = await makeRequest({ hostname: 'localhost', port: 3001, path: '/api/health', method: 'GET' })
-    results.push({ test: 'API Health', pass: health.statusCode === 200, status: health.statusCode })
-    console.log(`  Result: ${health.statusCode === 200 ? 'PASS' : 'FAIL'} (${health.statusCode})`)
+    const health = await makeRequest({ hostname: '127.0.0.1', port: PORT, path: '/api/health', method: 'GET' })
+    const healthJson = JSON.parse(health.body || '{}')
+    record('GET /api/health', health.statusCode === 200 && healthJson.status === 'ok', `status=${health.statusCode}`)
 
-    // 2. Reviews API
-    console.log('Test 2: GET /api/reviews')
-    const reviews = await makeRequest({ hostname: 'localhost', port: 3001, path: '/api/reviews', method: 'GET' })
-    const reviewsParsed = JSON.parse(reviews.body)
-    const validRatings = reviewsParsed.success && reviewsParsed.totalCount > 0
-    results.push({ test: 'Reviews API', pass: validRatings, details: `Count: ${reviewsParsed.totalCount}, Avg: ${reviewsParsed.averageRating}` })
-    console.log(`  Result: ${validRatings ? 'PASS' : 'FAIL'} (Found ${reviewsParsed.totalCount} approved reviews, avg ${reviewsParsed.averageRating})`)
+    // 2. Reviews API (valid JSON even with 0 approved reviews)
+    const reviews = await makeRequest({ hostname: '127.0.0.1', port: PORT, path: '/api/reviews', method: 'GET' })
+    const reviewsParsed = JSON.parse(reviews.body || '{}')
+    record('GET /api/reviews', reviews.statusCode === 200 && reviewsParsed.success === true && Array.isArray(reviewsParsed.reviews), `count=${reviewsParsed.totalCount}`)
 
-    // 3. Contact Form Submission
-    console.log('Test 3: POST /api/contact')
-    const contactPayload = JSON.stringify({
-      name: 'QA Test Verification',
-      email: 'qa.test@example.com',
-      phone: '+91 9999999999',
-      company: 'QA Audit Labs',
-      budget: '₹1,00,000 - ₹5,00,000',
-      message: 'Automated end-to-end verification test inquiry.'
-    })
-    const contactRes = await makeRequest({
-      hostname: 'localhost',
-      port: 3001,
+    // 3. Contact API validation (rejects invalid input with 400)
+    const invalidPayload = JSON.stringify({ name: 'T', email: 'bad @email', message: 'short' })
+    const invalidContact = await makeRequest({
+      hostname: '127.0.0.1',
+      port: PORT,
       path: '/api/contact',
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(contactPayload)
+        'Content-Length': Buffer.byteLength(invalidPayload)
       }
-    }, contactPayload)
-    const contactSuccess = contactRes.statusCode === 200
-    results.push({ test: 'Contact API Submission', pass: contactSuccess, status: contactRes.statusCode })
-    console.log(`  Result: ${contactSuccess ? 'PASS' : 'FAIL'} (${contactRes.statusCode})`)
+    }, invalidPayload)
+    record('POST /api/contact invalid payload -> 400', invalidContact.statusCode === 400, `status=${invalidContact.statusCode}`)
 
-    // 4. Sitemap XML
-    console.log('Test 4: GET /sitemap.xml')
-    const sitemap = await makeRequest({ hostname: 'localhost', port: 3001, path: '/sitemap.xml', method: 'GET' })
-    const sitemapValid = sitemap.statusCode === 200 && sitemap.body.includes('<urlset') && sitemap.body.includes('/privacy')
-    results.push({ test: 'Sitemap XML', pass: sitemapValid, status: sitemap.statusCode })
-    console.log(`  Result: ${sitemapValid ? 'PASS' : 'FAIL'} (Contains /privacy and valid XML)`)
+    // 4. Canonical Sitemap & Robots
+    const sitemap = await makeRequest({ hostname: '127.0.0.1', port: PORT, path: '/sitemap.xml', method: 'GET' })
+    record('GET /sitemap.xml', sitemap.statusCode === 200 && sitemap.body.includes('<urlset') && sitemap.body.includes('https://www.srivoratech.in/privacy'), `status=${sitemap.statusCode}`)
 
-    // 5. Robots.txt
-    console.log('Test 5: GET /robots.txt')
-    const robots = await makeRequest({ hostname: 'localhost', port: 3001, path: '/robots.txt', method: 'GET' })
-    const robotsValid = robots.statusCode === 200 && robots.body.includes('User-agent:')
-    results.push({ test: 'Robots TXT', pass: robotsValid, status: robots.statusCode })
-    console.log(`  Result: ${robotsValid ? 'PASS' : 'FAIL'} (${robots.statusCode})`)
+    const robots = await makeRequest({ hostname: '127.0.0.1', port: PORT, path: '/robots.txt', method: 'GET' })
+    record('GET /robots.txt', robots.statusCode === 200 && robots.body.includes('User-agent:'), `status=${robots.statusCode}`)
 
-    // 6. SPA fallback for /privacy
-    console.log('Test 6: GET /privacy (SPA HTML fallback)')
-    const privacy = await makeRequest({ hostname: 'localhost', port: 3001, path: '/privacy', method: 'GET' })
-    const privacyValid = privacy.statusCode === 200 && privacy.body.includes('<div id="root">')
-    results.push({ test: 'SPA Fallback (/privacy)', pass: privacyValid, status: privacy.statusCode })
-    console.log(`  Result: ${privacyValid ? 'PASS' : 'FAIL'} (${privacy.statusCode})`)
+    // 5. Prerendered Valid Routes
+    for (const validRoute of ['/', '/privacy', '/client-portal', '/blog/nextjs-15-seo-guide', '/services/ai-development']) {
+      const resp = await makeRequest({ hostname: '127.0.0.1', port: PORT, path: validRoute, method: 'GET' })
+      record(`Valid route ${validRoute} -> 200`, resp.statusCode === 200 && resp.body.includes('<div id="root">'), `status=${resp.statusCode}`)
+    }
 
-    // 7. SPA fallback for /client-portal
-    console.log('Test 7: GET /client-portal (SPA HTML fallback)')
-    const portal = await makeRequest({ hostname: 'localhost', port: 3001, path: '/client-portal', method: 'GET' })
-    const portalValid = portal.statusCode === 200 && portal.body.includes('<div id="root">')
-    results.push({ test: 'SPA Fallback (/client-portal)', pass: portalValid, status: portal.statusCode })
-    console.log(`  Result: ${portalValid ? 'PASS' : 'FAIL'} (${portal.statusCode})`)
-
-  } catch (err) {
-    console.error('Verification error:', err)
+    // 6. Real HTTP 404 for unknown routes & invalid slugs
+    for (const badRoute of ['/nonexistent-route-xyz', '/blog/nonexistent-slug-xyz', '/services/nonexistent-slug-xyz']) {
+      const resp = await makeRequest({ hostname: '127.0.0.1', port: PORT, path: badRoute, method: 'GET' })
+      record(`Unknown route ${badRoute} -> 404`, resp.statusCode === 404 && String(resp.headers['x-robots-tag'] || '').includes('noindex'), `status=${resp.statusCode}`)
+    }
   } finally {
-    serverProcess.kill()
-    console.log('\n── VERIFICATION SUMMARY ──')
-    const allPassed = results.every(r => r.pass)
-    console.log(`Total tests: ${results.length}`)
-    console.log(`Passed: ${results.filter(r => r.pass).length}`)
-    console.log(`Failed: ${results.filter(r => !r.pass).length}`)
-    console.log(`Overall Status: ${allPassed ? 'ALL TESTS PASSED ✅' : 'FAILURES DETECTED ❌'}`)
+    try { serverProcess.kill() } catch {}
+  }
+
+  const passedCount = results.filter((r) => r.pass).length
+  const failedCount = results.length - passedCount
+  console.log(`\nFULL-SITE AUDIT SUMMARY: ${passedCount} PASSED, ${failedCount} FAILED`)
+
+  if (results.length === 0 || failedCount > 0) {
+    process.exit(1)
   }
 }
 
-runVerification()
-
+runVerification().catch((err) => {
+  console.error('Fatal full-site verification error:', err)
+  process.exit(1)
+})

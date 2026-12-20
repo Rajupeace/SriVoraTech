@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
+import ResponsiveImage from './ResponsiveImage'
 import {
   ArrowUpRight, ArrowLeft, ArrowRight, X, CheckCircle2, Search, Link2, MapPin, Building2,
   Users, ChevronRight, ChevronLeft, Filter, ExternalLink, Globe, Play, Pause,
@@ -56,10 +57,11 @@ function ImageSlideshow({ images, interval = 3000, height = '360px', showControl
       {/* Image Stack with Fade */}
       <div className="slideshow-images">
         {images.map((img, idx) => (
-          <img
+          <ResponsiveImage
             key={idx}
             src={img.src}
             alt={img.title}
+            sizes="(max-width: 768px) 100vw, 800px"
             className={`slideshow-img ${idx === currentIdx ? 'slideshow-img--active' : ''}`}
           />
         ))}
@@ -105,10 +107,11 @@ function ImageSlideshow({ images, interval = 3000, height = '360px', showControl
       {showThumbnails && images.length > 1 && (
         <div className="slideshow-thumbnails">
           {images.map((img, idx) => (
-            <img
+            <ResponsiveImage
               key={idx}
               src={img.src}
               alt={img.title}
+              sizes="120px"
               className={`slideshow-thumb ${idx === currentIdx ? 'slideshow-thumb--active' : ''}`}
               onClick={() => goTo(idx)}
             />
@@ -159,7 +162,7 @@ function GalleryLightbox({ images, color }) {
                   className="gallery-grid-item"
                   onClick={() => { setLightboxIdx(idx); setShowGrid(false) }}
                 >
-                  <img src={img.src} alt={img.title} />
+                  <ResponsiveImage src={img.src} alt={img.title} sizes="(max-width: 768px) 100vw, 320px" />
                   <span className="gallery-grid-label">{img.title}</span>
                 </div>
               ))}
@@ -189,9 +192,10 @@ function GalleryLightbox({ images, color }) {
               >
                 <ChevronLeft size={28} />
               </button>
-              <img
+              <ResponsiveImage
                 src={images[lightboxIdx].src}
                 alt={images[lightboxIdx].title}
+                sizes="100vw"
                 className="lightbox-img"
               />
               <button
@@ -824,7 +828,12 @@ function WorkCard({ work, idx, onSelect, isFeaturedWide = false }) {
       <div className="work-card-image" style={{ background: work.gradient }}>
         {work.showcaseImg ? (
           <div className="work-card-showcase-wrap">
-            <img src={work.showcaseImg} alt={work.title} className="work-card-showcase-img" />
+            <ResponsiveImage
+              src={work.showcaseImg}
+              alt={work.title}
+              sizes="(max-width: 768px) 100vw, 420px"
+              className="work-card-showcase-img"
+            />
             <div className="showcase-img-badge">{work.category}</div>
           </div>
         ) : (
@@ -1034,7 +1043,12 @@ function ProjectDetailPage({ project, onClose, onSelectProject, allProjects }) {
           <div className="project-hero-right">
             <div className="project-hero-banner-frame" style={{ borderRadius: '20px', overflow: 'hidden', border: '1px solid rgba(0,0,0,0.1)', boxShadow: '0 12px 32px rgba(0,0,0,0.15)' }}>
               {project.showcaseImg ? (
-                <img src={project.showcaseImg} alt={project.title} style={{ width: '100%', height: '300px', objectFit: 'cover', objectPosition: 'top center', display: 'block' }} />
+                <ResponsiveImage
+                  src={project.showcaseImg}
+                  alt={project.title}
+                  sizes="(max-width: 768px) 100vw, 600px"
+                  style={{ width: '100%', height: '300px', objectFit: 'cover', objectPosition: 'top center', display: 'block' }}
+                />
               ) : (
                 <div className="project-hero-banner" style={{ background: project.gradient }}>
                   <div className="hero-banner-content">
@@ -1297,9 +1311,10 @@ function ProjectDetailPage({ project, onClose, onSelectProject, allProjects }) {
               >
                 <div className="suggestion-card-image" style={{ background: p.gradient, position: 'relative', overflow: 'hidden', minHeight: '140px' }}>
                   {p.showcaseImg && (
-                    <img
+                    <ResponsiveImage
                       src={p.showcaseImg}
                       alt={p.title}
+                      sizes="(max-width: 768px) 100vw, 360px"
                       style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center', position: 'absolute', inset: 0 }}
                     />
                   )}

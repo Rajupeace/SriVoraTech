@@ -2,15 +2,19 @@ import fs from 'fs'
 import path from 'path'
 import { connectToDatabase } from './_lib/mongodb.js'
 import { checkRateLimit } from './_lib/ratelimit.js'
+import { isProductionEnv } from './_lib/config.js'
 import {
   applyCors,
   applySecurityHeaders,
+  checkLoginLockout,
   clearSessionCookies,
   createSessionCookies,
   readSession,
+  recordLoginAttempt,
   requireRole,
   sanitizeText,
-  verifyAdminCredentials
+  verifyAdminCredentials,
+  verifyCsrf
 } from './_lib/security.js'
 import { adminLoginSchema, reviewEditSchema, reviewSubmitSchema } from './_lib/schemas.js'
 import { logger } from './_lib/logger.js'
@@ -91,10 +95,12 @@ async function saveReviewToDb(review) {
         { $set: review },
         { upsert: true }
       )
+      return true
     }
   } catch (e) {
     logger.warn({ msg: 'Reviews MongoDB write failed', err: e.message })
   }
+  return false
 }
 
 async function deleteReviewFromDb(id) {
@@ -104,10 +110,12 @@ async function deleteReviewFromDb(id) {
       await db.collection('reviews').deleteOne({
         $or: [{ id: String(id) }, { id: parseInt(id, 10) }]
       })
+      return true
     }
   } catch (e) {
     logger.warn({ msg: 'Reviews MongoDB delete failed', err: e.message })
   }
+  return false
 }
 
 function sanitizePublicReview(r) {
@@ -161,7 +169,10 @@ export default async function handler(req, res) {
 
   // ── 1. Admin Login ──
   if ((action === 'login' || url.includes('/login')) && req.method === 'POST') {
-    const rate = await checkRateLimit(`admin_login:${clientIp}`, { maxRequests: 5, windowSeconds: 900 })
+    const rate = await checkRateLimit(`admin_login:${clientIp}`, { maxRequests: 5, windowSeconds: 900, keyPrefix: 'rl:admin' })
+    if (rate.serviceUnavailable) {
+      return res.status(503).json({ success: false, message: 'Authentication rate limiter is unavailable on this server.' })
+    }
     if (!rate.allowed) {
       res.setHeader('Retry-After', rate.ttl || 900)
       return res.status(429).json({ success: false, message: 'Too many login attempts. Please try again later.' })
@@ -177,14 +188,25 @@ export default async function handler(req, res) {
       return res.status(400).json({ success: false, message: parsedLogin.error.issues[0]?.message || 'Username and password are required.' })
     }
 
+    const lockout = await checkLoginLockout('admin', parsedLogin.data.username, clientIp)
+    if (lockout.serviceUnavailable) {
+      return res.status(503).json({ success: false, message: 'Authentication service is temporarily unavailable.' })
+    }
+    if (lockout.locked) {
+      res.setHeader('Retry-After', lockout.retryAfter || 900)
+      return res.status(429).json({ success: false, message: 'Too many failed attempts. Account temporarily locked.' })
+    }
+
     const { configured, valid } = verifyAdminCredentials(parsedLogin.data.username, parsedLogin.data.password)
     if (!configured) {
       return res.status(503).json({ success: false, message: 'Administrator authentication is not configured on this server.' })
     }
     if (!valid) {
-      logger.warn({ msg: 'Failed admin login attempt' })
-      return res.status(401).json({ success: false, message: 'Invalid administrator credentials.' })
+      await recordLoginAttempt(lockout.lockKey, false)
+      logger.warn({ msg: 'Audit: admin login rejected' })
+      return res.status(401).json({ success: false, message: 'Invalid credentials.' })
     }
+    await recordLoginAttempt(lockout.lockKey, true)
 
     try {
       const { csrf } = createSessionCookies(req, res, {
@@ -193,7 +215,7 @@ export default async function handler(req, res) {
         name: 'Administrator',
         ttlSeconds: 7200
       })
-      logger.info({ msg: 'Admin session created' })
+      logger.info({ msg: 'Audit: admin session issued' })
       return res.status(200).json({
         success: true,
         user: { username: parsedLogin.data.username, role: 'admin' },
@@ -206,12 +228,16 @@ export default async function handler(req, res) {
 
   // ── 2. Admin Logout & Session Check ──
   if (action === 'logout' && req.method === 'POST') {
-    clearSessionCookies(req, res)
+    const existingSession = await readSession(req)
+    if (existingSession && !verifyCsrf(req, existingSession)) {
+      return res.status(403).json({ success: false, error: 'Invalid or missing CSRF token.' })
+    }
+    await clearSessionCookies(req, res)
     return res.status(200).json({ success: true })
   }
 
   if (action === 'session' && req.method === 'GET') {
-    const session = readSession(req)
+    const session = await readSession(req)
     if (!session || session.role !== 'admin') {
       return res.status(200).json({ authenticated: false })
     }
@@ -224,7 +250,7 @@ export default async function handler(req, res) {
 
   // ── 3. Admin Moderation Operations ──
   if (['admin_list', 'approve', 'reject', 'edit', 'delete'].includes(action)) {
-    const session = requireRole(req, res, ['admin'])
+    const session = await requireRole(req, res, ['admin'])
     if (!session) return
 
     const reviews = await getReviewsFromDb()
@@ -250,8 +276,11 @@ export default async function handler(req, res) {
       const match = reviews.find(r => String(r.id) === String(id))
       if (!match) return res.status(404).json({ success: false, message: 'Review not found.' })
       match.status = 'Approved'
-      saveLocalReviews(reviews)
-      await saveReviewToDb(match)
+      const savedDb = await saveReviewToDb(match)
+      if (isProductionEnv() && !savedDb) {
+        return res.status(503).json({ success: false, message: 'Database storage is temporarily unavailable.' })
+      }
+      if (!isProductionEnv()) saveLocalReviews(reviews)
       return res.status(200).json({ success: true, review: match })
     }
 
@@ -259,8 +288,11 @@ export default async function handler(req, res) {
       const match = reviews.find(r => String(r.id) === String(id))
       if (!match) return res.status(404).json({ success: false, message: 'Review not found.' })
       match.status = 'Rejected'
-      saveLocalReviews(reviews)
-      await saveReviewToDb(match)
+      const savedDb = await saveReviewToDb(match)
+      if (isProductionEnv() && !savedDb) {
+        return res.status(503).json({ success: false, message: 'Database storage is temporarily unavailable.' })
+      }
+      if (!isProductionEnv()) saveLocalReviews(reviews)
       return res.status(200).json({ success: true, review: match })
     }
 
@@ -284,15 +316,21 @@ export default async function handler(req, res) {
       if (e.adminReply !== undefined) match.adminReply = sanitizeText(e.adminReply, 1000)
       if (e.star !== undefined) match.star = e.star
 
-      saveLocalReviews(reviews)
-      await saveReviewToDb(match)
+      const savedDb = await saveReviewToDb(match)
+      if (isProductionEnv() && !savedDb) {
+        return res.status(503).json({ success: false, message: 'Database storage is temporarily unavailable.' })
+      }
+      if (!isProductionEnv()) saveLocalReviews(reviews)
       return res.status(200).json({ success: true, review: match })
     }
 
     if (action === 'delete' && req.method === 'DELETE') {
       const filtered = reviews.filter(r => String(r.id) !== String(id))
-      saveLocalReviews(filtered)
-      await deleteReviewFromDb(id)
+      const deletedDb = await deleteReviewFromDb(id)
+      if (isProductionEnv() && !deletedDb) {
+        return res.status(503).json({ success: false, message: 'Database storage is temporarily unavailable.' })
+      }
+      if (!isProductionEnv()) saveLocalReviews(filtered)
       return res.status(200).json({ success: true, message: 'Review deleted.' })
     }
 
@@ -301,7 +339,10 @@ export default async function handler(req, res) {
 
   // ── 4. Helpful Vote ──
   if (action === 'helpful' && req.method === 'POST') {
-    const rate = await checkRateLimit(`reviews_helpful:${clientIp}`, { maxRequests: 20, windowSeconds: 600 })
+    const rate = await checkRateLimit(`reviews_helpful:${clientIp}`, { maxRequests: 20, windowSeconds: 600, keyPrefix: 'rl:reviews' })
+    if (rate.serviceUnavailable) {
+      return res.status(503).json({ success: false, message: 'Review service is temporarily unavailable.' })
+    }
     if (!rate.allowed) {
       return res.status(429).json({ success: false, message: 'Too many requests.' })
     }
@@ -312,8 +353,11 @@ export default async function handler(req, res) {
       return res.status(404).json({ success: false, message: 'Review not found.' })
     }
     match.helpfulCount = (Number(match.helpfulCount) || 0) + 1
-    saveLocalReviews(reviews)
-    await saveReviewToDb(match)
+    const savedDb = await saveReviewToDb(match)
+    if (isProductionEnv() && !savedDb) {
+      return res.status(503).json({ success: false, message: 'Database storage is temporarily unavailable.' })
+    }
+    if (!isProductionEnv()) saveLocalReviews(reviews)
     return res.status(200).json({ success: true, helpfulCount: match.helpfulCount })
   }
 
@@ -366,7 +410,10 @@ export default async function handler(req, res) {
 
   // ── 6. Public POST /api/reviews ──
   if (req.method === 'POST') {
-    const rate = await checkRateLimit(`reviews_submit:${clientIp}`, { maxRequests: 5, windowSeconds: 600 })
+    const rate = await checkRateLimit(`reviews_submit:${clientIp}`, { maxRequests: 5, windowSeconds: 600, keyPrefix: 'rl:reviews' })
+    if (rate.serviceUnavailable) {
+      return res.status(503).json({ success: false, message: 'Review submission service is temporarily unavailable.' })
+    }
     if (!rate.allowed) {
       res.setHeader('Retry-After', rate.ttl || 600)
       return res.status(429).json({ success: false, message: 'Too many submissions. Please try again later.' })
@@ -403,8 +450,16 @@ export default async function handler(req, res) {
 
     const reviews = await getReviewsFromDb()
     reviews.push(newReview)
-    saveLocalReviews(reviews)
-    await saveReviewToDb(newReview)
+    const savedDb = await saveReviewToDb(newReview)
+    if (isProductionEnv() && !savedDb) {
+      return res.status(503).json({
+        success: false,
+        message: 'Review storage is temporarily unavailable. Please try again later.'
+      })
+    }
+    if (!isProductionEnv()) {
+      saveLocalReviews(reviews)
+    }
 
     logger.info({ msg: 'Review queued for moderation', reviewId: newReview.id, stars: newReview.star })
 

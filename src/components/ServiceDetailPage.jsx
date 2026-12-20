@@ -1,5 +1,6 @@
 import React from 'react'
 import SEO from './SEO'
+import NotFoundPage from './NotFoundPage'
 import StructuredData from './StructuredData'
 import { CheckCircle2, ArrowRight, ShieldCheck, Zap, Code2, Cpu, Globe, Smartphone, Layers } from 'lucide-react'
 import { COMPANY } from '../config/company'
@@ -122,7 +123,10 @@ const SERVICE_DATA = {
 }
 
 export default function ServiceDetailPage({ serviceSlug = 'web-development', onNavigate }) {
-  const service = SERVICE_DATA[serviceSlug] || SERVICE_DATA['web-development']
+  const service = SERVICE_DATA[serviceSlug]
+  if (!service) {
+    return <NotFoundPage onNavigate={onNavigate} />
+  }
 
   const serviceFaqs = [
     {

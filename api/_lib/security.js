@@ -1,12 +1,9 @@
 import crypto from 'crypto'
 import { logger } from './logger.js'
+import { getRedisConnectionUrl, hasStrongEntropy, isProductionEnv } from './config.js'
+import { getRedisClient, hashClientIp } from './ratelimit.js'
 
-const IS_PROD = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL_ENV === 'production')
-
-const CANONICAL_ORIGINS = [
-  'https://www.srivoratech.in',
-  'https://srivoratech.in'
-]
+const CANONICAL_ORIGINS = ['https://www.srivoratech.in']
 
 const DEV_ORIGINS = [
   'http://localhost:5173',
@@ -17,15 +14,17 @@ const DEV_ORIGINS = [
   'http://127.0.0.1:3001'
 ]
 
-// In-memory revocation list for logged-out sessions (short-lived, bounded by exp)
-const revokedJtis = new Map()
+// In-memory revocation & lockout stores for local non-production fallback ONLY
+const revokedJtisMemory = new Map()
+const lockoutMemory = new Map()
 
 // Ephemeral fallback ONLY for non-production local execution when SESSION_SECRET is unset
 let devEphemeralSecret = null
 function getSigningSecret() {
-  const configured = (process.env.SESSION_SECRET || process.env.ADMIN_SECRET_KEY || '').trim()
-  if (configured.length >= 16) return configured
-  if (IS_PROD) return ''
+  const isProd = isProductionEnv()
+  const configured = (process.env.SESSION_SECRET || '').trim()
+  if (hasStrongEntropy(configured, 32)) return configured
+  if (isProd) return ''
   if (!devEphemeralSecret) {
     devEphemeralSecret = crypto.randomBytes(32).toString('hex')
   }
@@ -33,6 +32,7 @@ function getSigningSecret() {
 }
 
 export function getAllowedOrigins() {
+  const isProd = isProductionEnv()
   const envOrigins = (process.env.ALLOWED_ORIGINS || '')
     .split(',')
     .map(o => o.trim().replace(/\/+$/, ''))
@@ -41,7 +41,7 @@ export function getAllowedOrigins() {
   return new Set([
     ...CANONICAL_ORIGINS,
     ...envOrigins,
-    ...(IS_PROD ? [] : DEV_ORIGINS)
+    ...(isProd ? [] : DEV_ORIGINS)
   ])
 }
 
@@ -49,13 +49,26 @@ export function isRequestHttps(req) {
   const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase()
   const host = String(req.headers.host || '').split(':')[0].trim().toLowerCase()
   const isLocal = host === 'localhost' || host === '127.0.0.1'
-  return Boolean(req.secure || proto === 'https' || (IS_PROD && !isLocal))
+  return Boolean(req.secure || proto === 'https' || (isProductionEnv() && !isLocal))
+}
+
+export function getCookieNames(req) {
+  if (isRequestHttps(req)) {
+    return {
+      sessionCookie: '__Host-svt_session',
+      csrfCookie: '__Host-svt_csrf'
+    }
+  }
+  return {
+    sessionCookie: 'svt_session',
+    csrfCookie: 'svt_csrf'
+  }
 }
 
 /**
  * Tailored Content Security Policy based on actual asset and analytics origins.
  */
-export function buildCspPolicy({ upgradeInsecure = IS_PROD } = {}) {
+export function buildCspPolicy({ upgradeInsecure = isProductionEnv() } = {}) {
   const directives = [
     "default-src 'self'",
     "script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com",
@@ -91,7 +104,7 @@ export function applySecurityHeaders(req, res, { isHtml = false, reportOnlyCsp =
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload')
   }
 
-  const csp = buildCspPolicy({ upgradeInsecure: https && IS_PROD })
+  const csp = buildCspPolicy({ upgradeInsecure: https && isProductionEnv() })
   if (reportOnlyCsp) {
     res.setHeader('Content-Security-Policy-Report-Only', csp)
   } else {
@@ -105,8 +118,7 @@ export function applySecurityHeaders(req, res, { isHtml = false, reportOnlyCsp =
 
 /**
  * Per-endpoint CORS policy:
- * - Private/authenticated or credentialed endpoints require an explicit allowlist match.
- * - Public GET endpoints can allow anonymous GET without credentials.
+ * - Private/authenticated endpoints strictly enforce the explicit origin allowlist.
  * - Unknown origins never receive Access-Control-Allow-Origin or credentials.
  */
 export function applyCors(req, res, { isPrivate = false, allowPublicGet = false, methods = 'GET,POST,OPTIONS' } = {}) {
@@ -126,7 +138,7 @@ export function applyCors(req, res, { isPrivate = false, allowPublicGet = false,
     }
   }
 
-  const isAllowedOrigin = Boolean(origin && (allowlist.has(origin) || isSameOrigin))
+  const isAllowedOrigin = Boolean(origin && (allowlist.has(origin) || (!isPrivate && isSameOrigin)))
 
   if (origin) {
     if (isAllowedOrigin) {
@@ -137,12 +149,11 @@ export function applyCors(req, res, { isPrivate = false, allowPublicGet = false,
     } else if (!isPrivate && allowPublicGet && req.method === 'GET') {
       res.setHeader('Access-Control-Allow-Origin', '*')
       res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS')
-    } else if (req.method === 'OPTIONS') {
-      res.status(403).json({ success: false, error: 'Cross-origin request denied.' })
-      return false
-    } else if (isPrivate) {
-      res.status(403).json({ success: false, error: 'Cross-origin request denied.' })
-      return false
+    } else {
+      if (isPrivate || req.method === 'OPTIONS') {
+        res.status(403).json({ success: false, error: 'Cross-origin request denied.' })
+        return false
+      }
     }
   } else if (req.method === 'OPTIONS') {
     res.setHeader('Access-Control-Allow-Methods', methods)
@@ -188,10 +199,70 @@ function signPayloadB64(payloadB64, secret) {
   return crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url')
 }
 
+async function ensureConnectedRedis(customClient = null) {
+  const redisUrl = getRedisConnectionUrl()
+  const client = customClient || (redisUrl ? getRedisClient() : null)
+  if (!client) return null
+  if (client.status === 'wait') {
+    await Promise.race([
+      client.connect(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Redis connect timeout')), 2000))
+    ])
+  }
+  if (client.status !== 'ready' && client.status !== 'connect') {
+    throw new Error(`Redis unavailable (status: ${client.status})`)
+  }
+  return client
+}
+
+export async function revokeSessionJti(jti, expEpochSec, options = {}) {
+  if (!jti) return
+  const nowSec = Math.floor(Date.now() / 1000)
+  const ttl = Math.max((expEpochSec || nowSec + 7200) - nowSec, 60)
+
+  revokedJtisMemory.set(jti, expEpochSec || nowSec + ttl)
+  for (const [k, exp] of revokedJtisMemory.entries()) {
+    if (exp < nowSec) revokedJtisMemory.delete(k)
+  }
+
+  try {
+    const client = await ensureConnectedRedis(options.customRedisClient)
+    if (client) {
+      await client.set(`revoked:jti:${jti}`, '1', 'EX', ttl)
+    }
+  } catch (err) {
+    logger.warn({ msg: 'Failed to persist session revocation in Redis', err: err.message })
+    if (isProductionEnv() && getRedisConnectionUrl()) {
+      throw err
+    }
+  }
+}
+
+export async function isSessionJtiRevoked(jti, options = {}) {
+  if (!jti) return false
+  if (revokedJtisMemory.has(jti)) return true
+
+  try {
+    const client = await ensureConnectedRedis(options.customRedisClient)
+    if (client) {
+      const hit = await client.get(`revoked:jti:${jti}`)
+      return hit === '1'
+    }
+  } catch (err) {
+    logger.warn({ msg: 'Failed checking Redis session revocation', err: err.message })
+    if (isProductionEnv()) {
+      // Fail closed if Redis revocation state cannot be verified in production
+      return true
+    }
+  }
+
+  return false
+}
+
 export function createSessionCookies(req, res, { sub, role, clientId = null, name = '', ttlSeconds = 7200 }) {
   const secret = getSigningSecret()
   if (!secret) {
-    throw new Error('SESSION_SECRET is not configured.')
+    throw new Error('SESSION_SECRET is not configured or below entropy requirements.')
   }
 
   const now = Math.floor(Date.now() / 1000)
@@ -212,37 +283,46 @@ export function createSessionCookies(req, res, { sub, role, clientId = null, nam
   const sig = signPayloadB64(payloadB64, secret)
   const token = `${payloadB64}.${sig}`
 
-  const secureAttr = isRequestHttps(req) ? '; Secure' : ''
-  const sessionCookie = `svt_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${ttlSeconds}${secureAttr}`
-  const csrfCookie = `svt_csrf=${encodeURIComponent(csrf)}; Path=/; SameSite=Lax; Max-Age=${ttlSeconds}${secureAttr}`
+  const https = isRequestHttps(req)
+  const { sessionCookie, csrfCookie } = getCookieNames(req)
+  const secureAttr = https ? '; Secure' : ''
 
-  res.setHeader('Set-Cookie', [sessionCookie, csrfCookie])
+  // Host-only cookies (no Domain attribute) supporting strict __Host- prefix over HTTPS
+  const sessionCookieHeader = `${sessionCookie}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${ttlSeconds}${secureAttr}`
+  const csrfCookieHeader = `${csrfCookie}=${encodeURIComponent(csrf)}; Path=/; SameSite=Lax; Max-Age=${ttlSeconds}${secureAttr}`
+
+  res.setHeader('Set-Cookie', [sessionCookieHeader, csrfCookieHeader])
   return { payload, csrf }
 }
 
-export function clearSessionCookies(req, res) {
-  const session = readSession(req)
+export async function clearSessionCookies(req, res, options = {}) {
+  const session = await readSession(req, options)
   if (session?.jti) {
-    revokedJtis.set(session.jti, session.exp || 0)
-  }
-  const nowSec = Math.floor(Date.now() / 1000)
-  for (const [jti, exp] of revokedJtis.entries()) {
-    if (exp < nowSec) revokedJtis.delete(jti)
+    await revokeSessionJti(session.jti, session.exp, options)
   }
 
-  const secureAttr = isRequestHttps(req) ? '; Secure' : ''
-  res.setHeader('Set-Cookie', [
+  const https = isRequestHttps(req)
+  const secureAttr = https ? '; Secure' : ''
+  const headers = [
     `svt_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureAttr}`,
     `svt_csrf=; Path=/; SameSite=Lax; Max-Age=0${secureAttr}`
-  ])
+  ]
+  if (https) {
+    headers.push(
+      `__Host-svt_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure`,
+      `__Host-svt_csrf=; Path=/; SameSite=Lax; Max-Age=0; Secure`
+    )
+  }
+  res.setHeader('Set-Cookie', headers)
 }
 
-export function readSession(req) {
+export async function readSession(req, options = {}) {
   const secret = getSigningSecret()
   if (!secret) return null
 
   const cookies = parseCookies(req)
-  const token = cookies.svt_session
+  const { sessionCookie } = getCookieNames(req)
+  const token = cookies[sessionCookie]
   if (!token || typeof token !== 'string' || !token.includes('.')) return null
 
   const parts = token.split('.')
@@ -256,7 +336,8 @@ export function readSession(req) {
     const decoded = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'))
     const now = Math.floor(Date.now() / 1000)
     if (!decoded || typeof decoded.exp !== 'number' || decoded.exp <= now) return null
-    if (decoded.jti && revokedJtis.has(decoded.jti)) return null
+    if (!decoded.jti || !decoded.csrf || !decoded.role) return null
+    if (await isSessionJtiRevoked(decoded.jti, options)) return null
     return decoded
   } catch {
     return null
@@ -269,15 +350,16 @@ export function verifyCsrf(req, session) {
   if (!session || !session.csrf) return false
 
   const cookies = parseCookies(req)
-  const cookieCsrf = cookies.svt_csrf || ''
+  const { csrfCookie } = getCookieNames(req)
+  const cookieCsrf = cookies[csrfCookie] || ''
   const headerCsrf = String(req.headers['x-csrf-token'] || '')
 
   if (!cookieCsrf || !headerCsrf) return false
   return constantTimeEqual(cookieCsrf, session.csrf) && constantTimeEqual(headerCsrf, session.csrf)
 }
 
-export function requireRole(req, res, allowedRoles = ['admin']) {
-  const session = readSession(req)
+export async function requireRole(req, res, allowedRoles = ['admin'], options = {}) {
+  const session = await readSession(req, options)
   if (!session) {
     res.status(401).json({ success: false, error: 'Authentication required. Please sign in again.' })
     return null
@@ -296,52 +378,124 @@ export function requireRole(req, res, allowedRoles = ['admin']) {
   return session
 }
 
-let warnedLegacySha256 = false
+/**
+ * Login brute-force lockout & exponential backoff guard.
+ */
+export async function checkLoginLockout(scope, identifier, clientIp, options = {}) {
+  const isProd = options.isProduction ?? isProductionEnv()
+  const maxFailures = options.maxFailures || 5
+  const windowSec = options.windowSeconds || 900
 
-export function verifyPassword(password, storedValue, accountLabel = 'account') {
+  let ipToken = 'unknown'
+  try {
+    ipToken = hashClientIp(clientIp, { isProduction: isProd })
+  } catch (err) {
+    if (isProd) {
+      return { locked: true, serviceUnavailable: true, retryAfter: 60 }
+    }
+    ipToken = hashClientIp(clientIp, { isProduction: false })
+  }
+
+  const acctHash = redactRef(`${scope}:${String(identifier || '').trim().toLowerCase()}`)
+  const lockKey = `lockout:${scope}:${acctHash}:${ipToken}`
+
+  try {
+    const client = await ensureConnectedRedis(options.customRedisClient)
+    if (client) {
+      const count = Number(await client.get(lockKey)) || 0
+      if (count >= maxFailures) {
+        const ttl = await client.ttl(lockKey)
+        return { locked: true, retryAfter: Math.max(ttl, 60), lockKey }
+      }
+      return { locked: false, lockKey }
+    }
+  } catch (err) {
+    if (isProd) {
+      return { locked: true, serviceUnavailable: true, retryAfter: 60 }
+    }
+  }
+
+  if (isProd) {
+    return { locked: true, serviceUnavailable: true, retryAfter: 60 }
+  }
+
+  const rec = lockoutMemory.get(lockKey)
+  if (rec && Date.now() < rec.resetAt && rec.count >= maxFailures) {
+    return { locked: true, retryAfter: Math.ceil((rec.resetAt - Date.now()) / 1000), lockKey }
+  }
+  return { locked: false, lockKey }
+}
+
+export async function recordLoginAttempt(lockKey, success, options = {}) {
+  if (!lockKey) return
+  const windowSec = options.windowSeconds || 900
+  const isProd = options.isProduction ?? isProductionEnv()
+
+  try {
+    const client = await ensureConnectedRedis(options.customRedisClient)
+    if (client) {
+      if (success) {
+        await client.del(lockKey)
+      } else {
+        const count = await client.incr(lockKey)
+        if (count === 1) await client.expire(lockKey, windowSec)
+      }
+      return
+    }
+  } catch {
+    if (isProd) return
+  }
+
+  if (!isProd) {
+    if (success) {
+      lockoutMemory.delete(lockKey)
+    } else {
+      const existing = lockoutMemory.get(lockKey)
+      const now = Date.now()
+      if (!existing || now >= existing.resetAt) {
+        lockoutMemory.set(lockKey, { count: 1, resetAt: now + (windowSec * 1000) })
+      } else {
+        existing.count += 1
+      }
+    }
+  }
+}
+
+/**
+ * Verify salted scrypt:<saltHex>:<hashHex> password hash cleanly using timingSafeEqual.
+ * Plaintext and unsalted SHA-256 hashes are rejected everywhere.
+ */
+export function verifyPassword(password, storedValue) {
   if (typeof password !== 'string' || !password || typeof storedValue !== 'string' || !storedValue.trim()) {
     return false
   }
 
   const trimmed = storedValue.trim()
-  if (trimmed.startsWith('scrypt:')) {
-    const parts = trimmed.split(':')
-    if (parts.length !== 3) return false
-    const [, saltHex, hashHex] = parts
-    if (!saltHex || !hashHex) return false
-    try {
-      const saltBuf = Buffer.from(saltHex, 'hex')
-      const expectedBuf = Buffer.from(hashHex, 'hex')
-      if (saltBuf.length === 0 || expectedBuf.length === 0) return false
-      const derived = crypto.scryptSync(password, saltBuf, expectedBuf.length)
-      return derived.length === expectedBuf.length && crypto.timingSafeEqual(derived, expectedBuf)
-    } catch {
-      return false
-    }
+  if (!trimmed.startsWith('scrypt:')) {
+    return false
   }
 
-  // Legacy unsalted SHA-256 hex compatibility (temporary fallback)
-  if (/^[a-f0-9]{64}$/i.test(trimmed)) {
-    if (!warnedLegacySha256) {
-      warnedLegacySha256 = true
-      logger.warn({
-        msg: 'Deprecated unsalted SHA-256 password hash detected; migrate to salted scrypt:<saltHex>:<hashHex>.',
-        account: accountLabel
-      })
-    }
-    const candidateHash = crypto.createHash('sha256').update(password).digest('hex')
-    return constantTimeEqual(candidateHash, trimmed.toLowerCase())
-  }
+  const parts = trimmed.split(':')
+  if (parts.length !== 3) return false
+  const [, saltHex, hashHex] = parts
+  if (!saltHex || saltHex.length < 16 || !hashHex || hashHex.length < 64) return false
 
-  return false
+  try {
+    const saltBuf = Buffer.from(saltHex, 'hex')
+    const expectedBuf = Buffer.from(hashHex, 'hex')
+    if (saltBuf.length < 8 || expectedBuf.length < 32) return false
+    const derived = crypto.scryptSync(password, saltBuf, expectedBuf.length)
+    return derived.length === expectedBuf.length && crypto.timingSafeEqual(derived, expectedBuf)
+  } catch {
+    return false
+  }
 }
 
 export function verifyAdminCredentials(username, password) {
   const expectedUser = (process.env.ADMIN_USER || '').trim()
-  const expectedPass = (process.env.ADMIN_PASSWORD || '').trim()
   const expectedHash = (process.env.ADMIN_PASSWORD_HASH || '').trim()
 
-  if (!expectedUser || (!expectedPass && !expectedHash)) {
+  if (!expectedUser || !expectedHash || !expectedHash.startsWith('scrypt:')) {
     return { configured: false, valid: false }
   }
 
@@ -350,19 +504,13 @@ export function verifyAdminCredentials(username, password) {
   }
 
   const userOk = constantTimeEqual(username.trim(), expectedUser)
-  let passOk = false
-  if (expectedHash) {
-    passOk = verifyPassword(password, expectedHash, 'admin')
-  } else {
-    passOk = constantTimeEqual(password, expectedPass)
-  }
+  const passOk = verifyPassword(password, expectedHash)
 
   return { configured: true, valid: userOk && passOk }
 }
 
 /**
- * Resolve configured client accounts from CLIENT_ACCOUNTS_JSON (env-only, zero hardcoded passwords).
- * Supports scrypt:<saltHex>:<hashHex>, legacy sha256 passwordHash, or plaintext password in staging/testing env vars.
+ * Resolve configured client accounts from CLIENT_ACCOUNTS_JSON (salted scrypt passwordHash required).
  */
 export function verifyClientCredentials(email, password) {
   const raw = (process.env.CLIENT_ACCOUNTS_JSON || '').trim()
@@ -384,17 +532,11 @@ export function verifyClientCredentials(email, password) {
   }
 
   const match = accounts.find((acc) => String(acc?.email || '').trim().toLowerCase() === emailNorm)
-  if (!match) {
+  if (!match || !match.passwordHash) {
     return { configured: true, account: null }
   }
 
-  let passOk = false
-  if (match.passwordHash) {
-    passOk = verifyPassword(password, String(match.passwordHash), String(match.clientId || 'client'))
-  } else if (match.password) {
-    passOk = constantTimeEqual(password, String(match.password))
-  }
-
+  const passOk = verifyPassword(password, String(match.passwordHash))
   if (!passOk) {
     return { configured: true, account: null }
   }

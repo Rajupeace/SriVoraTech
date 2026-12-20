@@ -5,7 +5,7 @@ import './AIChatWidget.css'
 const initialMessages = [
   {
     sender: 'ai',
-    text: "Hi there! 👋 I'm SriVoraAI. Ask me about our agile delivery sprints, tech stack, pricing estimator, or IP ownership!",
+    text: "Hi there! I'm the SriVoraAI FAQ Assistant. Select a quick topic or ask a common question about delivery sprints, tech stack, pricing, or IP ownership!",
   },
 ]
 
@@ -100,7 +100,7 @@ export default function AIChatWidget({ isOpen: controlledIsOpen, onToggle }) {
         <div
           className="ai-chat-window panel-pop-up"
           role="dialog"
-          aria-label="SriVoraAI Assistant"
+          aria-label="SriVoraAI FAQ Assistant"
         >
           <div className="ai-chat-header">
             <div className="ai-header-left">
@@ -108,15 +108,15 @@ export default function AIChatWidget({ isOpen: controlledIsOpen, onToggle }) {
                 <Bot size={18} />
               </div>
               <div className="ai-header-text">
-                <strong>SriVoraAI Assistant</strong>
-                <span className="online-status">● Always Active</span>
+                <strong>SriVoraAI FAQ Assistant</strong>
+                <span className="online-status">● Curated Instant Answers</span>
               </div>
             </div>
             <button
               type="button"
               className="ai-close-btn"
               onClick={() => setOpen(false)}
-              aria-label="Close SriVoraAI chat"
+              aria-label="Close SriVoraAI FAQ Assistant"
             >
               <X size={16} />
             </button>
@@ -184,12 +184,12 @@ export default function AIChatWidget({ isOpen: controlledIsOpen, onToggle }) {
         className={`ai-chat-trigger-btn ${isOpen ? 'active' : ''}`}
         onClick={() => setOpen(!isOpen)}
         aria-expanded={isOpen}
-        aria-label={isOpen ? 'Close Ask SriVoraAI Assistant' : 'Open Ask SriVoraAI Assistant'}
-        title="Ask SriVoraAI Assistant"
+        aria-label={isOpen ? 'Close SriVoraAI FAQ Assistant' : 'Open SriVoraAI FAQ Assistant'}
+        title="SriVoraAI FAQ Assistant"
       >
         {isOpen ? <X size={17} /> : <Bot size={17} />}
-        <span className="trigger-text-full">Ask SriVoraAI</span>
-        <span className="trigger-text-compact">AI</span>
+        <span className="trigger-text-full">Ask FAQ AI</span>
+        <span className="trigger-text-compact">FAQ</span>
       </button>
     </div>
   )

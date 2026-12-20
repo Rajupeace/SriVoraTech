@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   validate:
-    name: Build, Lint & Security Audit
+    name: Build, Lint, SAST & Security Suites
     runs-on: ubuntu-latest
 
     steps:
@@ -24,23 +24,26 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Install dependencies
+      - name: Verify lockfile & clean install
         run: npm ci
 
       - name: Run lint checks
         run: npm run lint
 
-      - name: Run production build
+      - name: Run production build & route prerendering
         run: npm run build
 
-      - name: Security audit (high/critical)
+      - name: Run SAST & bundle secret-leak scan
+        run: node scripts/security-sast.mjs
+
+      - name: Dependency vulnerability audit (high/critical)
         run: npm audit --audit-level=high
 
-      - name: Run unit & release-gate audit scripts
-        run: npm test && npm run audit:release
+      - name: Run unit, security/route & release-gate suites
+        run: npm test && npm run test:security && npm run audit:release
 
-  docker-build:
-    name: Docker Image Build Check
+  docker-build-scan:
+    name: Docker Image Build & Container Scan
     runs-on: ubuntu-latest
 
     steps:
@@ -49,3 +52,12 @@ jobs:
 
       - name: Build production Docker image
         run: docker build -t srivoratech-app:ci .
+
+      - name: Scan Docker image for HIGH/CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'srivoratech-app:ci'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: 'CRITICAL,HIGH'

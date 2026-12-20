@@ -2,29 +2,31 @@ import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import CoreServicesSummary from './components/CoreServicesSummary'
-import ProjectCards from './components/ProjectCards'
 import QuoteBlock from './components/QuoteBlock'
 import Challenges from './components/Challenges'
 import WhyChoose from './components/WhyChoose'
 import Leadership from './components/Leadership'
 import OnboardingSteps from './components/OnboardingSteps'
 import Services from './components/Services'
-import ProjectEstimator from './components/ProjectEstimator'
 import TechStack from './components/TechStack'
-import WorkShowcase from './components/WorkShowcase'
 import TrustTicker from './components/TrustTicker'
 import Achievements from './components/Achievements'
 import FAQ from './components/FAQ'
-import WebsiteRating from './components/WebsiteRating'
 import Contact from './components/Contact'
 import PreFooterCTA from './components/PreFooterCTA'
 import Footer from './components/Footer'
 import FloatingActions from './components/FloatingActions'
-import AIChatWidget from './components/AIChatWidget'
 import WelcomeSplash from './components/WelcomeSplash'
 import SEO from './components/SEO'
 import Analytics from './components/Analytics'
 import { jumpToSection } from './utils/scrollToAnchor'
+
+// Lazy-loaded below-the-fold widgets & sections for faster initial FCP/LCP
+const WorkShowcase = lazy(() => import('./components/WorkShowcase'))
+const ProjectCards = lazy(() => import('./components/ProjectCards'))
+const ProjectEstimator = lazy(() => import('./components/ProjectEstimator'))
+const WebsiteRating = lazy(() => import('./components/WebsiteRating'))
+const AIChatWidget = lazy(() => import('./components/AIChatWidget'))
 
 // Lazy-loaded routes for code-splitting and performance
 const CareersPage = lazy(() => import('./components/CareersPage'))
@@ -286,7 +288,7 @@ export default function App() {
     if (currentPath === '/blog' || currentPath.startsWith('/blog/')) {
       if (selectedPostSlug || currentPath.length > 6) {
         const slug = selectedPostSlug || currentPath.replace('/blog/', '')
-        return <BlogPost postSlug={slug} onBack={() => navigate('/blog')} />
+        return <BlogPost postSlug={slug} onBack={() => navigate('/blog')} onNavigate={navigate} />
       }
       return <BlogHub onSelectPost={(slug) => navigate(`/blog/${slug}`)} onNavigate={navigate} />
     }
@@ -299,19 +301,25 @@ export default function App() {
           <main>
             <Hero />
             <CoreServicesSummary onNavigate={navigate} />
-            <WorkShowcase />
-            <ProjectCards />
+            <Suspense fallback={<div style={{ minHeight: '280px' }} aria-hidden="true" />}>
+              <WorkShowcase />
+              <ProjectCards />
+            </Suspense>
             <TrustTicker />
             <Services onNavigate={navigate} />
             <WhyChoose />
             <TechStack />
             <OnboardingSteps />
-            <ProjectEstimator onNavigate={navigate} />
+            <Suspense fallback={<div style={{ minHeight: '240px' }} aria-hidden="true" />}>
+              <ProjectEstimator onNavigate={navigate} />
+            </Suspense>
             <Challenges />
             <QuoteBlock />
             <Leadership />
             <Achievements />
-            <WebsiteRating />
+            <Suspense fallback={<div style={{ minHeight: '200px' }} aria-hidden="true" />}>
+              <WebsiteRating />
+            </Suspense>
             <FAQ />
             <PreFooterCTA />
             <Contact />
@@ -326,7 +334,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Analytics />
+      <Analytics pathname={currentPath} />
 
       {/* Mouse tracker ambient light */}
       <div ref={glowRef} className="cursor-glow" />
@@ -348,11 +356,13 @@ export default function App() {
 
       {currentPath !== '/careers' && (
         <div ref={dockRef} className={`floating-dock-wrapper ${isDockYielded && !activeFloatingPanel ? 'is-yielded' : ''}`}>
-          <AIChatWidget
-            isOpen={activeFloatingPanel === 'ai'}
-            onToggle={(next) => setActiveFloatingPanel(next ? 'ai' : null)}
-            onNavigate={navigate}
-          />
+          <Suspense fallback={null}>
+            <AIChatWidget
+              isOpen={activeFloatingPanel === 'ai'}
+              onToggle={(next) => setActiveFloatingPanel(next ? 'ai' : null)}
+              onNavigate={navigate}
+            />
+          </Suspense>
           <FloatingActions
             isOpen={activeFloatingPanel === 'quick'}
             onToggle={(next) => setActiveFloatingPanel(next ? 'quick' : null)}

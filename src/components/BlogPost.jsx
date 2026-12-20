@@ -1,10 +1,14 @@
 import React from 'react'
 import SEO from './SEO'
+import NotFoundPage from './NotFoundPage'
 import { BLOG_POSTS } from './BlogHub'
 import { ArrowLeft, Clock, User, Share2, Tag, BookOpen, CheckCircle } from 'lucide-react'
 
-export default function BlogPost({ postSlug, onBack }) {
-  const post = BLOG_POSTS.find(p => p.slug === postSlug) || BLOG_POSTS[0]
+export default function BlogPost({ postSlug, onBack, onNavigate }) {
+  const post = BLOG_POSTS.find(p => p.slug === postSlug)
+  if (!post) {
+    return <NotFoundPage onNavigate={onNavigate || (() => (onBack ? onBack() : null))} />
+  }
 
   const articleSchema = {
     '@context': 'https://schema.org',

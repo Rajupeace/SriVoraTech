@@ -11,12 +11,14 @@ let cachedCsrfToken = ''
 
 export function getCsrfToken() {
   if (typeof document !== 'undefined') {
-    const match = document.cookie
-      .split(';')
-      .map(c => c.trim())
-      .find(c => c.startsWith('svt_csrf='))
-    if (match) {
-      return decodeURIComponent(match.slice('svt_csrf='.length))
+    const cookies = document.cookie.split(';').map(c => c.trim())
+    const hostCookie = cookies.find(c => c.startsWith('__Host-svt_csrf='))
+    if (hostCookie) {
+      return decodeURIComponent(hostCookie.slice('__Host-svt_csrf='.length))
+    }
+    const localCookie = cookies.find(c => c.startsWith('svt_csrf='))
+    if (localCookie) {
+      return decodeURIComponent(localCookie.slice('svt_csrf='.length))
     }
   }
   return cachedCsrfToken || ''

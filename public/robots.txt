@@ -85,6 +85,5 @@ Allow: /
 User-agent: cohere-ai
 Allow: /
 
-# Sitemaps
+# Canonical Sitemap
 Sitemap: https://www.srivoratech.in/sitemap.xml
-Sitemap: https://www.srivoratech.in/sitemap-index.xml

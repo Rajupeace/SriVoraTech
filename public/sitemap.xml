@@ -2,8 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-
-  <!-- Core Pages -->
   <url>
     <loc>https://www.srivoratech.in/</loc>
     <lastmod>2026-12-20</lastmod>
@@ -34,24 +32,12 @@
   </url>
 
   <url>
-    <loc>https://www.srivoratech.in/founder</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.95</priority>
-    <image:image>
-      <image:loc>https://www.srivoratech.in/badisa_srikanth.jpg</image:loc>
-      <image:title>Founder of SriVoraTech | Badisa Srikanth</image:title>
-    </image:image>
-  </url>
-
-  <url>
     <loc>https://www.srivoratech.in/services</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
 
-  <!-- Individual Service Pages -->
   <url>
     <loc>https://www.srivoratech.in/services/web-development</loc>
     <lastmod>2026-12-20</lastmod>
@@ -101,7 +87,6 @@
     <priority>0.9</priority>
   </url>
 
-  <!-- Portfolio & Pricing -->
   <url>
     <loc>https://www.srivoratech.in/case-studies</loc>
     <lastmod>2026-12-20</lastmod>
@@ -123,7 +108,6 @@
     <priority>0.8</priority>
   </url>
 
-  <!-- Blog & Technical Articles -->
   <url>
     <loc>https://www.srivoratech.in/blog</loc>
     <lastmod>2026-12-20</lastmod>
@@ -132,60 +116,31 @@
   </url>
 
   <url>
-    <loc>https://www.srivoratech.in/blog/nextjs-15-seo-guide</loc>
+    <loc>https://www.srivoratech.in/contact</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
   </url>
 
-  <url>
-    <loc>https://www.srivoratech.in/blog/ai-agents-enterprise-automation</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-
-  <url>
-    <loc>https://www.srivoratech.in/blog/custom-erp-vs-off-the-shelf</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-
-  <url>
-    <loc>https://www.srivoratech.in/blog/terraform-kubernetes-gitops</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-
-  <url>
-    <loc>https://www.srivoratech.in/blog/nodejs-react-docker-cicd</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-
-  <!-- Legal, Compliance & Portal -->
   <url>
     <loc>https://www.srivoratech.in/privacy</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.7</priority>
   </url>
 
   <url>
     <loc>https://www.srivoratech.in/terms</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.7</priority>
   </url>
 
   <url>
     <loc>https://www.srivoratech.in/data-deletion</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
   </url>
 
   <url>
@@ -196,10 +151,14 @@
   </url>
 
   <url>
-    <loc>https://www.srivoratech.in/contact</loc>
+    <loc>https://www.srivoratech.in/founder</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://www.srivoratech.in/badisa_srikanth.jpg</image:loc>
+      <image:title>Founder of SriVoraTech | Badisa Srikanth</image:title>
+    </image:image>
   </url>
 
   <url>
@@ -209,7 +168,41 @@
     <priority>0.7</priority>
   </url>
 
-  <!-- AI / GEO Context Files -->
+  <url>
+    <loc>https://www.srivoratech.in/blog/nextjs-15-seo-guide</loc>
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://www.srivoratech.in/blog/ai-agents-enterprise-automation</loc>
+    <lastmod>2026-07-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://www.srivoratech.in/blog/custom-erp-vs-off-the-shelf</loc>
+    <lastmod>2026-07-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://www.srivoratech.in/blog/terraform-kubernetes-gitops</loc>
+    <lastmod>2026-08-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://www.srivoratech.in/blog/nodejs-react-docker-cicd</loc>
+    <lastmod>2026-08-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
   <url>
     <loc>https://www.srivoratech.in/llms.txt</loc>
     <lastmod>2026-12-20</lastmod>

@@ -7,10 +7,14 @@ import { adminLoginSchema } from './_lib/schemas.js'
 import {
   applyCors,
   applySecurityHeaders,
+  checkLoginLockout,
   clearSessionCookies,
   createSessionCookies,
+  readSession,
+  recordLoginAttempt,
   requireRole,
-  verifyAdminCredentials
+  verifyAdminCredentials,
+  verifyCsrf
 } from './_lib/security.js'
 import { getResumeFromObjectStorage, isObjectStorageConfigured } from './_lib/storage.js'
 import { logger } from './_lib/logger.js'
@@ -63,14 +67,17 @@ export default async function handler(req, res) {
   const parsedRoute = getAction(req)
   const action = parsedRoute.action
 
-  // 1. Admin Login
+  // 1. Admin Login (with brute-force lockout + rotated session + __Host- cookie)
   if (action === 'login') {
     if (req.method !== 'POST') {
       return res.status(405).json({ success: false, error: 'Method Not Allowed' })
     }
 
     const clientIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown'
-    const rate = await checkRateLimit(`admin-login:${clientIp}`, { maxRequests: 10, windowSeconds: 600 })
+    const rate = await checkRateLimit(`admin-login:${clientIp}`, { maxRequests: 10, windowSeconds: 600, keyPrefix: 'rl:admin' })
+    if (rate.serviceUnavailable) {
+      return res.status(503).json({ success: false, error: 'Authentication service is temporarily unavailable.' })
+    }
     if (!rate.allowed) {
       res.setHeader('Retry-After', rate.ttl || 600)
       return res.status(429).json({ success: false, error: 'Too many login attempts. Please wait before retrying.' })
@@ -83,13 +90,26 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, error: 'Username and password are required.' })
       }
 
+      const lockout = await checkLoginLockout('admin', parsed.data.username, clientIp)
+      if (lockout.serviceUnavailable) {
+        return res.status(503).json({ success: false, error: 'Authentication service is temporarily unavailable.' })
+      }
+      if (lockout.locked) {
+        res.setHeader('Retry-After', lockout.retryAfter || 900)
+        return res.status(429).json({ success: false, error: 'Too many failed attempts. Account temporarily locked.' })
+      }
+
       const auth = verifyAdminCredentials(parsed.data.username, parsed.data.password)
       if (!auth.configured) {
         return res.status(503).json({ success: false, error: 'Admin authentication is not configured on the server.' })
       }
       if (!auth.valid) {
-        return res.status(401).json({ success: false, error: 'Invalid admin credentials.' })
+        await recordLoginAttempt(lockout.lockKey, false)
+        logger.warn({ msg: 'Audit: admin login rejected' })
+        return res.status(401).json({ success: false, error: 'Invalid credentials.' })
       }
+
+      await recordLoginAttempt(lockout.lockKey, true)
 
       const { csrf } = createSessionCookies(req, res, {
         sub: parsed.data.username.trim(),
@@ -98,6 +118,7 @@ export default async function handler(req, res) {
         ttlSeconds: 7200
       })
 
+      logger.info({ msg: 'Audit: admin session issued' })
       return res.status(200).json({ success: true, csrfToken: csrf })
     } catch (err) {
       logger.warn({ msg: 'Admin login failed', err: err.message })
@@ -105,12 +126,17 @@ export default async function handler(req, res) {
     }
   }
 
-  // 2. Admin Logout
+  // 2. Admin Logout (CSRF verified when active session exists + Redis JTI revocation)
   if (action === 'logout') {
     if (req.method !== 'POST') {
       return res.status(405).json({ success: false, error: 'Method Not Allowed' })
     }
-    clearSessionCookies(req, res)
+    const existingSession = await readSession(req)
+    if (existingSession && !verifyCsrf(req, existingSession)) {
+      return res.status(403).json({ success: false, error: 'Invalid or missing CSRF token.' })
+    }
+    await clearSessionCookies(req, res)
+    logger.info({ msg: 'Audit: admin session revoked' })
     return res.status(200).json({ success: true })
   }
 
@@ -130,7 +156,7 @@ export default async function handler(req, res) {
     if (req.method !== 'GET') {
       return res.status(405).json({ success: false, error: 'Method Not Allowed' })
     }
-    const session = requireRole(req, res, ['admin'])
+    const session = await requireRole(req, res, ['admin'])
     if (!session) return
 
     let list = []
@@ -167,20 +193,33 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true, applications: list })
   }
 
-  // 5. Restricted Admin Resume Download (Local Private Storage or S3/R2)
+  // 5. Restricted Admin Resume Download (Strict attachment + nosniff + sandbox CSP)
   if (action === 'resume') {
     if (req.method !== 'GET') {
       return res.status(405).json({ success: false, error: 'Method Not Allowed' })
     }
-    const session = requireRole(req, res, ['admin'])
+    const session = await requireRole(req, res, ['admin'])
     if (!session) return
 
-    const requested = decodeURIComponent(
-      String(parsedRoute.filename || parsedRoute.urlObj.searchParams.get('filename') || '')
-    ).trim()
-    const safeName = path.basename(requested)
-    if (!safeName || safeName !== requested || !SAFE_RESUME_NAME.test(safeName)) {
+    const rawParam = String(parsedRoute.filename || parsedRoute.urlObj.searchParams.get('filename') || '')
+    let requested = rawParam.trim()
+    try {
+      requested = decodeURIComponent(requested).trim()
+    } catch {
       return res.status(400).json({ success: false, error: 'Invalid resume filename.' })
+    }
+
+    const safeName = path.basename(requested)
+    if (!safeName || safeName !== requested || !SAFE_RESUME_NAME.test(safeName) || safeName.includes('..')) {
+      return res.status(400).json({ success: false, error: 'Invalid resume filename.' })
+    }
+
+    const setSafeDownloadHeaders = () => {
+      res.setHeader('Content-Type', 'application/octet-stream')
+      res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`)
+      res.setHeader('X-Content-Type-Options', 'nosniff')
+      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox")
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate')
     }
 
     if (isObjectStorageConfigured()) {
@@ -189,8 +228,7 @@ export default async function handler(req, res) {
         const key = `${prefix}/${safeName}`
         const obj = await getResumeFromObjectStorage({ key })
         if (obj?.buffer) {
-          res.setHeader('Content-Type', obj.contentType || 'application/octet-stream')
-          res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`)
+          setSafeDownloadHeaders()
           return res.status(200).send(obj.buffer)
         }
       } catch (err) {
@@ -204,8 +242,7 @@ export default async function handler(req, res) {
       return res.status(404).json({ success: false, error: 'Resume not found.' })
     }
 
-    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`)
-    res.setHeader('Content-Type', 'application/octet-stream')
+    setSafeDownloadHeaders()
     return res.status(200).send(fs.readFileSync(target))
   }
 

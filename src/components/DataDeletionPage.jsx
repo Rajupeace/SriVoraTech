@@ -132,7 +132,7 @@ export default function DataDeletionPage({ onBack, onNavigate }) {
               <strong>Founder &amp; CEO:</strong> Srikanth Badisa<br />
               <strong>Direct Email:</strong> <a href="mailto:srikanth@srivoratech.in" style={{ color: '#0067f4', fontWeight: '600' }}>srikanth@srivoratech.in</a><br />
               <strong>Company:</strong> SriVoraTech Technologies, Hyderabad, India<br />
-              <strong>Website:</strong> <a href="https://srivoratech.in" target="_blank" rel="noreferrer" style={{ color: '#0067f4' }}>https://srivoratech.in</a>
+              <strong>Website:</strong> <a href="https://www.srivoratech.in/" target="_blank" rel="noreferrer" style={{ color: '#0067f4' }}>https://www.srivoratech.in</a>
             </p>
           </div>
         </section>

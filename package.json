@@ -8,11 +8,12 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender-routes.mjs",
     "preview": "vite preview",
     "server": "node server.js",
     "lint": "node scripts/lint.mjs",
     "test": "node scripts/test-email-regex.cjs",
+    "test:security": "node scripts/test-security-and-routes.mjs",
     "audit:release": "node scripts/release-gate-audit.cjs",
     "verify:live": "node scripts/verify-live-deployment.cjs",
     "verify:site": "node scripts/verify-full-site.js"

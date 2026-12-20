@@ -13,9 +13,14 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3001
-      MONGODB_URI: ${MONGODB_URI:-mongodb://${MONGO_ROOT_USER:-srivoratech}:${MONGO_ROOT_PASSWORD:-change_me_local_mongo}@mongo:27017/srivoratech?authSource=admin}
+      MONGODB_URI: ${MONGODB_URI:?MONGODB_URI must be set}
       MONGODB_DB: ${MONGODB_DB:-srivoratech}
-      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD:-change_me_local_redis}@redis:6379}
+      REDIS_URL: ${REDIS_URL:?REDIS_URL must be set}
+      IP_HASH_SALT: ${IP_HASH_SALT:?IP_HASH_SALT must be set}
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET must be set}
+      ADMIN_USER: ${ADMIN_USER:?ADMIN_USER must be set}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?ADMIN_PASSWORD_HASH must be set}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://www.srivoratech.in,https://srivoratech.in}
     volumes:
       - private_data:/app/private_data
     depends_on:
@@ -35,8 +40,8 @@ services:
     container_name: srivoratech-mongo
     restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-srivoratech}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-change_me_local_mongo}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?MONGO_ROOT_USER must be set}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD must be set}
     ports:
       - "127.0.0.1:27017:27017"
     volumes:
@@ -53,7 +58,7 @@ services:
     container_name: srivoratech-redis
     restart: unless-stopped
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-change_me_local_redis}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
     command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
     ports:
       - "127.0.0.1:6379:6379"

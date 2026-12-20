@@ -186,7 +186,7 @@ export default function ProjectEstimator({ onNavigate }) {
         </div>
 
         <div class="footer">
-          SriVoraTech • Contact: srikanth@srivoratech.in • Web: https://srivoratech.vercel.app/
+          SriVoraTech • Contact: contact@srivoratech.in • Web: https://www.srivoratech.in/
         </div>
 
         <script>

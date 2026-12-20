@@ -18,7 +18,13 @@ export default async function handler(req, res) {
   }
 
   const clientIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown'
-  const rate = await checkRateLimit(`newsletter:${clientIp}`, { maxRequests: 5, windowSeconds: 600 })
+  const rate = await checkRateLimit(`newsletter:${clientIp}`, { maxRequests: 5, windowSeconds: 600, keyPrefix: 'rl:newsletter' })
+  if (rate.serviceUnavailable) {
+    return res.status(503).json({
+      success: false,
+      message: 'Subscription service is temporarily unavailable. Please email contact@srivoratech.in.'
+    })
+  }
   if (!rate.allowed) {
     res.setHeader('Retry-After', rate.ttl || 600)
     return res.status(429).json({ success: false, message: 'Too many subscription attempts. Please try again later.' })

@@ -12,6 +12,7 @@
 import crypto from 'crypto'
 import Redis from 'ioredis'
 import { logger } from './logger.js'
+import { getRedisConnectionUrl, hasStrongEntropy, isProductionEnv } from './config.js'
 
 const WINDOW_SECONDS = 600 // 10 minutes
 const MAX_REQUESTS = 5
@@ -29,9 +30,9 @@ const devSessionSalt = crypto.randomBytes(32).toString('hex')
  * @returns {string}
  */
 export function getIpHashSalt(isProd = false) {
-  const salt = process.env.IP_HASH_SALT
+  const salt = (process.env.IP_HASH_SALT || '').trim()
 
-  if (salt && salt.length >= 32) {
+  if (hasStrongEntropy(salt, 32)) {
     return salt
   }
 
@@ -50,7 +51,7 @@ export function getIpHashSalt(isProd = false) {
  * Produces a one-way pseudonymized token for rate limiting and abuse prevention.
  */
 export function hashClientIp(clientIp, options = {}) {
-  const isProd = options.isProduction ?? (process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production')
+  const isProd = options.isProduction ?? isProductionEnv()
   const salt = getIpHashSalt(isProd)
   const rawIp = String(clientIp || 'unknown').trim()
   return crypto.createHash('sha256').update(`${rawIp}:${salt}`).digest('hex').substring(0, 24)
@@ -80,7 +81,7 @@ export function getRedisClient(customUrl = null) {
   }
 
   redisInitAttempted = true
-  const redisUrl = process.env.REDIS_URL || process.env.KV_URL || process.env.UPSTASH_REDIS_URL
+  const redisUrl = getRedisConnectionUrl()
 
   if (!redisUrl) {
     return null
@@ -137,9 +138,10 @@ setInterval(() => {
  * @returns {Promise<{ allowed: boolean, current?: number, limit?: number, ttl?: number, provider: string, serviceUnavailable?: boolean, error?: string }>}
  */
 export async function checkRateLimit(clientIp, options = {}) {
-  const isProd = options.isProduction ?? (process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production')
+  const isProd = options.isProduction ?? isProductionEnv()
   const limit = options.maxRequests || MAX_REQUESTS
   const windowSec = options.windowSeconds || WINDOW_SECONDS
+  const keyPrefix = options.keyPrefix || 'rl:contact'
 
   let ipToken
   try {
@@ -157,7 +159,7 @@ export async function checkRateLimit(clientIp, options = {}) {
     ipToken = hashClientIp(clientIp, { isProduction: false })
   }
 
-  const key = `rl:contact:${ipToken}`
+  const key = `${keyPrefix}:${ipToken}`
   const client = options.customRedisClient || getRedisClient(options.customRedisUrl)
 
   // 1. Attempt Distributed Redis Rate Limiting
@@ -177,7 +179,7 @@ export async function checkRateLimit(clientIp, options = {}) {
       pipeline.ttl(key)
       const results = await pipeline.exec()
       if (!results || !results[0] || results[0][0]) {
-        console.error('[Redis Pipeline Error]:', results?.[0]?.[0] || 'No pipeline results')
+        logger.error({ msg: 'Redis rate-limit pipeline error', err: results?.[0]?.[0]?.message || 'Pipeline failed' })
         if (isProd) {
           return {
             allowed: false,
@@ -212,16 +214,21 @@ export async function checkRateLimit(clientIp, options = {}) {
           error: redisErr?.message || 'Redis rate limit store unavailable.'
         }
       }
-      // Log Redis failure in non-production and fall back to memory to keep local dev working
-      console.warn('[Rate Limit] Redis communication failed, falling back to memory:', redisErr.message)
+      logger.warn({ msg: 'Redis communication failed; falling back to local memory (non-prod)', err: redisErr.message })
     }
   }
 
-  // 2. Fallback: In-Memory Rate Limiting (per-instance; dev/unconfigured fallback with explicit prod alert)
-  if (isProd && !process.env.REDIS_URL && !process.env.KV_URL && !process.env.UPSTASH_REDIS_URL) {
+  // 2. Strict Production Guard: NEVER fall back silently to ephemeral process memory in production
+  if (isProd) {
     logger.error({
-      msg: 'REDIS_URL is missing in production; falling back to isolated in-memory rate limit bucket.'
+      msg: 'Distributed Redis rate-limit backend is unavailable in production; failing closed (503).'
     })
+    return {
+      allowed: false,
+      serviceUnavailable: true,
+      provider: 'redis',
+      error: 'Distributed rate-limit backend is unavailable.'
+    }
   }
 
   // 3. In-Memory Rate Limiting

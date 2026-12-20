@@ -1,5 +1,6 @@
 import { connectToDatabase } from './_lib/mongodb.js'
 import { getRedisClient } from './_lib/ratelimit.js'
+import { getRedisConnectionUrl, isProductionEnv, validateProductionConfig } from './_lib/config.js'
 import { applyCors, applySecurityHeaders } from './_lib/security.js'
 import { logger } from './_lib/logger.js'
 
@@ -17,34 +18,43 @@ export default async function handler(req, res) {
     return res.status(405).json({ status: 'error', message: 'Method Not Allowed' })
   }
 
-  const mongoConfigured = Boolean(process.env.MONGODB_URI)
-  const redisConfigured = Boolean(process.env.REDIS_URL || process.env.KV_URL || process.env.UPSTASH_REDIS_URL)
+  const isProd = isProductionEnv()
+  const configValidation = validateProductionConfig()
+  const redisUrl = getRedisConnectionUrl()
+  const mongoConfigured = Boolean((process.env.MONGODB_URI || '').trim())
+  const redisConfigured = Boolean(redisUrl)
 
-  const services = {
-    mongodb: mongoConfigured ? 'unavailable' : 'not_configured',
-    redis: redisConfigured ? 'unavailable' : 'not_configured'
+  const readiness = {
+    database: 'unavailable',
+    rateLimit: 'unavailable',
+    auth: configValidation.checks.sessionSecret &&
+      configValidation.checks.adminUser &&
+      configValidation.checks.adminPasswordHash &&
+      configValidation.checks.ipHashSalt &&
+      configValidation.checks.allowedOrigins
+      ? 'ok'
+      : 'unavailable'
   }
 
-  // Probe MongoDB primary database when configured
-  if (mongoConfigured) {
+  // Probe MongoDB primary database
+  if (configValidation.checks.mongodbUri && configValidation.checks.mongodbDb) {
     try {
       const { db } = await connectToDatabase()
       if (db) {
         await db.admin().ping()
-        services.mongodb = 'ok'
+        readiness.database = 'ok'
       }
     } catch (err) {
-      logger.warn({ msg: 'Health check MongoDB ping failed', err: err.message })
-      services.mongodb = 'unavailable'
+      logger.warn({ msg: 'Health check database ping failed', err: err.message })
     }
   }
 
-  // Probe Redis distributed rate-limit store when configured
+  // Probe Redis distributed store
   if (redisConfigured) {
     let probeClient = null
     let timeoutId = null
     try {
-      probeClient = getRedisClient(process.env.REDIS_URL || process.env.KV_URL || process.env.UPSTASH_REDIS_URL)
+      probeClient = getRedisClient(redisUrl)
       if (probeClient) {
         const pong = await Promise.race([
           probeClient.ping(),
@@ -52,11 +62,12 @@ export default async function handler(req, res) {
             timeoutId = setTimeout(() => reject(new Error('timeout')), 1800)
           })
         ])
-        services.redis = pong === 'PONG' ? 'ok' : 'unavailable'
+        if (pong === 'PONG') {
+          readiness.rateLimit = 'ok'
+        }
       }
     } catch (err) {
       logger.warn({ msg: 'Health check Redis ping failed', err: err.message })
-      services.redis = 'unavailable'
     } finally {
       if (timeoutId) clearTimeout(timeoutId)
       if (probeClient && typeof probeClient.disconnect === 'function') {
@@ -65,15 +76,33 @@ export default async function handler(req, res) {
     }
   }
 
-  const primaryDbDown = mongoConfigured && services.mongodb !== 'ok'
-  const redisDegraded = redisConfigured && services.redis !== 'ok'
-  const overallStatus = primaryDbDown || redisDegraded ? 'degraded' : 'ok'
-  const httpStatus = primaryDbDown ? 503 : 200
+  const prodReady =
+    configValidation.valid &&
+    readiness.database === 'ok' &&
+    readiness.rateLimit === 'ok' &&
+    readiness.auth === 'ok'
+
+  const devDbDown = mongoConfigured && readiness.database !== 'ok'
+  const devRedisDown = redisConfigured && readiness.rateLimit !== 'ok'
+
+  const isHealthy = isProd ? prodReady : (!devDbDown && !devRedisDown)
+  const overallStatus = isHealthy ? 'ok' : 'degraded'
+  const httpStatus = isHealthy ? 200 : 503
+
+  if (isProd && !isHealthy) {
+    logger.warn({
+      msg: 'Production health readiness check failed',
+      missingCount: configValidation.missing.length,
+      database: readiness.database,
+      rateLimit: readiness.rateLimit,
+      auth: readiness.auth
+    })
+  }
 
   return res.status(httpStatus).json({
     status: overallStatus,
     uptime: Math.floor((Date.now() - PROCESS_STARTED_AT) / 1000),
     timestamp: new Date().toISOString(),
-    services
+    services: readiness
   })
 }

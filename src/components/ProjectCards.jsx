@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
+import ResponsiveImage from './ResponsiveImage'
 import { ChevronLeft, ChevronRight, Pause, Play, Sparkles, CheckCircle2, ShieldCheck, Layers, Cpu, ShoppingBag, Activity, GraduationCap, Briefcase, ExternalLink, Globe } from 'lucide-react'
 import './ProjectCards.css'
 
@@ -169,7 +170,12 @@ function ProjectMockup({ project }) {
         <div className="b-body">
           {project.showcaseImg ? (
             <div className="b-showcase-img-box" style={{ borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--color-gray-200)', marginBottom: '12px' }}>
-              <img src={project.showcaseImg} alt={`${project.name} Screenshot`} style={{ width: '100%', height: '160px', objectFit: 'cover', display: 'block' }} />
+              <ResponsiveImage
+                src={project.showcaseImg}
+                alt={`${project.name} Screenshot`}
+                sizes="(max-width: 768px) 100vw, 520px"
+                style={{ width: '100%', height: '160px', objectFit: 'cover', display: 'block' }}
+              />
             </div>
           ) : (
             <div className="b-score-card" style={{ background: `${project.color}08`, borderColor: `${project.color}30` }}>

@@ -1,11 +1,18 @@
 {
   "framework": "vite",
-  "buildCommand": "vite build",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "git": {
     "deploymentEnabled": {
       "dependabot/*": false,
       "dependabot/**": false
+    }
+  },
+  "functions": {
+    "api/not-found.js": {
+      "includeFiles": "dist/404.html"
     }
   },
   "rewrites": [
@@ -55,7 +62,7 @@
     },
     {
       "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "destination": "/api/not-found"
     }
   ],
   "headers": [
@@ -103,4 +110,3 @@
     }
   ]
 }
-

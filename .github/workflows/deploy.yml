@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   deploy:
-    name: Production Deploy & Post-Deploy Smoke Test
+    name: Production Deploy & Read-Only Smoke Verification
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     concurrency:
@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify production build
+      - name: Verify production build & prerender routes
         run: npm run build
 
       - name: Check Vercel CLI secrets
@@ -83,5 +83,5 @@ jobs:
         if: steps.vercel_secrets.outputs.configured != 'true'
         run: sleep 20
 
-      - name: Run post-deploy smoke test
+      - name: Run read-only post-deploy smoke test
         run: npm run verify:live

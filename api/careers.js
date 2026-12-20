@@ -18,7 +18,7 @@ import {
   MAX_RESUME_BYTES,
   isObjectStorageConfigured,
   uploadResumeToObjectStorage,
-  validateResumeFileMeta
+  validateAndScanResume
 } from './_lib/storage.js'
 
 const memoryUpload = multer({
@@ -92,7 +92,13 @@ export default async function handler(req, res) {
   }
 
   const clientIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown'
-  const rateLimit = await checkRateLimit(`careers:${clientIp}`, { maxRequests: 5, windowSeconds: 600 })
+  const rateLimit = await checkRateLimit(`careers:${clientIp}`, { maxRequests: 5, windowSeconds: 600, keyPrefix: 'rl:careers' })
+  if (rateLimit.serviceUnavailable) {
+    return res.status(503).json({
+      success: false,
+      message: 'Application submission service is temporarily unavailable. Please email contact@srivoratech.in.'
+    })
+  }
   if (!rateLimit.allowed) {
     res.setHeader('Retry-After', rateLimit.ttl || 600)
     return res.status(429).json({
@@ -143,16 +149,19 @@ export default async function handler(req, res) {
       return res.status(400).json({ success: false, message: 'Portfolio / GitHub / LinkedIn URL must start with http:// or https://.' })
     }
 
+    const applicationId = `APP-${crypto.randomBytes(6).toString('hex').toUpperCase()}`
+
     let fileBuffer = null
     if (req.file) {
       fileBuffer = req.file.buffer || (req.file.path && fs.existsSync(req.file.path) ? fs.readFileSync(req.file.path) : null)
-      const fileCheck = validateResumeFileMeta({
+      const fileCheck = await validateAndScanResume({
         originalName: req.file.originalname,
         mimeType: req.file.mimetype,
-        buffer: fileBuffer
+        buffer: fileBuffer,
+        applicationId
       })
       if (!fileCheck.valid) {
-        return res.status(400).json({ success: false, message: fileCheck.error })
+        return res.status(fileCheck.status || 400).json({ success: false, message: fileCheck.error })
       }
     }
 
@@ -166,8 +175,6 @@ export default async function handler(req, res) {
     const urlObj = new URL(req.url || '/api/careers', 'http://localhost')
     const queryType = urlObj.searchParams.get('type')
     const appType = (queryType || data.type || 'fresher').toLowerCase().includes('exp') ? 'Experienced' : 'Fresher'
-
-    const applicationId = `APP-${crypto.randomBytes(6).toString('hex').toUpperCase()}`
 
     let resumeMetadata = null
     if (fileBuffer) {

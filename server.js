@@ -12,6 +12,7 @@ import adminHandler from './api/admin.js'
 import { logger } from './api/_lib/logger.js'
 import { disconnectDatabase } from './api/_lib/mongodb.js'
 import { disconnectRateLimitRedis } from './api/_lib/ratelimit.js'
+import { validateProductionConfig } from './api/_lib/config.js'
 import { applySecurityHeaders } from './api/_lib/security.js'
 
 dotenv.config()
@@ -22,19 +23,29 @@ app.set('trust proxy', 1)
 
 const PORT = Number(process.env.PORT) || 3001
 const REPORT_ONLY_CSP = process.env.CSP_MODE === 'report-only'
-const IS_PROD = process.env.NODE_ENV === 'production'
+const IS_PROD = process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production'
 
-// 1. Production HTTPS redirect
+if (IS_PROD) {
+  const startupCheck = validateProductionConfig()
+  if (!startupCheck.valid) {
+    logger.error({
+      msg: 'Production startup configuration incomplete; protected endpoints and /api/health will fail closed (503).',
+      missingCount: startupCheck.missing.length
+    })
+  }
+}
+
+// 1. Production HTTPS redirect & canonical www host redirect
 const CANONICAL_HTTPS_HOST = 'www.srivoratech.in'
 const ALLOWED_REDIRECT_HOSTS = new Set(['www.srivoratech.in', 'srivoratech.in'])
 app.use((req, res, next) => {
   if (IS_PROD) {
-    const rawHost = String(req.headers.host || '').split(':')[0].trim().toLowerCase()
+    const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].split(':')[0].trim().toLowerCase()
     const isLocal = rawHost === 'localhost' || rawHost === '127.0.0.1'
     const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase()
-    if (!isLocal && proto === 'http') {
-      const targetHost = ALLOWED_REDIRECT_HOSTS.has(rawHost) ? rawHost : CANONICAL_HTTPS_HOST
-      return res.redirect(301, `https://${targetHost}${req.originalUrl}`)
+    if (!isLocal && (proto === 'http' || rawHost === 'srivoratech.in')) {
+      const targetHost = rawHost === 'srivoratech.in' ? CANONICAL_HTTPS_HOST : (ALLOWED_REDIRECT_HOSTS.has(rawHost) ? rawHost : CANONICAL_HTTPS_HOST)
+      return res.redirect(308, `https://${targetHost}${req.originalUrl}`)
     }
   }
   next()
@@ -96,13 +107,9 @@ const distDir = path.join(process.cwd(), 'dist')
 app.get('/sitemap.xml', (req, res) => {
   res.setHeader('Content-Type', 'application/xml; charset=utf-8')
   res.setHeader('Cache-Control', 'public, max-age=86400')
-  res.sendFile(path.join(publicDir, 'sitemap.xml'))
-})
-
-app.get('/sitemap_index.xml', (req, res) => {
-  res.setHeader('Content-Type', 'application/xml; charset=utf-8')
-  res.setHeader('Cache-Control', 'public, max-age=86400')
-  res.sendFile(path.join(publicDir, 'sitemap_index.xml'))
+  const distSitemap = path.join(distDir, 'sitemap.xml')
+  if (fs.existsSync(distSitemap)) return res.sendFile(distSitemap)
+  return res.sendFile(path.join(publicDir, 'sitemap.xml'))
 })
 
 app.get('/robots.txt', (req, res) => {
@@ -135,23 +142,47 @@ app.get('/googlec044c7d9ae43ea3b.html', (req, res) => {
 })
 
 if (fs.existsSync(distDir)) {
-  app.use(express.static(distDir))
+  app.use(express.static(distDir, { redirect: false }))
 }
-app.use(express.static(publicDir))
+app.use(express.static(publicDir, { redirect: false }))
 
-// SPA Fallback Route
+// Route Resolution with Real HTTP 404 for unknown URLs & invalid slugs
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ success: false, message: 'API endpoint not found.' })
   }
 
+  const normalized = req.path === '/' ? '/' : req.path.replace(/\/+$/, '')
   const distIndex = path.join(distDir, 'index.html')
-  const rootIndex = path.join(process.cwd(), 'index.html')
+  const cleanRel = normalized.replace(/^\/+/, '')
+  const distCleanHtml = normalized === '/' ? distIndex : path.join(distDir, `${cleanRel}.html`)
+  const distDirHtml = normalized === '/' ? distIndex : path.join(distDir, cleanRel, 'index.html')
+  const distRouteHtml = fs.existsSync(distCleanHtml) ? distCleanHtml : distDirHtml
+  const dist404 = path.join(distDir, '404.html')
 
+  if (fs.existsSync(distRouteHtml)) {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8')
+    if (normalized === '/seo-dashboard') {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+    }
+    return res.sendFile(distRouteHtml)
+  }
+
+  // Fallback for dev without dist/ built yet: check known root index.html only for root
+  const rootIndex = path.join(process.cwd(), 'index.html')
+  if (!fs.existsSync(distIndex) && normalized === '/' && fs.existsSync(rootIndex)) {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8')
+    return res.sendFile(rootIndex)
+  }
+
+  // Real HTTP 404 for unknown routes, invalid blog slugs, or invalid service slugs
+  res.status(404)
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
-  if (fs.existsSync(distIndex)) return res.sendFile(distIndex)
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate')
+  if (fs.existsSync(dist404)) return res.sendFile(dist404)
   if (fs.existsSync(rootIndex)) return res.sendFile(rootIndex)
-  next()
+  return next()
 })
 
 // Global Error Handler
