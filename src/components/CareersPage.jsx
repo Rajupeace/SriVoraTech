@@ -336,9 +336,35 @@ export default function CareersPage({ onBack, onNavigate }) {
     )
   }
 
+  const careersCollectionSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: 'Careers at SriVoraTech | Open Engineering Positions',
+        url: 'https://www.srivoratech.in/careers',
+        description: 'Open full-stack, AI engineering, and Cloud DevOps roles at SriVoraTech in Hyderabad.'
+      },
+      {
+        '@type': 'ItemList',
+        name: 'SriVoraTech Open Positions',
+        itemListElement: OPEN_POSITIONS.map((pos, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: pos.title,
+          url: `https://www.srivoratech.in/careers/${pos.slug}`
+        }))
+      }
+    ]
+  }
+
   return (
     <div className="careers-page">
-      <SEO pathname="/careers" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Careers', url: '/careers' }]} />
+      <SEO
+        pathname="/careers"
+        breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Careers', url: '/careers' }]}
+        schema={careersCollectionSchema}
+      />
       <main className="careers-main">
         <div className="careers-header">
           <h1 className="careers-title">Join Our Team</h1>

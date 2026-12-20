@@ -1,17 +1,30 @@
-import React from 'react'
 import { ArrowLeft } from 'lucide-react'
 import SEO from './SEO'
-import WorkShowcase from './WorkShowcase'
+import WorkShowcase, { works } from './WorkShowcase'
 import ProjectCards from './ProjectCards'
 
 export default function WorkPage({ onBack, onNavigate }) {
   const workSchema = {
     '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'Portfolio & Engineering Case Studies | SriVoraTech',
-    url: 'https://www.srivoratech.in/work',
-    description:
-      'Explore software platforms, architectural case studies, and interactive technical demos built by SriVoraTech.'
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: 'Portfolio & Engineering Case Studies | SriVoraTech',
+        url: 'https://www.srivoratech.in/work',
+        description:
+          'Explore software platforms, architectural case studies, and interactive technical demos built by SriVoraTech.'
+      },
+      {
+        '@type': 'ItemList',
+        name: 'SriVoraTech Selected Work & Demos',
+        itemListElement: works.slice(0, 7).map((w, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `${w.title} (${w.statusTag})`,
+          url: `https://www.srivoratech.in/work#${w.id}`
+        }))
+      }
+    ]
   }
 
   return (

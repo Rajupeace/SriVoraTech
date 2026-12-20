@@ -87,7 +87,7 @@ export const FEATURED_WORK = [
     category: 'Web Application · E-Commerce',
     summary:
       'Conversion-focused online storefront with catalog filtering, responsive checkout flows, and inventory administration preview.',
-    image: '/shopsphere-hero.png',
+    image: '/shopsphere-ecommerce-live.png',
     width: 1280,
     height: 720,
     stack: ['React', 'Express', 'REST APIs', 'WebP Media'],

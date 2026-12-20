@@ -75,6 +75,14 @@ export default function ReviewsPage({ onBack, onNavigate }) {
     }
   }
 
+  const reviewsSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Verified Client Reviews & Sprint Feedback | SriVoraTech',
+    url: 'https://www.srivoratech.in/reviews',
+    description: 'Read verified client reviews and submit authentic project feedback for SriVoraTech.'
+  }
+
   return (
     <div style={{ paddingTop: '96px', paddingBottom: '88px', background: '#ffffff', minHeight: '75vh' }}>
       <SEO
@@ -85,6 +93,7 @@ export default function ReviewsPage({ onBack, onNavigate }) {
           { name: 'Home', url: '/' },
           { name: 'Client Reviews', url: '/reviews' }
         ]}
+        schema={reviewsSchema}
       />
 
       <div className="container">

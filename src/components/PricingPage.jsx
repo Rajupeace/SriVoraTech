@@ -2,31 +2,23 @@ import React from 'react'
 import SEO from './SEO'
 import ProjectEstimator from './ProjectEstimator'
 import FAQ from './FAQ'
-import { CheckCircle2, Zap, ShieldCheck, ArrowLeft } from 'lucide-react'
+import { PRICING_POLICY } from '../data/siteCatalog'
+import { ArrowLeft } from 'lucide-react'
 
 export default function PricingPage({ onBack, onNavigate }) {
   const pricingSchema = {
     '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: 'Transparent Pricing & Project Cost Estimator | SriVoraTech',
+    '@type': 'OfferCatalog',
+    name: 'SriVoraTech Software & AI Engagement Models',
     url: 'https://www.srivoratech.in/pricing',
-    description: 'Estimate software, AI, web, mobile, and cloud project budgets with SriVoraTech.',
-    mainEntity: {
-      '@type': 'OfferCatalog',
-      name: 'SriVoraTech Software & AI Engagement Models',
-      itemListElement: [
-        {
-          '@type': 'Offer',
-          name: 'MVP Discovery & Fixed-Price Sprint (2–4 Weeks)',
-          description: 'End-to-end scope validation, UI/UX design, production codebase, and 100% IP transfer.'
-        },
-        {
-          '@type': 'Offer',
-          name: 'Enterprise Platform Build (6–10 Weeks)',
-          description: 'Multi-tenant SaaS, ERP/CRM, guardrailed AI RAG workflows, and automated CI/CD cloud setup.'
-        }
-      ]
-    }
+    description: PRICING_POLICY.summaryFull,
+    itemListElement: PRICING_POLICY.budgetTiers.map((t, idx) => ({
+      '@type': 'Offer',
+      position: idx + 1,
+      name: t.value,
+      description: t.label,
+      priceCurrency: 'INR'
+    }))
   }
 
   return (

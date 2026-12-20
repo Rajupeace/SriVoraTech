@@ -101,21 +101,121 @@ async function runVerification() {
     const robots = await makeRequest({ hostname: '127.0.0.1', port: PORT, path: '/robots.txt', method: 'GET' })
     record('GET /robots.txt', robots.statusCode === 200 && robots.body.includes('Disallow: /admin/reviews'), `status=${robots.statusCode}`)
 
-    // 3. No-JS Prerendered HTML Content, Unique H1, and Schema Accuracy Across Inner Routes
+    // 3. No-JS Prerendered HTML Content, Unique H1, and Strict Per-Route Schema Validation
+    const extractJsonLdTypes = (html) => {
+      const types = []
+      const matches = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+      for (const m of matches) {
+        const parsed = JSON.parse(m[1])
+        const collect = (node) => {
+          if (!node || typeof node !== 'object') return
+          if (Array.isArray(node)) return node.forEach(collect)
+          if (node['@type']) {
+            if (Array.isArray(node['@type'])) types.push(...node['@type'])
+            else types.push(node['@type'])
+          }
+          if (Array.isArray(node['@graph'])) collect(node['@graph'])
+          if (Array.isArray(node.blogPost)) collect(node.blogPost)
+        }
+        collect(parsed)
+      }
+      return types
+    }
+
     const routeChecks = [
-      { path: '/about', expectH1: 'About SriVoraTech', forbidSchema: '"FAQPage"' },
-      { path: '/founder', expectH1: 'Badisa Srikanth', expectSchema: '"ProfilePage"' },
-      { path: '/services', expectH1: 'Custom Software, Applied AI', forbidSchema: '"FAQPage"' },
-      { path: '/services/ai-development', expectH1: 'Applied AI Engineering', expectSchema: '"Service"', alsoCheck: 'What SriVoraTech Provides' },
-      { path: '/work', expectH1: 'Selected Work', forbidSchema: '"JobPosting"' },
-      { path: '/case-studies', expectH1: 'SriVoraTech Case Studies', forbidSchema: '"JobPosting"' },
-      { path: '/pricing', expectH1: 'Transparent Pricing', forbidSchema: '"FAQPage"' },
-      { path: '/contact', expectH1: 'Contact SriVoraTech', forbidSchema: '"FAQPage"' },
-      { path: '/reviews', expectH1: 'Verified Client Reviews', forbidSchema: '"FAQPage"' },
-      { path: '/careers', expectH1: 'Join Our Team', forbidSchema: '"JobPosting"' },
-      { path: '/careers/cloud-devops-engineer', expectH1: 'Cloud &amp; DevOps Engineer', expectSchema: '"JobPosting"' },
-      { path: '/blog', expectH1: 'SriVoraTech Technical Engineering Blog', forbidSchema: '"TechArticle"' },
-      { path: '/blog/nextjs-15-seo-guide', expectH1: 'Next.js 15', expectSchema: '"TechArticle"' }
+      {
+        path: '/',
+        expectH1: 'Custom software, AI &amp; cloud engineered to scale.',
+        requireTypes: ['Organization', 'WebSite', 'ProfessionalService', 'FAQPage', 'BreadcrumbList'],
+        forbidTypes: ['JobPosting', 'TechArticle']
+      },
+      {
+        path: '/about',
+        expectH1: 'About SriVoraTech',
+        requireTypes: ['AboutPage', 'Organization', 'Person'],
+        forbidTypes: ['FAQPage', 'JobPosting']
+      },
+      {
+        path: '/founder',
+        expectH1: 'Badisa Srikanth',
+        requireTypes: ['ProfilePage', 'Person', 'Organization'],
+        forbidTypes: ['JobPosting', 'TechArticle']
+      },
+      {
+        path: '/services',
+        expectH1: 'Custom Software, Applied AI',
+        requireTypes: ['CollectionPage', 'ItemList'],
+        forbidTypes: ['FAQPage', 'JobPosting']
+      },
+      {
+        path: '/services/ai-development',
+        expectH1: 'Applied AI Engineering',
+        requireTypes: ['Service', 'FAQPage', 'BreadcrumbList'],
+        forbidTypes: ['JobPosting', 'TechArticle'],
+        alsoCheck: 'What SriVoraTech Provides'
+      },
+      {
+        path: '/services/cloud-services',
+        expectH1: 'Cloud Architecture',
+        requireTypes: ['Service', 'FAQPage', 'BreadcrumbList'],
+        forbidTypes: ['JobPosting']
+      },
+      {
+        path: '/work',
+        expectH1: 'Selected Work',
+        requireTypes: ['CollectionPage', 'ItemList'],
+        forbidTypes: ['FAQPage', 'JobPosting']
+      },
+      {
+        path: '/case-studies',
+        expectH1: 'SriVoraTech Case Studies',
+        requireTypes: ['CollectionPage', 'ItemList'],
+        forbidTypes: ['FAQPage', 'JobPosting']
+      },
+      {
+        path: '/pricing',
+        expectH1: 'Transparent Pricing',
+        requireTypes: ['OfferCatalog', 'FAQPage'],
+        forbidTypes: ['JobPosting', 'AggregateRating'],
+        alsoCheck: 'Frequently Asked Questions'
+      },
+      {
+        path: '/contact',
+        expectH1: 'Contact SriVoraTech',
+        requireTypes: ['ContactPage', 'Organization'],
+        forbidTypes: ['FAQPage', 'JobPosting']
+      },
+      {
+        path: '/reviews',
+        expectH1: 'Verified Client Reviews',
+        requireTypes: ['CollectionPage'],
+        forbidTypes: ['AggregateRating', 'Review', 'FAQPage', 'JobPosting']
+      },
+      {
+        path: '/careers',
+        expectH1: 'Join Our Team',
+        requireTypes: ['CollectionPage', 'ItemList'],
+        forbidTypes: ['JobPosting', 'FAQPage']
+      },
+      {
+        path: '/careers/cloud-devops-engineer',
+        expectH1: 'Cloud &amp; DevOps Engineer',
+        requireTypes: ['JobPosting'],
+        forbidTypes: ['FAQPage', 'TechArticle'],
+        exactCount: { JobPosting: 1 }
+      },
+      {
+        path: '/blog',
+        expectH1: 'SriVoraTech Technical Engineering Blog',
+        requireTypes: ['Blog', 'BlogPosting'],
+        forbidTypes: ['FAQPage', 'JobPosting']
+      },
+      {
+        path: '/blog/nextjs-15-seo-guide',
+        expectH1: 'Next.js 15',
+        requireTypes: ['TechArticle', 'BreadcrumbList'],
+        forbidTypes: ['FAQPage', 'JobPosting']
+      }
     ]
 
     for (const rc of routeChecks) {
@@ -123,13 +223,20 @@ async function runVerification() {
       const okStatus = resp.statusCode === 200
       const hasRouteH1 = resp.body.includes(`<h1>`) && resp.body.includes(rc.expectH1)
       const leaksHomeH1 = rc.path !== '/' && resp.body.includes('<h1>Custom software, AI &amp; cloud engineered to scale.</h1>')
-      const hasRequiredSchema = rc.expectSchema ? resp.body.includes(rc.expectSchema) : true
-      const hasForbiddenSchema = rc.forbidSchema ? resp.body.includes(rc.forbidSchema) : false
+      const schemaTypes = extractJsonLdTypes(resp.body)
+      const missingTypes = (rc.requireTypes || []).filter((t) => !schemaTypes.includes(t))
+      const leakedTypes = (rc.forbidTypes || []).filter((t) => schemaTypes.includes(t))
+      let exactCountOk = true
+      if (rc.exactCount) {
+        for (const [k, expected] of Object.entries(rc.exactCount)) {
+          if (schemaTypes.filter((t) => t === k).length !== expected) exactCountOk = false
+        }
+      }
       const hasAlso = rc.alsoCheck ? resp.body.includes(rc.alsoCheck) : true
       record(
         `No-JS HTML & Schema ${rc.path}`,
-        okStatus && hasRouteH1 && !leaksHomeH1 && hasRequiredSchema && !hasForbiddenSchema && hasAlso,
-        `status=${resp.statusCode}`
+        okStatus && hasRouteH1 && !leaksHomeH1 && missingTypes.length === 0 && leakedTypes.length === 0 && exactCountOk && hasAlso,
+        `types=[${[...new Set(schemaTypes)].join(',')}] missing=[${missingTypes}] leaked=[${leakedTypes}]`
       )
     }
 

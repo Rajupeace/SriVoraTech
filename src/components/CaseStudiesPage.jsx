@@ -4,22 +4,34 @@ import WorkShowcase from './WorkShowcase'
 import { ArrowLeft } from 'lucide-react'
 
 export default function CaseStudiesPage({ onBack, onNavigate }) {
+  const caseStudyItems = [
+    { position: 1, name: 'SriERP Pro — Enterprise Academic & Operations ERP (Live Platform)', url: 'https://www.srivoratech.in/work#srierp' },
+    { position: 2, name: 'SmartAI Assistant — Workflow & RAG Studio (Interactive Demo)', url: 'https://www.srivoratech.in/work#smartai' },
+    { position: 3, name: 'ShopSphere Commerce — Storefront & Checkout (Interactive Demo)', url: 'https://www.srivoratech.in/work#shopsphere' },
+    { position: 4, name: 'HealthConnect — Clinical EMR & Teleconsultation (Prototype)', url: 'https://www.srivoratech.in/work#healthconnect' },
+    { position: 5, name: 'CloudOps — Multi-Region AWS & Kubernetes Architecture', url: 'https://www.srivoratech.in/work#cloudops-eks' }
+  ]
+
   const collectionSchema = {
     '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'SriVoraTech Case Studies & Success Stories',
-    url: 'https://www.srivoratech.in/case-studies',
-    description: 'Featured software platforms, enterprise systems, and interactive AI demos engineered by SriVoraTech.',
-    mainEntity: {
-      '@type': 'ItemList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'HealthConnect — Hospital OS & EMR' },
-        { '@type': 'ListItem', position: 2, name: 'SriERP — Higher-Education ERP Suite' },
-        { '@type': 'ListItem', position: 3, name: 'PayShield — AI Fraud Monitoring Engine' },
-        { '@type': 'ListItem', position: 4, name: 'ProjectFlow CRM — Multi-Tenant SaaS' },
-        { '@type': 'ListItem', position: 5, name: 'CloudOps — Terraform & Kubernetes CI/CD' }
-      ]
-    }
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: 'SriVoraTech Case Studies & Success Stories',
+        url: 'https://www.srivoratech.in/case-studies',
+        description: 'Featured software platforms, architectural case studies, and interactive AI demos engineered by SriVoraTech.'
+      },
+      {
+        '@type': 'ItemList',
+        name: 'SriVoraTech Engineering Case Studies',
+        itemListElement: caseStudyItems.map((item) => ({
+          '@type': 'ListItem',
+          position: item.position,
+          name: item.name,
+          url: item.url
+        }))
+      }
+    ]
   }
 
   return (
@@ -27,10 +39,12 @@ export default function CaseStudiesPage({ onBack, onNavigate }) {
       <SEO pathname="/case-studies" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Case Studies', url: '/case-studies' }]} schema={collectionSchema} />
 
       <button
-        onClick={onBack || (() => window.history.back())}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 16px', background: '#ffffff', border: '1px solid var(--color-gray-200, #e2e8f0)', borderRadius: '8px', color: 'var(--color-text-primary, #1e293b)', cursor: 'pointer', fontSize: '13.5px', fontWeight: '600', marginBottom: '24px', boxShadow: '0 2px 6px rgba(0,0,0,0.04)' }}
+        type="button"
+        onClick={onBack || (() => onNavigate?.('/'))}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', padding: '0 16px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '10px', color: '#0f172a', cursor: 'pointer', fontSize: '14px', fontWeight: '700', marginBottom: '24px' }}
       >
-        <ArrowLeft size={16} /> Back to Home
+        <ArrowLeft size={16} aria-hidden="true" />
+        <span>Back to Home</span>
       </button>
 
       <div style={{ textAlign: 'center', marginBottom: '40px' }}>
@@ -39,7 +53,7 @@ export default function CaseStudiesPage({ onBack, onNavigate }) {
           SriVoraTech Case Studies &amp; Success Stories
         </h1>
         <p style={{ color: 'var(--color-text-secondary, #475569)', fontSize: '1.1rem', maxWidth: '750px', margin: '0 auto' }}>
-          Explore featured products built by SriVoraTech: SmartAI assistant suite, SriERP college management system, HealthConnect EMR, and ShopSphere E-commerce platform.
+          Explore live enterprise builds, architectural blueprints, and interactive demos engineered by SriVoraTech including SriERP Pro, SmartAI Assistant, ShopSphere Commerce, HealthConnect EMR, and CloudOps Kubernetes.
         </p>
       </div>
 

@@ -10,20 +10,25 @@ export default function ServicesPage({ onBack, onNavigate }) {
 
   const servicesListSchema = {
     '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'Software Engineering, AI & Cloud Services | SriVoraTech',
-    url: 'https://www.srivoratech.in/services',
-    description:
-      'Explore SriVoraTech services: custom software, AI workflow automation, React/Next.js web apps, mobile apps, cloud DevOps, UI/UX design, and technical SEO.',
-    mainEntity: {
-      '@type': 'ItemList',
-      itemListElement: serviceList.map((svc, idx) => ({
-        '@type': 'ListItem',
-        position: idx + 1,
-        name: svc.h1,
-        url: `https://www.srivoratech.in/services/${svc.slug}`
-      }))
-    }
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: 'Software Engineering, AI & Cloud Services | SriVoraTech',
+        url: 'https://www.srivoratech.in/services',
+        description:
+          'Explore SriVoraTech services: custom software, AI workflow automation, React/Next.js web apps, mobile apps, cloud DevOps, UI/UX design, and technical SEO.'
+      },
+      {
+        '@type': 'ItemList',
+        name: 'SriVoraTech Engineering Services',
+        itemListElement: serviceList.map((svc, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: svc.h1,
+          url: `https://www.srivoratech.in/services/${svc.slug}`
+        }))
+      }
+    ]
   }
 
   return (

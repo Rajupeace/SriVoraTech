@@ -198,6 +198,10 @@ function renderInnerRouteHtml(routePath, cfg) {
     <ul>
       ${PRICING_POLICY.budgetTiers.map((t) => `<li>${escapeHtml(t.label)}</li>`).join('\n      ')}
     </ul>
+    <h2>Frequently Asked Questions</h2>
+    <dl>
+      ${HOMEPAGE_FAQS.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('\n      ')}
+    </dl>
     <p><a href="/contact">Request a Discovery Call</a> | <a href="/work">View Selected Work</a></p>
   </section>`)
   }
@@ -306,6 +310,73 @@ function getRouteSchemas(routePath) {
   if (routePath === '/founder') {
     return generateFounderPageSchemas()
   }
+
+  if (routePath === '/about') {
+    const orgId = `${DOMAIN}/#organization`
+    const people = COMPANY_CONFIG.leadership.map((leader) => ({
+      '@type': 'Person',
+      '@id': `${DOMAIN}/#${leader.id}`,
+      name: leader.name,
+      jobTitle: leader.title,
+      email: leader.email,
+      sameAs: [leader.linkedin],
+      worksFor: { '@id': orgId }
+    }))
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'AboutPage',
+            '@id': `${DOMAIN}/about#aboutpage`,
+            name: 'About SriVoraTech | Software Engineering & Applied AI Company',
+            url: `${DOMAIN}/about`,
+            description: PAGE_SEO_DATA['/about'].description,
+            mainEntity: { '@id': orgId }
+          },
+          {
+            '@type': 'Organization',
+            '@id': orgId,
+            name: COMPANY_CONFIG.name,
+            legalName: COMPANY_CONFIG.legalName,
+            url: `${DOMAIN}/`,
+            foundingDate: String(COMPANY_CONFIG.yearEstablished),
+            founder: { '@id': `${DOMAIN}/#badisa-srikanth` },
+            employee: COMPANY_CONFIG.leadership.map((l) => ({ '@id': `${DOMAIN}/#${l.id}` }))
+          },
+          ...people
+        ]
+      }
+    ]
+  }
+
+  if (routePath === '/services') {
+    const list = Object.values(SERVICE_DETAILS)
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            name: PAGE_SEO_DATA['/services'].title,
+            url: `${DOMAIN}/services`,
+            description: PAGE_SEO_DATA['/services'].description
+          },
+          {
+            '@type': 'ItemList',
+            name: 'SriVoraTech Engineering Services',
+            itemListElement: list.map((s, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: s.h1,
+              url: `${DOMAIN}/services/${s.slug}`
+            }))
+          }
+        ]
+      }
+    ]
+  }
+
   if (routePath.startsWith('/services/')) {
     const slug = routePath.replace('/services/', '')
     const s = SERVICE_DETAILS[slug]
@@ -345,6 +416,162 @@ function getRouteSchemas(routePath) {
       }
     ]
   }
+
+  if (routePath === '/work' || routePath === '/case-studies') {
+    const isCaseStudies = routePath === '/case-studies'
+    const pageUrl = `${DOMAIN}${routePath}`
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            name: PAGE_SEO_DATA[routePath].title,
+            url: pageUrl,
+            description: PAGE_SEO_DATA[routePath].description
+          },
+          {
+            '@type': 'ItemList',
+            name: isCaseStudies ? 'SriVoraTech Engineering Case Studies' : 'SriVoraTech Selected Work & Demos',
+            itemListElement: FEATURED_WORK.map((w, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: `${w.title} (${w.statusLabel})`,
+              url: `${DOMAIN}${w.href}`
+            }))
+          }
+        ]
+      }
+    ]
+  }
+
+  if (routePath === '/pricing') {
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'OfferCatalog',
+        name: 'SriVoraTech Software & AI Engagement Models',
+        url: `${DOMAIN}/pricing`,
+        description: PRICING_POLICY.summaryFull,
+        itemListElement: PRICING_POLICY.budgetTiers.map((t, idx) => ({
+          '@type': 'Offer',
+          position: idx + 1,
+          name: t.value,
+          description: t.label,
+          priceCurrency: 'INR'
+        }))
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: HOMEPAGE_FAQS.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer }
+        }))
+      }
+    ]
+  }
+
+  if (routePath === '/contact') {
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'ContactPage',
+            name: PAGE_SEO_DATA['/contact'].title,
+            url: `${DOMAIN}/contact`,
+            description: PAGE_SEO_DATA['/contact'].description
+          },
+          {
+            '@type': 'Organization',
+            '@id': `${DOMAIN}/#organization`,
+            name: COMPANY_CONFIG.name,
+            legalName: COMPANY_CONFIG.legalName,
+            url: `${DOMAIN}/`,
+            email: COMPANY_CONFIG.email.support,
+            telephone: COMPANY_CONFIG.phone.display,
+            address: {
+              '@type': 'PostalAddress',
+              streetAddress: COMPANY_CONFIG.location.streetAddress,
+              addressLocality: COMPANY_CONFIG.location.city,
+              addressRegion: COMPANY_CONFIG.location.state,
+              postalCode: COMPANY_CONFIG.location.postalCode,
+              addressCountry: COMPANY_CONFIG.location.countryCode
+            }
+          }
+        ]
+      }
+    ]
+  }
+
+  if (routePath === '/reviews') {
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: PAGE_SEO_DATA['/reviews'].title,
+        url: `${DOMAIN}/reviews`,
+        description: PAGE_SEO_DATA['/reviews'].description
+      }
+    ]
+  }
+
+  if (routePath === '/careers') {
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            name: PAGE_SEO_DATA['/careers'].title,
+            url: `${DOMAIN}/careers`,
+            description: PAGE_SEO_DATA['/careers'].description
+          },
+          {
+            '@type': 'ItemList',
+            name: 'Open Positions at SriVoraTech',
+            itemListElement: JOBS_CATALOG.map((job, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: job.title,
+              url: `${DOMAIN}/careers/${job.slug}`
+            }))
+          }
+        ]
+      }
+    ]
+  }
+
+  if (routePath === '/blog') {
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Blog',
+        name: PAGE_SEO_DATA['/blog'].title,
+        url: `${DOMAIN}/blog`,
+        description: PAGE_SEO_DATA['/blog'].description,
+        publisher: {
+          '@type': 'Organization',
+          name: COMPANY_CONFIG.name,
+          url: `${DOMAIN}/`
+        },
+        blogPost: BLOG_POSTS.map((post) => ({
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: post.excerpt,
+          datePublished: post.isoDate,
+          url: `${DOMAIN}/blog/${post.slug}`,
+          author: {
+            '@type': 'Person',
+            name: post.author
+          }
+        }))
+      }
+    ]
+  }
+
   return []
 }
 

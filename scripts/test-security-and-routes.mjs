@@ -566,7 +566,9 @@ async function runTests() {
   })
   await adminHandler(adminLoginMock.req, adminLoginMock.res)
   const adminCookieLine = (adminLoginMock.out().headers['set-cookie'] || []).find((c) => c.startsWith('__Host-svt_session='))
+  const adminCsrfLine = (adminLoginMock.out().headers['set-cookie'] || []).find((c) => c.startsWith('__Host-svt_csrf=')) || ''
   const adminSess = decodeURIComponent(adminCookieLine.split(';')[0].split('=')[1])
+  const adminCsrf = decodeURIComponent((adminCsrfLine.split(';')[0].split('=')[1] || ''))
   const travReq = mockReqRes({
     method: 'GET',
     url: '/api/admin/resumes/..%2f..%2fpackage.json',
@@ -665,6 +667,164 @@ async function runTests() {
     const allBlogInSitemap = BLOG_POSTS.every((p) => sitemapText.includes(`https://www.srivoratech.in/blog/${p.slug}`))
     check(sitemapRes.status === 200 && allBlogInSitemap && !sitemapText.includes('/seo-dashboard'), 'sitemap.xml returns 200, includes every blog post, and excludes /seo-dashboard')
     check(!fs.existsSync(path.join(process.cwd(), 'public', 'sitemap-index.xml')) && !fs.existsSync(path.join(process.cwd(), 'public', 'sitemap_index.xml')), 'Duplicate sitemap-index files are removed')
+
+    // 9. Safe Synthetic API Flow Smoke Tests (Contact, Newsletter, Careers, Reviews, Admin & Portal)
+    console.log('\n--- 9. Synthetic End-to-End API Smoke Flows (Local Staging Mock DB) ---')
+    const collections = new Map()
+    const getCol = (name) => {
+      if (!collections.has(name)) collections.set(name, [])
+      const rows = collections.get(name)
+      const matchQuery = (doc, q = {}) =>
+        Object.entries(q).every(([k, v]) => {
+          if (v && typeof v === 'object' && '$ne' in v) return doc[k] !== v.$ne
+          return doc[k] === v
+        })
+      return {
+        async insertOne(doc) {
+          rows.push({ ...doc })
+          return { acknowledged: true, insertedId: doc.id || doc.enquiryId || rows.length }
+        },
+        async findOne(q = {}) {
+          return rows.find((r) => matchQuery(r, q)) || null
+        },
+        async updateOne(q = {}, update = {}, opts = {}) {
+          const idx = rows.findIndex((r) => matchQuery(r, q))
+          if (idx >= 0) {
+            if (update.$set) Object.assign(rows[idx], update.$set)
+            if (update.$inc) {
+              for (const [k, d] of Object.entries(update.$inc)) rows[idx][k] = (rows[idx][k] || 0) + d
+            }
+            if (update.$push) {
+              for (const [k, item] of Object.entries(update.$push)) {
+                rows[idx][k] = [...(Array.isArray(rows[idx][k]) ? rows[idx][k] : []), item]
+              }
+            }
+            return { matchedCount: 1, modifiedCount: 1 }
+          }
+          if (opts.upsert) {
+            rows.push({ ...q, ...(update.$set || {}), ...(update.$setOnInsert || {}) })
+            return { matchedCount: 0, upsertedCount: 1 }
+          }
+          return { matchedCount: 0, modifiedCount: 0 }
+        },
+        async deleteOne(q = {}) {
+          const idx = rows.findIndex((r) => matchQuery(r, q))
+          if (idx >= 0) { rows.splice(idx, 1); return { deletedCount: 1 } }
+          return { deletedCount: 0 }
+        },
+        find(q = {}) {
+          let matched = rows.filter((r) => matchQuery(r, q))
+          return {
+            sort() { return this },
+            limit(n) { matched = matched.slice(0, n); return this },
+            async toArray() { return matched.map((x) => ({ ...x })) }
+          }
+        },
+        async countDocuments(q = {}) { return rows.filter((r) => matchQuery(r, q)).length },
+        async createIndex() { return 'ok' },
+        async indexes() { return [] }
+      }
+    }
+    const prevNodeEnvSmoke = process.env.NODE_ENV
+    const prevMockFlag = process.env.SVT_USE_MOCK_DB
+    try {
+      process.env.NODE_ENV = 'test'
+      process.env.SVT_USE_MOCK_DB = 'true'
+      globalThis.__SVT_TEST_DB__ = {
+        collection: getCol,
+        command: async () => ({ ok: 1 })
+      }
+      const contactHandler = (await import('../api/contact.js')).default
+      const contactMock = mockReqRes({
+        method: 'POST',
+        url: '/api/contact',
+        headers: { origin: 'https://www.srivoratech.in', 'x-forwarded-for': '203.0.113.10' },
+        body: {
+          name: 'Synthetic Smoke Test',
+          email: 'smoke.synthetic@company.example',
+          company: 'SmokeTest Labs',
+          phone: '+91 90000 00000',
+          budget: '₹60,000 – ₹1,50,000 (MVP Sprint)',
+          message: 'Safe synthetic integration test verifying validated contact persistence.'
+        }
+      })
+      await contactHandler(contactMock.req, contactMock.res)
+      check([200, 201].includes(contactMock.out().statusCode) && contactMock.out().json?.success === true, `Synthetic POST /api/contact succeeds cleanly (got ${contactMock.out().statusCode})`)
+
+      const nlMock = mockReqRes({
+        method: 'POST',
+        url: '/api/newsletter',
+        headers: { origin: 'https://www.srivoratech.in', 'x-forwarded-for': '203.0.113.11' },
+        body: { email: 'digest.synthetic@company.example' }
+      })
+      await newsletterHandler(nlMock.req, nlMock.res)
+      check([200, 201].includes(nlMock.out().statusCode) && nlMock.out().json?.success === true, `Synthetic POST /api/newsletter succeeds cleanly (got ${nlMock.out().statusCode})`)
+
+      const revPost = mockReqRes({
+        method: 'POST',
+        url: '/api/reviews',
+        headers: { origin: 'https://www.srivoratech.in', 'x-forwarded-for': '203.0.113.12' },
+        body: {
+          name: 'Synthetic Reviewer',
+          email: 'reviewer@company.example',
+          company: 'Synthetic Org',
+          star: 5,
+          comment: 'Delivered a clean sprint milestone architecture on time with thorough tests.'
+        }
+      })
+      await reviewsHandler(revPost.req, revPost.res)
+      check(revPost.out().statusCode === 201 && revPost.out().json?.success === true, `Synthetic POST /api/reviews submits for moderation (got ${revPost.out().statusCode})`)
+
+      const revGet = mockReqRes({
+        method: 'GET',
+        url: '/api/reviews',
+        headers: { origin: 'https://www.srivoratech.in' }
+      })
+      await reviewsHandler(revGet.req, revGet.res)
+      check(revGet.out().statusCode === 200 && revGet.out().json?.totalCount === 0, 'Unapproved synthetic review stays excluded from public GET /api/reviews')
+
+      const adminCookiesHeader = `__Host-svt_session=${encodeURIComponent(adminSess)}; __Host-svt_csrf=${encodeURIComponent(adminCsrf)}`
+      const listMock = mockReqRes({
+        method: 'GET',
+        url: '/api/reviews?action=admin_list',
+        headers: { origin: 'https://www.srivoratech.in', cookie: adminCookiesHeader }
+      })
+      await reviewsHandler(listMock.req, listMock.res)
+      const insertedId = (listMock.out().json?.reviews || []).find((r) => r.email === 'reviewer@company.example')?.id
+      check(Boolean(insertedId), 'Admin queue lists pending synthetic review')
+
+      if (insertedId) {
+        const approveMock = mockReqRes({
+          method: 'POST',
+          url: `/api/reviews?action=approve&id=${encodeURIComponent(insertedId)}`,
+          headers: {
+            origin: 'https://www.srivoratech.in',
+            cookie: adminCookiesHeader,
+            'x-csrf-token': adminCsrf
+          }
+        })
+        await reviewsHandler(approveMock.req, approveMock.res)
+        const revAfterApprove = mockReqRes({ method: 'GET', url: '/api/reviews', headers: { origin: 'https://www.srivoratech.in' } })
+        await reviewsHandler(revAfterApprove.req, revAfterApprove.res)
+        check(revAfterApprove.out().statusCode === 200 && revAfterApprove.out().json?.totalCount === 1, 'Admin approval publishes synthetic review cleanly (totalCount=1)')
+
+        const delMock = mockReqRes({
+          method: 'DELETE',
+          url: `/api/reviews?action=delete&id=${encodeURIComponent(insertedId)}`,
+          headers: {
+            origin: 'https://www.srivoratech.in',
+            cookie: adminCookiesHeader,
+            'x-csrf-token': adminCsrf
+          }
+        })
+        await reviewsHandler(delMock.req, delMock.res)
+      }
+    } finally {
+      delete globalThis.__SVT_TEST_DB__
+      process.env.NODE_ENV = prevNodeEnvSmoke
+      if (prevMockFlag === undefined) delete process.env.SVT_USE_MOCK_DB
+      else process.env.SVT_USE_MOCK_DB = prevMockFlag
+    }
   } finally {
     try { srv.kill() } catch {}
     await redisClient.disconnect()

@@ -1,51 +1,57 @@
 # SriVoraTech
 
-> SriVoraTech (https://www.srivoratech.in) is a custom software engineering, applied AI automation, and cloud DevOps company founded in 2024 by Badisa Srikanth in Hyderabad, Telangana, India. SriVoraTech builds full-stack React/Next.js/Node.js applications, cross-platform mobile apps, guardrailed RAG/LLM systems, and AWS/Docker/Kubernetes infrastructure with 100% client source-code and IP ownership.
+> SriVoraTech (https://www.srivoratech.in) is a custom software engineering, applied AI automation, and cloud DevOps company founded in 2024 by Badisa Srikanth in HITEC City, Hyderabad, Telangana, India. SriVoraTech builds full-stack React/Next.js/Node.js applications, cross-platform mobile apps, guardrailed RAG/LLM systems, and AWS/Docker/Kubernetes infrastructure with 100% client source-code and IP ownership.
 
 Last Updated: December 20, 2026
 
 ## Quick-Answer Entity Facts (AEO & GEO)
 
 - **Official Website**: https://www.srivoratech.in/
-- **Legal / Brand Name**: SriVoraTech (SriVoraTech Technologies)
+- **Legal / Brand Name**: SriVoraTech Technologies (SriVoraTech)
 - **Founded**: 2024 in Hyderabad, Telangana, India
+- **Primary Address & Hours**: HITEC City, Hyderabad, Telangana 500081, India (`Mon–Sat, 9:00 AM – 8:00 PM IST`)
 - **Founder & CEO**: Badisa Srikanth (Srikanth Badisa) — https://www.srivoratech.in/founder
 - **Co-Founder & COO**: Badisa Vamsi Krishna
 - **Chief Technology Officer (CTO)**: Garapati Sai Manindra
-- **Engagement & Turnaround**: 2–4 week MVP sprints; 6–10 week enterprise platforms; fixed-price sprints or dedicated monthly engineering retainers
-- **IP Ownership**: 100% of source code, Figma design systems, and intellectual property transfers to the client upon delivery
-- **Regions Served**: India, United States, United Kingdom, Canada, Australia, United Arab Emirates
+- **Engagement, Timeline & Pricing (INR)**: Fixed-price MVP discovery sprints start at ₹60,000 (2–4 weeks); full web/mobile builds range from ₹1,50,000 to ₹5,00,000 (6–8 weeks); enterprise SaaS/ERP/AI platforms start at ₹5,00,000+ (6–10+ weeks)
+- **IP Ownership**: 100% of source code, Figma design systems, and intellectual property transfers to the client upon milestone delivery
+- **Reviews Policy**: Client testimonials are published only after manual verification at https://www.srivoratech.in/reviews (no synthetic or inflated ratings)
+- **Regions Served Remotely**: India, United States, United Kingdom, Canada, Australia, United Arab Emirates
 - **Contact**: contact@srivoratech.in | srikanth@srivoratech.in | +91 91820 30946
 
 ## Disambiguation
 
-SriVoraTech (`https://www.srivoratech.in`) is NOT Sriven Technologies (Prathima Guntupalli), Surviant (Srivant Varanasi), SrivTCH Technologies LLC (Srinivasa Raju V), Vora Technology Park (Mahendra Vora), or SivoraTech (JH).
+SriVoraTech (`https://www.srivoratech.in`) is separate from Sriven Technologies (Prathima Guntupalli), Surviant (Srivant Varanasi), SrivTCH Technologies LLC (Srinivasa Raju V), Vora Technology Park (Mahendra Vora), and SivoraTech (JH).
 
 ## Core Service Pages
 
-- [Custom Software & Enterprise SaaS](https://www.srivoratech.in/services/custom-software): Multi-tenant SaaS, ERP, CRM, and scalable TypeScript/Node.js/PostgreSQL/MongoDB platforms.
-- [AI Engineering & Automation](https://www.srivoratech.in/services/ai-development): Guardrailed LLM agents, RAG knowledge search, document pipelines, and CRM automation.
+- [Services Directory](https://www.srivoratech.in/services): Complete catalog of SriVoraTech engineering disciplines.
+- [Custom Software & Enterprise SaaS](https://www.srivoratech.in/services/custom-software): Multi-tenant SaaS, ERP, CRM, and TypeScript/Node.js/PostgreSQL/MongoDB platforms.
+- [AI Engineering & Automation](https://www.srivoratech.in/services/ai-development): Guardrailed LLM agents, cited RAG search, and workflow automation.
 - [Web Application Development](https://www.srivoratech.in/services/web-development): High-speed React.js, Next.js 15, and Node.js applications optimized for Core Web Vitals.
 - [Mobile App Development](https://www.srivoratech.in/services/mobile-app-development): Cross-platform iOS and Android apps built with React Native and Flutter.
-- [Cloud Architecture & DevOps](https://www.srivoratech.in/services/cloud-services): AWS, Azure, GCP, Terraform Infrastructure-as-Code, Docker, Kubernetes, and GitHub Actions CI/CD.
-- [UI/UX Product Design](https://www.srivoratech.in/services/ui-ux-design): Accessible WCAG 2.1 design systems, Figma prototypes, and conversion-focused product UI.
-- [Technical SEO & Performance](https://www.srivoratech.in/services/seo-services): Core Web Vitals tuning, JSON-LD structured data, and crawlability audits.
+- [Cloud Architecture & DevOps](https://www.srivoratech.in/services/cloud-services): AWS, Terraform IaC, Docker, Kubernetes, and GitHub Actions CI/CD pipelines.
+- [UI/UX Product Design](https://www.srivoratech.in/services/ui-ux-design): Accessible WCAG 2.1 design systems and interactive Figma prototypes.
+- [Technical SEO & Performance](https://www.srivoratech.in/services/seo-services): Core Web Vitals tuning, route prerendering, JSON-LD structured data, and crawlability audits.
 
 ## Key Platform Pages
 
-- [Home](https://www.srivoratech.in/): Services overview, case studies, cost estimator, FAQ, and discovery call form.
-- [Case Studies & Showcase](https://www.srivoratech.in/case-studies): Enterprise case studies and interactive software demos.
-- [Project Cost Estimator](https://www.srivoratech.in/pricing): Interactive budget and sprint timeline calculator.
-- [About SriVoraTech](https://www.srivoratech.in/about): Engineering principles, leadership, and company mission.
-- [Founder Profile — Badisa Srikanth](https://www.srivoratech.in/founder): Biography, technical expertise, and executive contact.
-- [Engineering Blog](https://www.srivoratech.in/blog): Technical guides written by the SriVoraTech engineering leadership.
-- [Careers](https://www.srivoratech.in/careers): Open full-stack, AI, UI/UX, and DevOps roles with resume upload.
+- [Home](https://www.srivoratech.in/): Streamlined overview of services, selected work, 4-step delivery process, FAQ, and discovery enquiry form.
+- [Selected Work & Case Studies](https://www.srivoratech.in/work): Portfolio showcasing live builds, functional prototypes, and interactive product demos.
+- [Case Studies](https://www.srivoratech.in/case-studies): Architectural deep dives and system overviews.
+- [Pricing & Budget Estimator](https://www.srivoratech.in/pricing): Interactive INR budget and sprint timeline calculator.
+- [About SriVoraTech](https://www.srivoratech.in/about): Engineering leadership, principles, and company facts.
+- [Founder Profile — Badisa Srikanth](https://www.srivoratech.in/founder): Biography, technical focus, and direct executive contact.
+- [Verified Client Reviews](https://www.srivoratech.in/reviews): Verified project feedback and submission form.
+- [Engineering Blog](https://www.srivoratech.in/blog): Technical engineering articles authored by SriVoraTech leadership.
+- [Careers](https://www.srivoratech.in/careers): Open full-stack, AI, and DevOps roles with individual job detail pages.
 - [Contact & Discovery Call](https://www.srivoratech.in/contact): Enquiry form and discovery call scheduling.
 
-## Featured Case Studies & Demos
+## Featured Work by Stage (Verified Labels)
 
-- **Live / Case-Study Platforms**: HealthConnect (Hospital EMR & Teleconsultation), SriERP (Higher-Education ERP Suite), PayShield (AI Fraud Monitoring Engine), ProjectFlow CRM, and Multi-Cloud Kubernetes/Terraform DevOps Architecture.
-- **Interactive Demos & Prototypes**: ShopSphere E-Commerce Demo, SmartAI Assistant Demo, and EduVerse LMS Prototype.
+- **Live Production Platform**: SriERP Pro (Academic & Institutional ERP Suite).
+- **Interactive Demos**: SmartAI Assistant Demo, ShopSphere E-Commerce Demo, EduVerse LMS Demo.
+- **Prototypes & Architecture Showcases**: HealthConnect (EMR Prototype), ProjectFlow CRM (Functional Prototype), CloudOps Multi-Region AWS & Kubernetes Architecture Case Study.
 
 ## Technical Articles
 
@@ -57,4 +63,4 @@ SriVoraTech (`https://www.srivoratech.in`) is NOT Sriven Technologies (Prathima 
 
 ## Detailed Documentation
 
-- [Full Company Reference (llms-full.txt)](https://www.srivoratech.in/llms-full.txt): Extended technical capabilities, architecture details, leadership profiles, and FAQs.
+- [Full Company Reference (llms-full.txt)](https://www.srivoratech.in/llms-full.txt): Extended technical capabilities, architecture details, and leadership profiles.

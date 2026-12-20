@@ -1,47 +1,79 @@
 import React from 'react'
+import { ShieldCheck, ArrowLeft } from 'lucide-react'
 import SEO from './SEO'
 import Leadership from './Leadership'
 import WhyChoose from './WhyChoose'
 import Achievements from './Achievements'
-import LocalBusinessSchema from './StructuredData'
-import { generateLocalBusinessSchema } from '../lib/seo'
-import { ShieldCheck, Award, MapPin, Globe2, Users, CheckCircle2, ArrowLeft } from 'lucide-react'
+import { COMPANY_CONFIG } from '../config/company'
 
 export default function AboutPage({ onBack, onNavigate }) {
-  const localSchema = generateLocalBusinessSchema()
+  const aboutSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'AboutPage',
+        '@id': 'https://www.srivoratech.in/about#aboutpage',
+        name: 'About SriVoraTech | Software Engineering & Applied AI Company',
+        url: 'https://www.srivoratech.in/about',
+        description:
+          'Founded in 2024 in Hyderabad by CEO Badisa Srikanth, SriVoraTech engineers custom software, applied AI workflows, and cloud platforms.',
+        mainEntity: { '@id': 'https://www.srivoratech.in/#organization' }
+      },
+      {
+        '@type': 'Organization',
+        '@id': 'https://www.srivoratech.in/#organization',
+        name: COMPANY_CONFIG.name,
+        legalName: COMPANY_CONFIG.legalName,
+        url: 'https://www.srivoratech.in/',
+        foundingDate: String(COMPANY_CONFIG.yearEstablished),
+        founder: { '@id': 'https://www.srivoratech.in/#badisa-srikanth' },
+        employee: COMPANY_CONFIG.leadership.map((leader) => ({
+          '@id': `https://www.srivoratech.in/#${leader.id}`
+        }))
+      },
+      ...COMPANY_CONFIG.leadership.map((leader) => ({
+        '@type': 'Person',
+        '@id': `https://www.srivoratech.in/#${leader.id}`,
+        name: leader.name,
+        jobTitle: leader.title,
+        email: leader.email,
+        sameAs: [leader.linkedin],
+        worksFor: { '@id': 'https://www.srivoratech.in/#organization' }
+      }))
+    ]
+  }
 
   return (
     <div className="about-page-container" style={{ padding: '110px 24px 100px', maxWidth: '1200px', margin: '0 auto', color: 'var(--color-text-primary, #1e293b)' }}>
-      <SEO pathname="/about" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'About Us', url: '/about' }]} schema={localSchema} />
+      <SEO pathname="/about" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'About Us', url: '/about' }]} schema={aboutSchema} />
 
       <button
-        onClick={onBack || (() => window.history.back())}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 16px', background: '#ffffff', border: '1px solid var(--color-gray-200, #e2e8f0)', borderRadius: '8px', color: 'var(--color-text-primary, #1e293b)', cursor: 'pointer', fontSize: '13.5px', fontWeight: '600', marginBottom: '24px', boxShadow: '0 2px 6px rgba(0,0,0,0.04)' }}
+        type="button"
+        onClick={onBack || (() => onNavigate?.('/'))}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', padding: '0 16px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '10px', color: '#0f172a', cursor: 'pointer', fontSize: '14px', fontWeight: '700', marginBottom: '24px' }}
       >
-        <ArrowLeft size={16} /> Back to Home
+        <ArrowLeft size={16} aria-hidden="true" />
+        <span>Back to Home</span>
       </button>
 
       <div style={{ textAlign: 'center', marginBottom: '60px' }}>
         <div className="seo-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 14px', background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.3)', color: '#059669', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700', marginBottom: '14px' }}>
-          <ShieldCheck size={14} /> Founder &amp; CEO Badisa Srikanth
+          <ShieldCheck size={14} aria-hidden="true" /> Founder &amp; CEO Badisa Srikanth
         </div>
         <h1 style={{ fontSize: '3rem', fontWeight: '800', margin: '8px 0 18px', color: 'var(--color-text-heading, #0f172a)', letterSpacing: '-0.02em' }}>
           About SriVoraTech
         </h1>
         <p style={{ color: 'var(--color-text-secondary, #475569)', fontSize: '1.15rem', maxWidth: '800px', margin: '0 auto', lineHeight: '1.7' }}>
-          SriVoraTech (srivoratech.in) was founded in 2024 in Hyderabad, India by CEO <strong>Badisa Srikanth (Srikanth Badisa)</strong>. We are a next-generation IT services and AI solutions engineering company serving global startups, SMBs, and enterprises across India, USA, UK, Canada, Australia, and UAE.
+          SriVoraTech (www.srivoratech.in) was founded in 2024 in Hyderabad, India by CEO <strong>Badisa Srikanth (Srikanth Badisa)</strong>. We engineer custom software applications, applied AI workflows, and resilient cloud systems for organizations across India and globally.
         </p>
       </div>
 
-      {/* Leadership & EEAT Component */}
       <Leadership />
 
-      {/* Core Values & Why Choose */}
       <div style={{ marginTop: '60px' }}>
         <WhyChoose />
       </div>
 
-      {/* Achievements & Metrics */}
       <div style={{ marginTop: '60px' }}>
         <Achievements />
       </div>

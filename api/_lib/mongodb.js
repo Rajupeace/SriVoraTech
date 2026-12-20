@@ -44,6 +44,16 @@ export async function ensureIndexes(db) {
  * @returns {Promise<{ client: MongoClient | null, db: import('mongodb').Db | null, error?: string }>}
  */
 export async function connectToDatabase(customUri = null, customDb = null) {
+  if (
+    !customUri &&
+    process.env.NODE_ENV === 'test' &&
+    process.env.SVT_USE_MOCK_DB === 'true' &&
+    !process.env.VERCEL &&
+    globalThis.__SVT_TEST_DB__
+  ) {
+    return { client: globalThis.__SVT_TEST_CLIENT__ || { db: () => globalThis.__SVT_TEST_DB__ }, db: globalThis.__SVT_TEST_DB__ }
+  }
+
   if (cachedClient && cachedDb && !customUri) {
     return { client: cachedClient, db: cachedDb }
   }

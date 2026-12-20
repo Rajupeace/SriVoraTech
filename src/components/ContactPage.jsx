@@ -7,11 +7,32 @@ import { COMPANY_CONFIG } from '../config/company'
 export default function ContactPage({ onBack, onNavigate }) {
   const contactSchema = {
     '@context': 'https://schema.org',
-    '@type': 'ContactPage',
-    name: 'Contact SriVoraTech | Request a Discovery Call',
-    url: 'https://www.srivoratech.in/contact',
-    description:
-      'Submit your project requirements to request a discovery call with SriVoraTech in HITEC City, Hyderabad.'
+    '@graph': [
+      {
+        '@type': 'ContactPage',
+        name: 'Contact SriVoraTech | Request a Discovery Call',
+        url: 'https://www.srivoratech.in/contact',
+        description:
+          'Submit your project requirements to request a discovery call with SriVoraTech in HITEC City, Hyderabad.'
+      },
+      {
+        '@type': 'Organization',
+        '@id': 'https://www.srivoratech.in/#organization',
+        name: COMPANY_CONFIG.name,
+        legalName: COMPANY_CONFIG.legalName,
+        url: 'https://www.srivoratech.in/',
+        email: COMPANY_CONFIG.email.support,
+        telephone: COMPANY_CONFIG.phone.display,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: COMPANY_CONFIG.location.streetAddress,
+          addressLocality: COMPANY_CONFIG.location.city,
+          addressRegion: COMPANY_CONFIG.location.state,
+          postalCode: COMPANY_CONFIG.location.postalCode,
+          addressCountry: COMPANY_CONFIG.location.countryCode
+        }
+      }
+    ]
   }
 
   return (
