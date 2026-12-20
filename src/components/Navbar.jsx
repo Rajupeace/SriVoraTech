@@ -9,14 +9,14 @@ const PRIMARY_NAV_ITEMS = [
   { label: 'Work', href: '/work', isRoute: true, matchPrefixes: ['/work', '/case-studies'] },
   { label: 'Process', href: '/#process', isRoute: false, sectionId: 'process' },
   { label: 'About', href: '/about', isRoute: true, matchPrefixes: ['/about', '/founder'] },
-  { label: 'Blog', href: '/blog', isRoute: true, matchPrefixes: ['/blog'] }
+  { label: 'Blog', href: '/blog', isRoute: true, matchPrefixes: ['/blog'] },
+  { label: 'Careers', href: '/careers', isRoute: true, matchPrefixes: ['/careers'] }
 ]
 
 const SECONDARY_MOBILE_ITEMS = [
   { label: 'Pricing & Estimator', href: '/pricing', isRoute: true },
   { label: 'Client Reviews', href: '/reviews', isRoute: true },
-  { label: 'Client Portal', href: '/client-portal', isRoute: true },
-  { label: 'Careers', href: '/careers', isRoute: true }
+  { label: 'Client Portal', href: '/client-portal', isRoute: true }
 ]
 
 export default function Navbar({ onNavigate, activePath = '/' }) {

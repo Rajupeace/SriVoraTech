@@ -77,6 +77,41 @@ export default function AboutPage({ onBack, onNavigate }) {
       <div style={{ marginTop: '60px' }}>
         <Achievements />
       </div>
+
+      <section
+        aria-labelledby="about-careers-heading"
+        style={{
+          marginTop: '64px',
+          background: 'linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%)',
+          border: '1px solid #bfdbfe',
+          borderRadius: '20px',
+          padding: '36px 28px',
+          textAlign: 'center'
+        }}
+      >
+        <h2
+          id="about-careers-heading"
+          style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a', margin: '0 0 10px' }}
+        >
+          Join the Engineering Team
+        </h2>
+        <p style={{ color: '#334155', fontSize: '1rem', maxWidth: '640px', margin: '0 auto 22px', lineHeight: '1.65' }}>
+          Explore open positions in Full-Stack Engineering, Applied AI, and Cloud &amp; DevOps, or apply as a fresher or experienced engineer in Hyderabad.
+        </p>
+        <a
+          href="/careers"
+          onClick={(e) => {
+            if (onNavigate) {
+              e.preventDefault()
+              onNavigate('/careers')
+            }
+          }}
+          className="btn-primary"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '46px', padding: '0 22px', textDecoration: 'none' }}
+        >
+          <span>View Open Careers</span>
+        </a>
+      </section>
     </div>
   )
 }
