@@ -57,7 +57,7 @@ export default function AboutPage({ onBack, onNavigate }) {
       </button>
 
       <div style={{ textAlign: 'center', marginBottom: '60px' }}>
-        <div className="seo-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 14px', background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.3)', color: '#059669', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700', marginBottom: '14px' }}>
+        <div className="seo-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 14px', background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.3)', color: '#065f46', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700', marginBottom: '14px' }}>
           <ShieldCheck size={14} aria-hidden="true" /> Founder &amp; CEO Badisa Srikanth
         </div>
         <h1 style={{ fontSize: '3rem', fontWeight: '800', margin: '8px 0 18px', color: 'var(--color-text-heading, #0f172a)', letterSpacing: '-0.02em' }}>

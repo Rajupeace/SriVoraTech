@@ -146,11 +146,6 @@ export default function Leadership() {
                   key={leader.id}
                   className={`leader-card glass-card animate-on-scroll ${isVisible ? 'visible' : ''} ${isExpanded ? 'is-expanded' : ''}`}
                   style={{ '--leader-accent': leader.color, '--delay': `${0.06 + idx * 0.08}s` }}
-                  onClick={() => toggleLeaderExpand(leader.id)}
-                  onKeyDown={(e) => e.key === 'Enter' && toggleLeaderExpand(leader.id)}
-                  tabIndex={0}
-                  role="button"
-                  aria-expanded={isExpanded}
                   itemScope
                   itemType="https://schema.org/Person"
                 >

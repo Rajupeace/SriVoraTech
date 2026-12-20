@@ -513,7 +513,7 @@ export default function TechStack() {
                       <Logo size={26} />
                     </div>
                     <div className="tech-meta">
-                      <span className="tech-tier-chip" style={{ color: tech.color, background: `${tech.color}12`, borderColor: `${tech.color}30` }}>
+                      <span className="tech-tier-chip" style={{ color: '#0f172a', background: '#f8fafc', borderColor: `${tech.color}66` }}>
                         {tech.tier}
                       </span>
                     </div>

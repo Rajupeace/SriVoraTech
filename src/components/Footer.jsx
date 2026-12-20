@@ -118,9 +118,7 @@ export default function Footer({ onNavigate, onOpenIntro }) {
 
   return (
     <footer ref={ref} className={`footer animate-on-scroll ${isVisible ? 'visible' : ''}`}>
-      <div className="footer-bg-logo">
-        <span className="footer-bg-text">SriVoraTech</span>
-      </div>
+      <div className="footer-bg-logo" aria-hidden="true" />
 
       <div className="footer-top container">
         {/* Column 1: Brand & Contact */}
@@ -145,7 +143,7 @@ export default function Footer({ onNavigate, onOpenIntro }) {
               <MapPin size={15} aria-hidden="true" />
               <span>{COMPANY_CONFIG.location.addressDisplay}</span>
             </div>
-            <div className="footer-contact-item" style={{ fontSize: '12.5px', color: '#94a3b8' }}>
+            <div className="footer-contact-item" style={{ fontSize: '12.5px', color: '#475569' }}>
               <span>Hours: {COMPANY_CONFIG.location.openingHoursDisplay}</span>
             </div>
           </div>
@@ -153,7 +151,7 @@ export default function Footer({ onNavigate, onOpenIntro }) {
 
         {/* Column 2: Navigation Links */}
         <div className="footer-col footer-links-col">
-          <h4 className="footer-heading">Quick Navigation</h4>
+          <h2 className="footer-heading">Quick Navigation</h2>
           <div className="footer-nav-grid">
             <div className="footer-nav-col">
               {footerLinks.slice(0, 6).map((link) => (
@@ -184,7 +182,7 @@ export default function Footer({ onNavigate, onOpenIntro }) {
 
         {/* Column 3: Engineering Digest Newsletter */}
         <div className="footer-col footer-newsletter">
-          <h4 className="footer-heading">Engineering Digest</h4>
+          <h2 className="footer-heading">Engineering Digest</h2>
           <p className="footer-newsletter-desc">
             Subscribe for quarterly architecture notes on distributed systems, Cloud &amp; DevOps, and applied AI workflows.
           </p>

@@ -372,13 +372,13 @@ export default function CareersPage({ onBack, onNavigate }) {
             We're always looking for passionate people. Whether you're starting out or bringing years of expertise — let's build something great together.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginTop: '16px' }}>
-            <span style={{ fontSize: '12.5px', fontWeight: '700', padding: '5px 12px', background: 'rgba(0, 103, 244, 0.08)', color: '#0067f4', borderRadius: '999px', border: '1px solid rgba(0, 103, 244, 0.2)' }}>
+            <span style={{ fontSize: '12.5px', fontWeight: '700', padding: '5px 12px', background: 'rgba(0, 103, 244, 0.08)', color: '#0051c3', borderRadius: '999px', border: '1px solid rgba(0, 103, 244, 0.2)' }}>
               🚀 High-Velocity Sprint Culture
             </span>
-            <span style={{ fontSize: '12.5px', fontWeight: '700', padding: '5px 12px', background: 'rgba(16, 185, 129, 0.08)', color: '#059669', borderRadius: '999px', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
+            <span style={{ fontSize: '12.5px', fontWeight: '700', padding: '5px 12px', background: 'rgba(16, 185, 129, 0.08)', color: '#065f46', borderRadius: '999px', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
               💡 Direct Architect Mentorship
             </span>
-            <span style={{ fontSize: '12.5px', fontWeight: '700', padding: '5px 12px', background: 'rgba(139, 92, 246, 0.08)', color: '#7c3aed', borderRadius: '999px', border: '1px solid rgba(139, 92, 246, 0.2)' }}>
+            <span style={{ fontSize: '12.5px', fontWeight: '700', padding: '5px 12px', background: 'rgba(139, 92, 246, 0.08)', color: '#6d28d9', borderRadius: '999px', border: '1px solid rgba(139, 92, 246, 0.2)' }}>
               ⭐ Modern Applied AI &amp; Cloud Stack
             </span>
           </div>

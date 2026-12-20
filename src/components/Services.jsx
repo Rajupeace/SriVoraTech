@@ -607,9 +607,9 @@ export default function Services({ onNavigate }) {
                   </div>
 
                   <button
+                    type="button"
                     className="light-quote-btn"
                     onClick={() => scrollToContact(service.title)}
-                    aria-label={`Enquire for ${service.title}`}
                     style={{ '--btn-bg': WCAG_BUTTON_BG[service.color] || '#0052cc' }}
                   >
                     <span>Enquire for {SHORT_CTA_TITLES[service.id] || service.title}</span>

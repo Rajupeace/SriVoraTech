@@ -847,16 +847,11 @@ function WorkCard({ work, idx, onSelect, isFeaturedWide = false }) {
   const statusBadge = getStatusBadge(work.status)
 
   return (
-    <div
+    <article
       ref={cardRef}
       className={`work-card animate-on-scroll delay-${(idx % 4) + 1} ${cardVisible ? 'visible' : ''} ${isFeaturedWide ? 'work-card--featured-wide' : ''}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onClick={() => onSelect(work)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(work); } }}
-      aria-label={`View case study for ${work.title}`}
       style={{ display: 'flex', flexDirection: 'column', height: '100%' }}
     >
       {/* Top Banner Image Container */}
@@ -943,17 +938,21 @@ function WorkCard({ work, idx, onSelect, isFeaturedWide = false }) {
           <span style={{ fontSize: '11.5px', color: '#475569', fontWeight: '600' }}>
             {work.industry}
           </span>
-          <span style={{ fontSize: '12px', color: '#0052cc', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-            Case Study <ArrowUpRight size={13} />
-          </span>
+          <button
+            type="button"
+            onClick={() => onSelect(work)}
+            style={{ background: 'transparent', border: 'none', padding: '6px 0', minHeight: '36px', fontSize: '12px', color: '#0051c3', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
+          >
+            <span>Case Study</span> <ArrowUpRight size={13} aria-hidden="true" />
+          </button>
         </div>
       </div>
       </div>
 
       <div className={`work-card-overlay ${isHovered ? 'work-card-overlay--visible' : ''}`}>
-        <span className="work-view-label">
-          View Structured Case Study <ArrowUpRight size={16} />
-        </span>
+        <button type="button" className="work-view-label" onClick={() => onSelect(work)}>
+          View Structured Case Study <ArrowUpRight size={16} aria-hidden="true" />
+        </button>
         {work.liveUrl && (
           <a
             href={work.liveUrl}
@@ -972,7 +971,7 @@ function WorkCard({ work, idx, onSelect, isFeaturedWide = false }) {
           </a>
         )}
       </div>
-    </div>
+    </article>
   )
 }
 
@@ -1422,7 +1421,7 @@ export default function WorkShowcase() {
     <section className="work-showcase section" id="our-works">
       <div className="container">
         <div ref={ref} className={`animate-on-scroll ${isVisible ? 'visible' : ''}`} style={{ textAlign: 'center' }}>
-          <div className="light-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', background: 'rgba(0, 103, 244, 0.08)', borderRadius: '999px', color: '#0067f4', fontSize: '12px', fontWeight: '700', marginBottom: '14px', border: '1px solid rgba(0, 103, 244, 0.15)' }}>
+          <div className="light-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', background: 'rgba(0, 103, 244, 0.08)', borderRadius: '999px', color: '#0051c3', fontSize: '12px', fontWeight: '700', marginBottom: '14px', border: '1px solid rgba(0, 103, 244, 0.15)' }}>
             <Sparkles size={14} />
             <span>PORTFOLIO &amp; SIGNATURE PRODUCTS</span>
           </div>

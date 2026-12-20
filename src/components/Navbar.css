@@ -101,7 +101,7 @@
 }
 
 .header-nav-link.active {
-  color: var(--color-accent, #0067f4);
+  color: #0051c3;
   background: rgba(0, 103, 244, 0.1);
   font-weight: 700;
 }

@@ -22,7 +22,7 @@ const metrics = [
     label: 'Fault-Tolerant Architecture',
     desc: 'Cloud architectures designed with automated failover, health monitoring, and Docker containerization.',
     icon: CheckCircle2,
-    color: '#10b981',
+    color: '#047857',
   },
   {
     number: '100%',

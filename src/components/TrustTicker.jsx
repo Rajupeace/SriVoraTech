@@ -38,7 +38,7 @@ export default function TrustTicker() {
                   </div>
                   <span className="proof-point-badge">{point.badge}</span>
                 </div>
-                <h3 className="proof-point-title">{point.title}</h3>
+                <h2 className="proof-point-title">{point.title}</h2>
                 <p className="proof-point-desc">{point.desc}</p>
               </div>
             )
